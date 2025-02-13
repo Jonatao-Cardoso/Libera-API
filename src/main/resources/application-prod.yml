@@ -1,0 +1,15 @@
+application:
+  security:
+    jwt:
+      expiration: 2678400000
+      secret-key: 2L/7/XGKbxTtw7VqaOznu5PTDeBmzS/uFU+H6+ak7ag=
+
+spring:
+  datasource:
+    password: 'fiinikacontabilidade2025'
+    url: jdbc:mysql://db_fiinikacontabilidade:3306/fiinikacontabilidade?serverTimezone=UTC#
+    username: fiinikacontabilidade
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update

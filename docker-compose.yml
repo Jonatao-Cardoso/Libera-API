@@ -1,0 +1,18 @@
+services:
+  mysql:
+    image: mysql
+    container_name: mysql-libera
+    environment:
+      MYSQL_ROOT_PASSWORD: firewall
+      MYSQL_DATABASE: libera
+    ports:
+      - "3306:3306"
+    volumes:
+      - libera:/var/lib/mysql
+    networks:
+      - libera-network
+volumes:
+  libera:
+networks:
+  libera-network:
+    driver: bridge

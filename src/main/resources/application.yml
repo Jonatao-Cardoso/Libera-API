@@ -1,1 +1,23 @@
-spring.application.name=app
+application:
+  file:
+    upload:
+      output-path: ./uploads/empresas
+spring:
+  profiles:
+    active: dev
+  web:
+    resources:
+      static-locations: classpath:/static/
+  servlet:
+    multipart:
+      max-file-size: 500MB
+  thymeleaf:
+    prefix: classpath:/templates/     # Define o diretório onde estão os templates
+    suffix: .html                     # Define o sufixo dos arquivos
+    mode: HTML                        # Define o modo de template como HTML
+    encoding: UTF-8                   # Define a codificação dos arquivos
+    cache: false                      # Desabilita o cache dos templates
+    check-template-location: true     # Verifica se o diretório dos templates existe
+
+springdoc:
+  default-consumes-media-type: application/json
