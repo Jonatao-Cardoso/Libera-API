@@ -17,10 +17,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
 
-import com.libera.app.user.User;
-import com.libera.app.user.UserRepository;
-import com.libera.app.user.roles.UserRole;
-import com.libera.app.user.roles.UserRoleRepository;
+import com.libera.app.utils.DatabaseInitializer;
 
 import lombok.RequiredArgsConstructor;
 
@@ -29,22 +26,13 @@ import lombok.RequiredArgsConstructor;
 public class BeansConfig {
 
 	private final UserDetailsService userDetailsService;
+	private final DatabaseInitializer databaseInitializer;
 
 	@Bean
-	public CommandLineRunner commandLineRunner(UserRoleRepository roleRepository, UserRepository userRepository,
-			PasswordEncoder passwordEncoder) {
+	public CommandLineRunner commandLineRunner() {
 		return args -> {
-			if (roleRepository.findAll().isEmpty()) {
-				roleRepository.saveAll(Arrays.asList(UserRole.builder().name("ROOT").build(),
-						UserRole.builder().name("ADMIN").build(),
-						UserRole.builder().name("USER").build()));
-			}
-
-			if (userRepository.findAll().isEmpty()) {
-				userRepository.save(User.builder().fullname("Mauro Paulo Mateus").telemovel("936816520")
-						.email("admin@gmail.com").password(passwordEncoder.encode("firewall"))
-						.roles(Arrays.asList(roleRepository.findByName("ROOT").get())).build());
-			}
+			databaseInitializer.createRolesAndUser(passwordEnconder());
+			databaseInitializer.createCategoriesAndDocumentTypes();
 		};
 	}
 

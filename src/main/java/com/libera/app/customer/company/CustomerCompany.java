@@ -1,0 +1,47 @@
+package com.libera.app.customer.company;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+import com.libera.app.customer.LogoStatus;
+import com.libera.app.utils.BaseEntity;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.experimental.SuperBuilder;
+
+@Entity
+@Table(name = "customer_company")
+@Setter
+@Getter
+@AllArgsConstructor
+@NoArgsConstructor
+@SuperBuilder
+public class CustomerCompany extends BaseEntity {
+
+    private String companyName;
+    private String companyNif;
+    private String companyAddress;
+    private LocalDate foundationDate;
+    private BigDecimal companyCapital;
+    private String comercialCertificate;
+    private String taxOffice;
+    private int numberOfEmployees;
+    private String mainActivity;
+    
+
+    @Enumerated(EnumType.STRING)
+    private TaxRegime taxRegime;
+    @Enumerated(EnumType.STRING)
+    private LogoStatus logoStatus;
+
+    private String logoLocation;
+    private String logoExtension;
+}
