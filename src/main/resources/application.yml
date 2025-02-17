@@ -1,7 +1,3 @@
-application:
-  file:
-    upload:
-      output-path: ./uploads/empresas
 spring:
   profiles:
     active: dev
@@ -18,6 +14,12 @@ spring:
     encoding: UTF-8                   # Define a codificação dos arquivos
     cache: false                      # Desabilita o cache dos templates
     check-template-location: true     # Verifica se o diretório dos templates existe
+
+b2:
+  bucket-id: "0f9e1e64d9952ecd9e48031d"
+  bucket-name: "selectBucket"
+  application-key-id: "fee495ede83d"
+  application-key: "003b2c68d3bb36d43bb311d4690eab044a096139b4"
 
 springdoc:
   default-consumes-media-type: application/json

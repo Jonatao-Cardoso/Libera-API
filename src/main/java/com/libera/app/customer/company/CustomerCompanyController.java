@@ -21,7 +21,7 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/api/v1/libera/customer/company")
 @RequiredArgsConstructor
-@Tag(name = "Customer Company", description = "Customer Company API")
+@Tag(name = "Empresa Cliente", description = "API para as empresas clientes")
 public class CustomerCompanyController {
 
     private final CustomerCompanyService service;

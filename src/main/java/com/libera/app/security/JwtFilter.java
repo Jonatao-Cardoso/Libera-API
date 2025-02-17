@@ -35,7 +35,7 @@ public class JwtFilter extends OncePerRequestFilter {
 		final String jwt;
 		final String userEmail;
 
-		if (request.getServletPath().contains("/auth")) {
+		if (request.getServletPath().contains("/api/v1/auth")) {
 			filterChain.doFilter(request, response);
 		}
 

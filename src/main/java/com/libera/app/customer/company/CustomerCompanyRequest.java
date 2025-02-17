@@ -2,8 +2,12 @@ package com.libera.app.customer.company;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
+
+import org.springframework.validation.annotation.Validated;
 
 import com.libera.app.customer.LogoStatus;
+import com.libera.app.user.UserRequest;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -17,6 +21,7 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@Validated
 public class CustomerCompanyRequest {
     @NotNull(message = "Informe o nome da empresa cliente")
     @NotEmpty(message = "Informe o nome da empresa cliente")
@@ -35,11 +40,8 @@ public class CustomerCompanyRequest {
     private String mainActivity;
 
     @NotNull(message = "Selecione o regime da empresa cliente")
-    @NotEmpty(message = "Selecione o regime da empresa cliente")
-    @NotBlank(message = "Selecione o regime da empresa cliente")
     private TaxRegime taxRegime;
-    private LogoStatus logoStatus;
 
-    private String logoLocation;
-    private String logoExtension;
+    private UserRequest user;
+    private List<String> allowedDocumentIds;
 }

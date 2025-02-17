@@ -32,7 +32,7 @@ public class DatabaseInitializer {
         }
 
         if (userRepository.findAll().isEmpty()) {
-            userRepository.save(User.builder().fullname("Mauro Paulo Mateus").telemovel("936816520")
+            userRepository.save(User.builder().fullname("Mauro Paulo Mateus").phone("936816520")
                     .email("admin@gmail.com").password(passwordEncoder.encode("firewall"))
                     .roles(Arrays.asList(roleRepository.findByName("ROOT").get())).build());
         }

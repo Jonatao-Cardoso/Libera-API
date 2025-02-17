@@ -2,8 +2,10 @@ package com.libera.app.customer.company;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 import com.libera.app.customer.LogoStatus;
+import com.libera.app.documents.type.DocumentTypeResponse;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -32,4 +34,6 @@ public class CustomerCompanyResponse {
 
     private String logoLocation;
     private String logoExtension;
+
+    private List<DocumentTypeResponse> allowedDocuments;
 }

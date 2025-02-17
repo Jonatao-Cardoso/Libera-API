@@ -2,13 +2,22 @@ package com.libera.app.customer.company;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 import com.libera.app.customer.LogoStatus;
+import com.libera.app.documents.type.DocumentType;
+import com.libera.app.user.User;
 import com.libera.app.utils.BaseEntity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -35,7 +44,6 @@ public class CustomerCompany extends BaseEntity {
     private String taxOffice;
     private int numberOfEmployees;
     private String mainActivity;
-    
 
     @Enumerated(EnumType.STRING)
     private TaxRegime taxRegime;
@@ -44,4 +52,16 @@ public class CustomerCompany extends BaseEntity {
 
     private String logoLocation;
     private String logoExtension;
+
+    @OneToMany(mappedBy = "customerCompany")
+    private List<User> users;
+
+    @Builder.Default
+    @ManyToMany
+    @JoinTable(name = "company_document_type", // Nome da tabela intermediária
+            joinColumns = @JoinColumn(name = "customer_company_id"), // FK da Empresa
+            inverseJoinColumns = @JoinColumn(name = "document_type_id") // FK do TipoDocumento
+    )
+    private Set<DocumentType> allowedDocumentTypes = new HashSet<>();
+
 }

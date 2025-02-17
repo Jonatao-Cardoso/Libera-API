@@ -2,6 +2,11 @@ package com.libera.app.customer.company;
 
 import org.springframework.stereotype.Service;
 
+import com.libera.app.customer.LogoStatus;
+import com.libera.app.documents.category.DocumentoCategoryResponse;
+import com.libera.app.documents.type.DocumentTypeResponse;
+import com.libera.app.utils.Base64Converter;
+
 @Service
 public class CustomerCompanyMapper {
 
@@ -20,6 +25,17 @@ public class CustomerCompanyMapper {
                 .logoStatus(customerCompany.getLogoStatus())
                 .logoLocation(customerCompany.getLogoLocation())
                 .logoExtension(customerCompany.getLogoExtension())
+                .allowedDocuments(customerCompany.getAllowedDocumentTypes().stream()
+                        .map(documentType -> DocumentTypeResponse.builder()
+                                .documentTypeId(Base64Converter.numberToBase64(documentType.getId()))
+                                .name(documentType.getName())
+                                .category(
+                                        DocumentoCategoryResponse.builder()
+                                                .documentCategoryId(Base64Converter
+                                                        .numberToBase64(documentType.getDocumentCategory().getId()))
+                                                .name(documentType.getDocumentCategory().getName()).build())
+                                .build())
+                        .toList())
                 .build();
     }
 
@@ -35,9 +51,8 @@ public class CustomerCompanyMapper {
                 .numberOfEmployees(request.getNumberOfEmployees())
                 .mainActivity(request.getMainActivity())
                 .taxRegime(request.getTaxRegime())
-                .logoStatus(request.getLogoStatus())
-                .logoLocation(request.getLogoLocation())
-                .logoExtension(request.getLogoExtension())
+                .logoStatus(LogoStatus.DEFAULT)
+                .logoLocation("/libera/default-logo.png")
                 .build();
     }
 

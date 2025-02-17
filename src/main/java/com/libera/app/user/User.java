@@ -9,6 +9,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import com.libera.app.customer.company.CustomerCompany;
 import com.libera.app.user.roles.UserRole;
 import com.libera.app.user.tokens.UserJwtToken;
 import com.libera.app.utils.BaseEntity;
@@ -16,7 +17,9 @@ import com.libera.app.utils.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -38,7 +41,7 @@ public class User extends BaseEntity implements UserDetails, Principal {
 	@Column(nullable = false, unique = true)
 	private String email;
 	@Column(nullable = false, unique = true)
-	private String telemovel;
+	private String phone;
 	@Column(nullable = false)
 	private String password;
 
@@ -47,6 +50,10 @@ public class User extends BaseEntity implements UserDetails, Principal {
 
 	@OneToMany(mappedBy = "user")
 	private List<UserJwtToken> tokens;
+
+	@ManyToOne
+	@JoinColumn(name = "customer_company_id")
+	private CustomerCompany customerCompany;
 
 	@Override
 	public String getName() {
