@@ -6,6 +6,7 @@ import java.util.List;
 
 import com.libera.app.customer.LogoStatus;
 import com.libera.app.documents.type.DocumentTypeResponse;
+import com.libera.app.user.UserResponse;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -19,6 +20,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @Builder
 public class CustomerCompanyResponse {
+    private String companyId;
     private String companyName;
     private String companyNif;
     private String companyAddress;
@@ -36,4 +38,5 @@ public class CustomerCompanyResponse {
     private String logoExtension;
 
     private List<DocumentTypeResponse> allowedDocuments;
+    private UserResponse user;
 }

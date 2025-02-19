@@ -3,10 +3,17 @@ package com.libera.app.user;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface UserRepository extends JpaRepository<User, Long> {
 
 	Optional<User> findByEmail(String email);
 	Optional<User> findByPhone(String phone);
+	boolean existsByEmail(String email);
+	boolean existsByPhone(String phone);
+
+	@Query("SELECT u FROM User u JOIN u.roles r WHERE u.customerCompany.id = :companyId AND r.name = 'ADMIN'")
+    Optional<User> findAdminUserByCompanyId(@Param("companyId") Long companyId);
 
 }

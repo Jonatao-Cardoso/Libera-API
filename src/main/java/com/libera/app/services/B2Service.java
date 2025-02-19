@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.backblaze.b2.client.B2StorageClient;
+import com.backblaze.b2.client.contentHandlers.B2ContentMemoryWriter;
 import com.backblaze.b2.client.contentSources.B2ByteArrayContentSource;
 import com.backblaze.b2.client.exceptions.B2Exception;
 import com.backblaze.b2.client.structures.B2FileVersion;
@@ -38,13 +39,10 @@ public class B2Service {
     public byte[] downloadFile(String fileKey) throws IOException, B2Exception {
         B2FileVersion fileVersion = b2Client.getFileInfoByName(bucketName, fileKey);
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-        b2Client.downloadById(fileVersion.getFileId(), (inputStream, length) -> {
-            byte[] buffer = new byte[8192];
-            int bytesRead;
-            while ((bytesRead = ((java.io.InputStream) inputStream).read(buffer)) != -1) {
-                outputStream.write(buffer, 0, bytesRead);
-            }
-        });
+
+        B2ContentMemoryWriter handler = B2ContentMemoryWriter.build();
+        b2Client.downloadById(fileVersion.getFileId(), handler);
+        outputStream.write(handler.getBytes());
 
         return outputStream.toByteArray();
     }
@@ -84,7 +82,7 @@ public class B2Service {
             directoryKey += "/";
         }
 
-        return StreamSupport.stream(b2Client.fileNames(bucketId).spliterator(), false)
+        return StreamSupport.stream(b2Client.fileVersions(bucketId).spliterator(), false)
                 .map(B2FileVersion::getFileName)
                 .collect(Collectors.toList());
     }
@@ -98,14 +96,15 @@ public class B2Service {
         }
     }
 
-    public boolean directoryExists(String directoryKey) {
-        if (!directoryKey.endsWith("/")) {
-            directoryKey += "/";
+    public boolean directoryExists(String directoryKey) throws B2Exception {
+            if (!directoryKey.endsWith("/")) {
+                directoryKey += "/";
         }
-        try {
-            return !listFilesInDirectory(directoryKey).isEmpty();
-        } catch (B2Exception e) {
-            return false;
-        }
+
+        final String finalDirectoryKey = directoryKey;
+
+        return StreamSupport.stream(b2Client.fileVersions(bucketId).spliterator(), false)
+                .map(B2FileVersion::getFileName)
+                .anyMatch(fileName -> fileName.startsWith(finalDirectoryKey));
     }
 }

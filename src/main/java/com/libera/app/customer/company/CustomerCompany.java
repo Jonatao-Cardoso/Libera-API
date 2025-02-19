@@ -11,6 +11,7 @@ import com.libera.app.documents.type.DocumentType;
 import com.libera.app.user.User;
 import com.libera.app.utils.BaseEntity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -36,6 +37,7 @@ import lombok.experimental.SuperBuilder;
 public class CustomerCompany extends BaseEntity {
 
     private String companyName;
+    @Column(unique = true)
     private String companyNif;
     private String companyAddress;
     private LocalDate foundationDate;
