@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Set;
 
 import com.libera.app.customer.LogoStatus;
-import com.libera.app.documents.type.DocumentType;
+import com.libera.app.document.type.DocumentType;
 import com.libera.app.user.User;
 import com.libera.app.utils.BaseEntity;
 
@@ -52,7 +52,7 @@ public class CustomerCompany extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private LogoStatus logoStatus;
 
-    private String logoLocation;
+    private String logoFileName;
     private String logoExtension;
 
     @OneToMany(mappedBy = "customerCompany")

@@ -44,7 +44,7 @@ public class CustomerCompanyController {
         service.updateCustomerCompany(request, customerId);
     }
 
-    @PatchMapping("/update/picture/{customerId}")
+    @PostMapping("/update/picture/{customerId}")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public void updateCustomerCompanyPicture(@RequestParam("picture") MultipartFile file,
             @PathVariable("customerId") String customerId) {

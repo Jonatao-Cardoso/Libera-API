@@ -5,10 +5,10 @@ import java.util.Arrays;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import com.libera.app.documents.category.DocumentCategory;
-import com.libera.app.documents.category.DocumentCategoryRepository;
-import com.libera.app.documents.type.DocumentType;
-import com.libera.app.documents.type.DocumentTypeRepository;
+import com.libera.app.document.category.DocumentCategory;
+import com.libera.app.document.category.DocumentCategoryRepository;
+import com.libera.app.document.type.DocumentType;
+import com.libera.app.document.type.DocumentTypeRepository;
 import com.libera.app.user.User;
 import com.libera.app.user.UserRepository;
 import com.libera.app.user.roles.UserRole;

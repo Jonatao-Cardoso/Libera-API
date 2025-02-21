@@ -1,6 +1,6 @@
-package com.libera.app.documents.type;
+package com.libera.app.document.type;
 
-import com.libera.app.documents.category.DocumentoCategoryResponse;
+import com.libera.app.document.category.DocumentoCategoryResponse;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

@@ -74,7 +74,9 @@ public class B2Service {
         if (!directoryKey.endsWith("/")) {
             directoryKey += "/";
         }
-        uploadFile(directoryKey, new byte[0], "application/x-directory");
+        if(!directoryExists(directoryKey)) {
+            uploadFile(directoryKey, new byte[0], "application/x-directory");
+        }
     }
 
     public List<String> listFilesInDirectory(String directoryKey) throws B2Exception {

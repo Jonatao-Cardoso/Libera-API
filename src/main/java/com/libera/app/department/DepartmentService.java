@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.libera.app.exceptions.EntityNotFoundException;
+import com.libera.app.exceptions.OperationNotPermittedException;
 import com.libera.app.utils.Base64Converter;
 
 import jakarta.transaction.Transactional;
@@ -14,52 +15,61 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class DepartmentService {
 
-    private final DepartmentRepository departmentRepository;
+        private final DepartmentRepository departmentRepository;
 
-    @Transactional
-    public String createDepartment(DepartmentRequest request) {
-        Department department = Department.builder()
-                .name(request.getName())
-                .sigla(request.getSigla())
-                .build();
+        @Transactional
+        public String createDepartment(DepartmentRequest request) {
 
-        return Base64Converter.numberToBase64(departmentRepository.save(department).getId());
-    }
+                if (departmentRepository.existsByAcronym(request.getAcronym())) {
+                        throw new OperationNotPermittedException("Já existe um departamento com a sigla informada");
+                }
 
-    @Transactional
-    public void updateDepartment(DepartmentRequest request, String departmentId) {
-        Department department = departmentRepository.findById(Base64Converter.base64ToNumber(departmentId))
-                .orElseThrow(() -> new EntityNotFoundException("Departamento não encontrado"));
+                Department department = Department.builder()
+                                .name(request.getName())
+                                .acronym(request.getAcronym())
+                                .build();
 
-        department.setName(request.getName());
-        department.setSigla(request.getSigla());
+                return Base64Converter.numberToBase64(departmentRepository.save(department).getId());
+        }
 
-        departmentRepository.save(department);
-    }
+        @Transactional
+        public void updateDepartment(DepartmentRequest request, String departmentId) {
+                Department department = departmentRepository.findById(Base64Converter.base64ToNumber(departmentId))
+                                .orElseThrow(() -> new EntityNotFoundException("Departamento não encontrado"));
 
-    @Transactional
-    public void deleteDepartment(String departmentId) {
-        departmentRepository.deleteById(Base64Converter.base64ToNumber(departmentId));
-    }
+                department.setName(request.getName());
+                department.setAcronym(request.getAcronym());
 
-    public DepartmentResponse getDepartment(String departmentId) {
-        Department department = departmentRepository.findById(Base64Converter.base64ToNumber(departmentId))
-                .orElseThrow(() -> new EntityNotFoundException("Departamento não encontrado"));
+                departmentRepository.save(department);
+        }
 
-        return DepartmentResponse.builder()
-                .name(department.getName())
-                .sigla(department.getSigla())
-                .build();
-    }
+        @Transactional
+        public void deleteDepartment(String departmentId) {
+                Department department = departmentRepository.findById(Base64Converter.base64ToNumber(departmentId))
+                                .orElseThrow(() -> new EntityNotFoundException("Departamento não encontrado"));
 
-    public List<DepartmentResponse> getAllDepartments() {
-        return departmentRepository.findAll().stream()
-                .map(department -> DepartmentResponse.builder()
-                        .name(department.getName())
-                        .sigla(department.getSigla())
-                        .build())
-                .toList();
-    }
+                departmentRepository.delete(department);
+        }
 
-    
+        public DepartmentResponse getDepartment(String departmentId) {
+                Department department = departmentRepository.findById(Base64Converter.base64ToNumber(departmentId))
+                                .orElseThrow(() -> new EntityNotFoundException("Departamento não encontrado"));
+
+                return DepartmentResponse.builder()
+                                .id(Base64Converter.numberToBase64(department.getId()))
+                                .name(department.getName())
+                                .acronym(department.getAcronym())
+                                .build();
+        }
+
+        public List<DepartmentResponse> getAllDepartments() {
+                return departmentRepository.findAll().stream()
+                                .map(department -> DepartmentResponse.builder()
+                                                .id(Base64Converter.numberToBase64(department.getId()))
+                                                .name(department.getName())
+                                                .acronym(department.getAcronym())
+                                                .build())
+                                .toList();
+        }
+
 }

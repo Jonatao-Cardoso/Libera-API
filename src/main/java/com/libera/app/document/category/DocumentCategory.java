@@ -1,4 +1,4 @@
-package com.libera.app.documents.category;
+package com.libera.app.document.category;
 
 import com.libera.app.utils.BaseEntity;
 

@@ -1,10 +1,10 @@
-package com.libera.app.documents.type;
+package com.libera.app.document.type;
 
 import java.util.HashSet;
 import java.util.Set;
 
 import com.libera.app.customer.company.CustomerCompany;
-import com.libera.app.documents.category.DocumentCategory;
+import com.libera.app.document.category.DocumentCategory;
 import com.libera.app.utils.BaseEntity;
 
 import jakarta.persistence.Entity;

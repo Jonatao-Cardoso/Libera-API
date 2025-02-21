@@ -1,10 +1,10 @@
-package com.libera.app.documents.type;
+package com.libera.app.document.type;
 
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import com.libera.app.documents.category.DocumentoCategoryResponse;
+import com.libera.app.document.category.DocumentoCategoryResponse;
 import com.libera.app.utils.Base64Converter;
 
 import lombok.RequiredArgsConstructor;

@@ -18,6 +18,6 @@ public class DepartmentRequest {
     @NotEmpty(message = "Informe o nome do departamento")
     @NotBlank(message = "Informe o nome do departamento")
     private String name;
-    private String sigla;
+    private String acronym;
 
 }

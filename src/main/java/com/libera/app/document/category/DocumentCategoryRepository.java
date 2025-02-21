@@ -1,4 +1,4 @@
-package com.libera.app.documents.category;
+package com.libera.app.document.category;
 
 import java.util.List;
 import java.util.Optional;

@@ -1,4 +1,4 @@
-package com.libera.app.documents.type;
+package com.libera.app.document.type;
 
 import java.util.List;
 

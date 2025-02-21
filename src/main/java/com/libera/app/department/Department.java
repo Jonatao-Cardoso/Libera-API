@@ -2,6 +2,7 @@ package com.libera.app.department;
 
 import com.libera.app.utils.BaseEntity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -19,5 +20,6 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder
 public class Department extends BaseEntity {
     private String name;
-    private String sigla;
+    @Column(unique = true)
+    private String acronym;
 }

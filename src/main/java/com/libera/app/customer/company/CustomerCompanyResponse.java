@@ -5,7 +5,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import com.libera.app.customer.LogoStatus;
-import com.libera.app.documents.type.DocumentTypeResponse;
+import com.libera.app.document.type.DocumentTypeResponse;
 import com.libera.app.user.UserResponse;
 
 import lombok.AllArgsConstructor;
@@ -34,7 +34,7 @@ public class CustomerCompanyResponse {
     private TaxRegime taxRegime;
     private LogoStatus logoStatus;
 
-    private String logoLocation;
+    private String logoUrl;
     private String logoExtension;
 
     private List<DocumentTypeResponse> allowedDocuments;

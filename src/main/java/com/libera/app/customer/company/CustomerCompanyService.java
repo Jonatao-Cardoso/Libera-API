@@ -12,8 +12,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.backblaze.b2.client.exceptions.B2Exception;
 import com.libera.app.customer.LogoStatus;
-import com.libera.app.documents.type.DocumentType;
-import com.libera.app.documents.type.DocumentTypeRepository;
+import com.libera.app.document.type.DocumentType;
+import com.libera.app.document.type.DocumentTypeRepository;
 import com.libera.app.exceptions.EntityNotFoundException;
 import com.libera.app.exceptions.OperationNotPermittedException;
 import com.libera.app.services.B2Service;
@@ -106,11 +106,11 @@ public class CustomerCompanyService {
     }
 
     public List<CustomerCompanyResponse> getCustomerCompany() {
-        return repository.findAll().stream().map(mapper::toResponse).toList();
+        return repository.findAll().stream().map(customer ->  mapper.toResponse(customer, b2Service)).toList();
     }
 
     public List<CustomerCompanyResponse> getCustomerCompanyByName(String name) {
-        return repository.findByCompanyNameContainingIgnoreCase(name).stream().map(mapper::toResponse).toList();
+        return repository.findByCompanyNameContainingIgnoreCase(name).stream().map(customer ->  mapper.toResponse(customer, b2Service)).toList();
     }
 
     public CustomerCompanyResponse getCustomerCompanyById(String customerId) {
@@ -119,7 +119,7 @@ public class CustomerCompanyService {
 
         User user = getAdminUserFromCompany(company).get();
 
-        CustomerCompanyResponse response = mapper.toResponse(company);
+        CustomerCompanyResponse response = mapper.toResponse(company, b2Service);
 
         response.setUser(UserResponse.builder().userEmail(user.getEmail()).userFullname(user.getFullname())
                 .userId(Base64Converter.numberToBase64(user.getId())).userPhone(user.getPhone()).build());
@@ -154,12 +154,12 @@ public class CustomerCompanyService {
         }
 
         customerCompany.setLogoStatus(LogoStatus.CUSTOM);
-        customerCompany.setLogoLocation(fileKey);
+        customerCompany.setLogoFileName(fileKey);
         customerCompany.setLogoExtension(extension);
 
         try {
             if(customerCompany.getLogoStatus() == LogoStatus.CUSTOM) {
-                b2Service.deleteFile(customerCompany.getLogoLocation());
+                b2Service.deleteFile(customerCompany.getLogoFileName());
             }
             b2Service.uploadFile(fileKey, file.getBytes(), file.getContentType());
         } catch (B2Exception | IOException e) {
@@ -179,13 +179,13 @@ public class CustomerCompanyService {
         }
 
         try {
-            b2Service.deleteFile(customerCompany.getLogoLocation());
+            b2Service.deleteFile(customerCompany.getLogoFileName());
         } catch (B2Exception e) {
             throw new OperationNotPermittedException("Erro ao remover a identidade visual da empresa");
         }
 
         customerCompany.setLogoStatus(LogoStatus.DEFAULT);
-        customerCompany.setLogoLocation(null);
+        customerCompany.setLogoFileName(null);
         customerCompany.setLogoExtension(null);
 
         repository.save(customerCompany);

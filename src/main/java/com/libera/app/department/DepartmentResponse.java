@@ -14,5 +14,5 @@ import lombok.Setter;
 public class DepartmentResponse {
     private String id;
     private String name;
-    private String sigla;
+    private String acronym;
 }
