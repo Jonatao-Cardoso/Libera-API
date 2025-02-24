@@ -1,5 +1,6 @@
 package com.libera.app.user;
 
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -20,6 +21,7 @@ public class UserRequest {
     @NotNull(message = "Informe o email do usuário administrador")
     @NotEmpty(message = "Informe o email do usuário administrador")
     @NotBlank(message = "Informe o email do usuário administrador")
+    @Email(message = "Informe o email do usuário administrador")
 	private String userEmail;
 	private String userPhone;
     @NotNull(message = "Informe a palavra-passe administrador")

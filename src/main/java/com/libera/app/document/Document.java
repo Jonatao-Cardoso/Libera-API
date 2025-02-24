@@ -2,6 +2,7 @@ package com.libera.app.document;
 
 import com.libera.app.customer.company.CustomerCompany;
 import com.libera.app.document.type.DocumentType;
+import com.libera.app.user.User;
 import com.libera.app.utils.BaseEntity;
 import com.libera.app.year.ExerciseYear;
 
@@ -41,4 +42,6 @@ public class Document extends BaseEntity{
     @ManyToOne
     @JoinColumn(name = "customer_company_id", nullable = false)
     private CustomerCompany customerCompany;
+
+    private User createdBy;
 }

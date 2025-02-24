@@ -110,7 +110,7 @@ public class CustomerCompanyService {
     }
 
     public List<CustomerCompanyResponse> getCustomerCompanyByName(String name) {
-        return repository.findByCompanyNameContainingIgnoreCase(name).stream().map(customer ->  mapper.toResponse(customer, b2Service)).toList();
+        return repository.findByCompanyName("%" + name + "%").stream().map(customer ->  mapper.toResponse(customer, b2Service)).toList();
     }
 
     public CustomerCompanyResponse getCustomerCompanyById(String customerId) {
