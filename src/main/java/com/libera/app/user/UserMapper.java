@@ -26,7 +26,10 @@ public class UserMapper {
         user.setFullname(request.getUserFullname());
         user.setEmail(request.getUserEmail());
         user.setPhone(request.getUserPhone());
-        user.setPassword(passwordEncoder.encode(request.getUserPassword()));
+        
+        if(request.getUserPassword() != null && !request.getUserPassword().equals("")) {
+            user.setPassword(passwordEncoder.encode(request.getUserPassword()));
+        }
     }
 
 }

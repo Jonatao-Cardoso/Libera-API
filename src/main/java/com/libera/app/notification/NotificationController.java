@@ -1,8 +1,6 @@
 package com.libera.app.notification;
 
-import java.io.IOException;
 import java.time.LocalDate;
-import java.util.Base64;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -19,9 +17,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.backblaze.b2.client.exceptions.B2Exception;
 import com.libera.app.notification.admin.NotificationAdminResponse;
-import com.libera.app.services.B2Service;
+import com.libera.app.notification.customer.NotificationCustomerResponse;
 import com.libera.app.user.User;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -35,7 +32,6 @@ import lombok.RequiredArgsConstructor;
 public class NotificationController {
 
     private final NotificationService service;
-    private final B2Service service2;
 
     @PostMapping
     public ResponseEntity<String> createNotification(@RequestBody @Valid NotificationRequest request,
@@ -67,7 +63,7 @@ public class NotificationController {
     }
 
     @GetMapping("/company")
-    public ResponseEntity<Object> getAllCompanyNotifications(
+    public ResponseEntity<List<NotificationCustomerResponse>> getAllCompanyNotifications(
             @RequestParam("companyId") String companyId,
             @RequestParam(name = "status", required = true, defaultValue = "UNREAD") NotificationStatus status,
             @AuthenticationPrincipal User user) {
@@ -80,6 +76,11 @@ public class NotificationController {
             @RequestParam(name = "status", required = true, defaultValue = "UNREAD") NotificationStatus status,
             @RequestParam("notificationId") String notificationId) {
         service.changeNotificationStatus(notificationId, status);
+    }
+
+    @GetMapping("/{notificationId}")
+    public ResponseEntity<NotificationAdminResponse> getOneNotification(@PathVariable("notificationId") String notificationId) {
+        return ResponseEntity.ok(service.getOneNotification(notificationId));
     }
 
 }

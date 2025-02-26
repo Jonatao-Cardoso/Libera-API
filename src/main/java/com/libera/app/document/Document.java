@@ -43,5 +43,7 @@ public class Document extends BaseEntity{
     @JoinColumn(name = "customer_company_id", nullable = false)
     private CustomerCompany customerCompany;
 
+    @ManyToOne
+    @JoinColumn(name = "created_by", nullable = false)
     private User createdBy;
 }

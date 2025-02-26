@@ -25,10 +25,9 @@ public class DocumentRequest {
     @NotBlank(message = "Informe o nome do documento")
     private String name;
     @NotNull(message = "Informe o mês do documento")
-    private int documentoMonth;
+    private Integer documentMonth;
     @NotNull(message = "Informe o ano do documento")
-    private int documentYear;
-
+    private Integer documentYear;
     
     private String exerciseYearId;
 

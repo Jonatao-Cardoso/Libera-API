@@ -23,6 +23,7 @@ import lombok.Setter;
 @Builder
 public class NotificationAdminResponse {
     private String id;
+    private Long idLong;
     private String message;
     private String sentDate;
     private String targetCustomerName;

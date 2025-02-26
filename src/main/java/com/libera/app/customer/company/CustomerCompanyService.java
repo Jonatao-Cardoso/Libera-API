@@ -84,13 +84,23 @@ public class CustomerCompanyService {
 
     @Transactional
     public void updateCustomerCompany(CustomerCompanyRequest request, String customerId) {
-        validations(request);
-
         CustomerCompany customerCompany = repository.findById(Base64Converter.base64ToNumber(customerId))
                 .orElseThrow(() -> new EntityNotFoundException("Empresa cliente não encontrada"));
 
         User admin = userRepository.findAdminUserByCompanyId(customerCompany.getId())
                 .orElseThrow(() -> new EntityNotFoundException("Usuário administrador não encontrado"));
+
+        if (!request.getCompanyNif().equals(customerCompany.getCompanyNif())) {
+            validations(request);
+        }
+
+        if (!request.getUser().getUserEmail().equals(admin.getEmail())) {
+            validations(request);
+        }
+
+        if (!request.getUser().getUserPhone().equals(admin.getPhone())) {
+            validations(request);
+        }
 
         userMapper.updateUser(admin, request.getUser(), passwordEncoder);
         mapper.updateEntity(customerCompany, request);
@@ -106,11 +116,12 @@ public class CustomerCompanyService {
     }
 
     public List<CustomerCompanyResponse> getCustomerCompany() {
-        return repository.findAll().stream().map(customer ->  mapper.toResponse(customer, b2Service)).toList();
+        return repository.findAll().stream().map(customer -> mapper.toResponse(customer, b2Service)).toList();
     }
 
     public List<CustomerCompanyResponse> getCustomerCompanyByName(String name) {
-        return repository.findByCompanyName("%" + name + "%").stream().map(customer ->  mapper.toResponse(customer, b2Service)).toList();
+        return repository.findByCompanyName("%" + name + "%").stream()
+                .map(customer -> mapper.toResponse(customer, b2Service)).toList();
     }
 
     public CustomerCompanyResponse getCustomerCompanyById(String customerId) {
@@ -153,16 +164,19 @@ public class CustomerCompanyService {
                     "Formato de imagem inválido. Selecione uma imagem no formato PNG, JPG ou JPEG");
         }
 
-        customerCompany.setLogoStatus(LogoStatus.CUSTOM);
-        customerCompany.setLogoFileName(fileKey);
-        customerCompany.setLogoExtension(extension);
-
         try {
-            if(customerCompany.getLogoStatus() == LogoStatus.CUSTOM) {
+            if (customerCompany.getLogoStatus().equals(LogoStatus.CUSTOM)) {
                 b2Service.deleteFile(customerCompany.getLogoFileName());
             }
+
             b2Service.uploadFile(fileKey, file.getBytes(), file.getContentType());
+
+            customerCompany.setLogoStatus(LogoStatus.CUSTOM);
+            customerCompany.setLogoFileName(fileKey);
+            customerCompany.setLogoExtension(extension);
+            
         } catch (B2Exception | IOException e) {
+            e.printStackTrace();
             throw new OperationNotPermittedException("Erro ao atualizar a identidade visual da empresa");
         }
 

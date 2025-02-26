@@ -59,7 +59,7 @@ public class BeansConfig {
 		final UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
 		final CorsConfiguration config = new CorsConfiguration();
 		config.setAllowCredentials(true);
-		config.setAllowedOrigins(Arrays.asList("http://localhost:5173", "https://contabilidade.fiinika.com"));
+		config.setAllowedOrigins(Arrays.asList("http://localhost:5173", "https://contabilidade.fiinika.com", "https://c211-154-118-199-198.ngrok-free.app"));
 		config.setAllowedHeaders(Arrays.asList(
 				HttpHeaders.ORIGIN,
 				HttpHeaders.ACCEPT,

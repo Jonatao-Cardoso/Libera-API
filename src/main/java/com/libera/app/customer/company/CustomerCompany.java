@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.libera.app.customer.LogoStatus;
 import com.libera.app.document.type.DocumentType;
 import com.libera.app.user.User;
@@ -56,6 +57,7 @@ public class CustomerCompany extends BaseEntity {
     private String logoExtension;
 
     @OneToMany(mappedBy = "customerCompany")
+    @JsonIgnore
     private List<User> users;
 
     @Builder.Default

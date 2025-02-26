@@ -4,6 +4,8 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.libera.app.document.category.DocumentCategoryRepository;
+import com.libera.app.document.category.DocumentCategoryResponse;
 import com.libera.app.document.category.DocumentoCategoryResponse;
 import com.libera.app.utils.Base64Converter;
 
@@ -14,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 public class DocumentTypeService {
 
     private final DocumentTypeRepository repository;
+    private final DocumentCategoryRepository categoryRepository;
 
     public List<DocumentTypeResponse> getAllDocumentType() {
         return repository.findAll().stream().map((type) -> {

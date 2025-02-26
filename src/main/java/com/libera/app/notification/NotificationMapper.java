@@ -26,6 +26,7 @@ public class NotificationMapper {
 
     public NotificationAdminResponse toAdminResponse(NotificationAdmin notification) {
         return NotificationAdminResponse.builder().id(Base64Converter.numberToBase64(notification.getId()))
+                .idLong(notification.getId())
                 .message(notification.getMessage())
                 .sentDate(notification.getDataCriacao().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
                 .target(notification.getTarget()).status(notification.getStatus())

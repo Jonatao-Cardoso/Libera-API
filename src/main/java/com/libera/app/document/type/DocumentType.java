@@ -3,6 +3,7 @@ package com.libera.app.document.type;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.libera.app.customer.company.CustomerCompany;
 import com.libera.app.document.category.DocumentCategory;
 import com.libera.app.utils.BaseEntity;
@@ -35,5 +36,6 @@ public class DocumentType extends BaseEntity {
 
     @Builder.Default
     @ManyToMany(mappedBy = "allowedDocumentTypes")
+    @JsonIgnore
     private Set<CustomerCompany> customerCompanies = new HashSet<>();
 }

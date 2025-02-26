@@ -122,4 +122,12 @@ public class NotificationService {
 
         notificationCustomerRepository.save(notification);
     }
+
+    public NotificationAdminResponse getOneNotification(String notificationId) {
+        NotificationAdmin notification = notificationAdminRepository
+                .findById(Base64Converter.base64ToNumber(notificationId))
+                .orElseThrow(() -> new EntityNotFoundException("Notificação não encontrada"));
+
+        return mapper.toAdminResponse(notification);
+    }
 }
