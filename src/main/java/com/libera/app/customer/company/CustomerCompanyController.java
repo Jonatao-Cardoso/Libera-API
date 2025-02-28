@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -72,6 +73,12 @@ public class CustomerCompanyController {
     public ResponseEntity<CustomerCompanyResponse> getCustomerCompanyById(
             @PathVariable("customerId") String customerId) {
         return ResponseEntity.ok(service.getCustomerCompanyById(customerId));
+    }
+
+    @DeleteMapping("/{customerId}")
+    @ResponseStatus(HttpStatus.OK)
+    public void deleteCustomerCompany(@PathVariable("customerId") String customerId) {
+        service.deleteCustomerCompany(customerId);
     }
 
 }

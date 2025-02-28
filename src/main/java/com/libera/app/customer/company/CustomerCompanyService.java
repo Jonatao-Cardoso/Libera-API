@@ -12,10 +12,13 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.backblaze.b2.client.exceptions.B2Exception;
 import com.libera.app.customer.LogoStatus;
+import com.libera.app.document.DocumentRepository;
 import com.libera.app.document.type.DocumentType;
 import com.libera.app.document.type.DocumentTypeRepository;
 import com.libera.app.exceptions.EntityNotFoundException;
 import com.libera.app.exceptions.OperationNotPermittedException;
+import com.libera.app.notification.admin.NotificationAdminRepository;
+import com.libera.app.notification.customer.NotificationCustomerRepository;
 import com.libera.app.services.B2Service;
 import com.libera.app.user.User;
 import com.libera.app.user.UserMapper;
@@ -23,6 +26,8 @@ import com.libera.app.user.UserRepository;
 import com.libera.app.user.UserResponse;
 import com.libera.app.user.roles.UserRole;
 import com.libera.app.user.roles.UserRoleRepository;
+import com.libera.app.user.tokens.UserJwtToken;
+import com.libera.app.user.tokens.UserJwtTokenRepository;
 import com.libera.app.utils.Base64Converter;
 
 import jakarta.transaction.Transactional;
@@ -37,9 +42,13 @@ public class CustomerCompanyService {
     private final CustomerCompanyMapper mapper;
     private final UserMapper userMapper;
     private final DocumentTypeRepository documentTypeRepository;
+    private final DocumentRepository documentRepository;
     private final PasswordEncoder passwordEncoder;
     private final B2Service b2Service;
     private final UserRoleRepository roleRepository;
+    private final NotificationAdminRepository notificationAdminRepository;
+    private final NotificationCustomerRepository notificationCustomerRepository;
+    private final UserJwtTokenRepository userJwtTokenRepository;
 
     @Transactional
     public String createCustomerCompany(CustomerCompanyRequest request) throws B2Exception, IOException {
@@ -174,7 +183,7 @@ public class CustomerCompanyService {
             customerCompany.setLogoStatus(LogoStatus.CUSTOM);
             customerCompany.setLogoFileName(fileKey);
             customerCompany.setLogoExtension(extension);
-            
+
         } catch (B2Exception | IOException e) {
             e.printStackTrace();
             throw new OperationNotPermittedException("Erro ao atualizar a identidade visual da empresa");
@@ -203,6 +212,29 @@ public class CustomerCompanyService {
         customerCompany.setLogoExtension(null);
 
         repository.save(customerCompany);
+    }
+
+    @Transactional
+    public void deleteCustomerCompany(String customerId) {
+        CustomerCompany customerCompany = repository.findById(Base64Converter.base64ToNumber(customerId))
+                .orElseThrow(() -> new EntityNotFoundException("Empresa cliente não encontrada"));
+
+        customerCompany.getUsers().forEach(user -> {
+            userJwtTokenRepository.deleteTokenByUserId(user.getId());
+        });
+        userRepository.deleteAll(customerCompany.getUsers());
+        documentRepository.deleteAll(customerCompany.getDocuments());
+        notificationAdminRepository.deleteAll(customerCompany.getNotificationsAdmin());
+        notificationCustomerRepository.deleteAll(customerCompany.getNotificationsCustomer());
+        repository.delete(customerCompany);
+
+      
+        /*try {
+            b2Service.deleteDirectory("libera/empresas/emp"
+                    + (customerCompany.getId() < 10 ? "0" + customerCompany.getId() : customerCompany.getId()));
+        } catch (B2Exception e) {
+            throw new OperationNotPermittedException("Erro ao remover a identidade visual da empresa");
+        }*/
     }
 
 }

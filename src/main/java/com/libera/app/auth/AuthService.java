@@ -37,7 +37,7 @@ public class AuthService {
 		var claims = new HashMap<String, Object>();
 		claims.put("fullName", user.getUsername());
 
-		var jwtToken = jwtService.generateToken(claims, user, false);
+		var jwtToken = jwtService.generateToken(claims, user);
 
 		jwtService.revokeAllUserTokens(user);
 		jwtService.saveJwtToken(jwtToken, user);

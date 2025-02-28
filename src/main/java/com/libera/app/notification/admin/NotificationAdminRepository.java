@@ -17,4 +17,11 @@ public interface NotificationAdminRepository extends JpaRepository<NotificationA
             WHERE DATE(n.dataCriacao) BETWEEN :start AND :end
             """)
     List<NotificationAdmin> findAllByDateInterval(@Param("start") LocalDate start, @Param("end") LocalDate end);
+
+    @Query("""
+            SELECT n FROM NotificationAdmin n
+            WHERE DATE(n.dataCriacao) BETWEEN :start AND :end AND n.target = :target
+            """)
+    List<NotificationAdmin> findAllByTargetAndDateInterval(@Param("start") LocalDate start,
+            @Param("end") LocalDate end, @Param("target") NotificationTarget target);
 }

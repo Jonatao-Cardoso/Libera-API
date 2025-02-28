@@ -130,4 +130,11 @@ public class NotificationService {
 
         return mapper.toAdminResponse(notification);
     }
+
+    public List<NotificationAdminResponse> getAllAdminNotificationsByTargetAndDateInterval(LocalDate start, LocalDate end,
+            NotificationTarget target) {
+        return notificationAdminRepository
+                .findAllByTargetAndDateInterval(start, end, target)
+                .stream().map(mapper::toAdminResponse).toList();
+    }
 }

@@ -1,5 +1,6 @@
 package com.libera.app.document;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.libera.app.customer.company.CustomerCompany;
 import com.libera.app.document.type.DocumentType;
 import com.libera.app.user.User;
@@ -41,6 +42,7 @@ public class Document extends BaseEntity{
 
     @ManyToOne
     @JoinColumn(name = "customer_company_id", nullable = false)
+    @JsonIgnore
     private CustomerCompany customerCompany;
 
     @ManyToOne

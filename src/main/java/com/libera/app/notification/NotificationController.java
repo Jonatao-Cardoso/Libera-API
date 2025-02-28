@@ -50,6 +50,13 @@ public class NotificationController {
         return ResponseEntity.ok(service.getAllAdminNotificationsByTarget(target));
     }
 
+    @GetMapping("/admin/target/date-interval")
+    public ResponseEntity<List<NotificationAdminResponse>> getAllAdminNotificationsByTargetAndDateInterval(
+            @RequestParam("start") LocalDate start, @RequestParam("end") LocalDate end,
+            @RequestParam("target") NotificationTarget target) {
+        return ResponseEntity.ok(service.getAllAdminNotificationsByTargetAndDateInterval(start, end, target));
+    }
+
     @GetMapping("/admin/date-interval")
     public ResponseEntity<List<NotificationAdminResponse>> getAllAdminNotificationsByDateInterval(
             @RequestParam("start") LocalDate start, @RequestParam("end") LocalDate end) {
@@ -79,7 +86,8 @@ public class NotificationController {
     }
 
     @GetMapping("/{notificationId}")
-    public ResponseEntity<NotificationAdminResponse> getOneNotification(@PathVariable("notificationId") String notificationId) {
+    public ResponseEntity<NotificationAdminResponse> getOneNotification(
+            @PathVariable("notificationId") String notificationId) {
         return ResponseEntity.ok(service.getOneNotification(notificationId));
     }
 

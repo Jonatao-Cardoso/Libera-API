@@ -74,7 +74,7 @@ public class B2Service {
         if (!directoryKey.endsWith("/")) {
             directoryKey += "/";
         }
-        if(!directoryExists(directoryKey)) {
+        if (!directoryExists(directoryKey)) {
             uploadFile(directoryKey, new byte[0], "application/x-directory");
         }
     }
@@ -99,8 +99,8 @@ public class B2Service {
     }
 
     public boolean directoryExists(String directoryKey) throws B2Exception {
-            if (!directoryKey.endsWith("/")) {
-                directoryKey += "/";
+        if (!directoryKey.endsWith("/")) {
+            directoryKey += "/";
         }
 
         final String finalDirectoryKey = directoryKey;
@@ -108,5 +108,16 @@ public class B2Service {
         return StreamSupport.stream(b2Client.fileVersions(bucketId).spliterator(), false)
                 .map(B2FileVersion::getFileName)
                 .anyMatch(fileName -> fileName.startsWith(finalDirectoryKey));
+    }
+
+    public void deleteDirectory(String directoryKey) throws B2Exception {
+        if (!directoryKey.endsWith("/")) {
+            directoryKey += "/";
+        }
+
+        List<String> filesInDirectory = listFilesInDirectory(directoryKey);
+        for (String fileKey : filesInDirectory) {
+            deleteFile(fileKey);
+        }
     }
 }

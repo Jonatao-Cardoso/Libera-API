@@ -33,8 +33,8 @@ public class JwtService {
 	@Value("${application.security.jwt.secret-key}")
 	private String secretKey;
 
-	public String generateToken(UserDetails userDetails, boolean isFinikaComercial) {
-		return generateToken(new HashMap<>(), userDetails, isFinikaComercial);
+	public String generateToken(UserDetails userDetails) {
+		return generateToken(new HashMap<>(), userDetails);
 	}
 
 	public String extractUsername(String token) {
@@ -50,16 +50,16 @@ public class JwtService {
 		return Jwts.parserBuilder().setSigningKey(getSignInKey()).build().parseClaimsJws(token).getBody();
 	}
 
-	public String generateToken(Map<String, Object> claims, UserDetails userDetails, boolean isFinikaComercial) {
-		return buildToken(claims, userDetails, jwtExpiration, isFinikaComercial);
+	public String generateToken(Map<String, Object> claims, UserDetails userDetails) {
+		return buildToken(claims, userDetails, jwtExpiration);
 	}
 
-	private String buildToken(Map<String, Object> claims, UserDetails userDetails, long jwtExpiration, boolean isFinikaComercial) {
+	private String buildToken(Map<String, Object> claims, UserDetails userDetails, long jwtExpiration) {
 		var authorities = userDetails.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
 
 		return Jwts.builder().setClaims(claims).setSubject(userDetails.getUsername()).claim("authorities", authorities)
 				.setIssuedAt(new Date(System.currentTimeMillis()))
-				.setExpiration(isFinikaComercial ? null: new Date(System.currentTimeMillis() + jwtExpiration))
+				.setExpiration(new Date(System.currentTimeMillis() + jwtExpiration))
 				.signWith(getSignInKey(), SignatureAlgorithm.HS256).compact();
 
 	}

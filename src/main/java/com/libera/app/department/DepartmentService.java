@@ -20,9 +20,7 @@ public class DepartmentService {
         @Transactional
         public String createDepartment(DepartmentRequest request) {
 
-                if (departmentRepository.existsByAcronym(request.getAcronym())) {
-                        throw new OperationNotPermittedException("Já existe um departamento com a sigla informada");
-                }
+                checking(departmentRepository, request);
 
                 Department department = Department.builder()
                                 .name(request.getName())
@@ -32,8 +30,17 @@ public class DepartmentService {
                 return Base64Converter.numberToBase64(departmentRepository.save(department).getId());
         }
 
+        private void checking(DepartmentRepository departmentRepository, DepartmentRequest request) {
+                if (departmentRepository.existsByAcronym(request.getAcronym())) {
+                        throw new OperationNotPermittedException("Já existe um departamento com a sigla informada");
+                }
+        }
+
         @Transactional
         public void updateDepartment(DepartmentRequest request, String departmentId) {
+
+                checking(departmentRepository, request);
+
                 Department department = departmentRepository.findById(Base64Converter.base64ToNumber(departmentId))
                                 .orElseThrow(() -> new EntityNotFoundException("Departamento não encontrado"));
 

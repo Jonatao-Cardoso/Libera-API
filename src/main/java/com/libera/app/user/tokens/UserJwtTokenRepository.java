@@ -24,4 +24,6 @@ public interface UserJwtTokenRepository extends JpaRepository<UserJwtToken, Long
             WHERE token.user.id = :userId
         """)
         Optional<UserJwtToken> findOneByUserId(@Param("userId") Long userId);
+
+    void deleteTokenByUserId(Long userId);
 }
