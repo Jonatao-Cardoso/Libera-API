@@ -109,15 +109,4 @@ public class B2Service {
                 .map(B2FileVersion::getFileName)
                 .anyMatch(fileName -> fileName.startsWith(finalDirectoryKey));
     }
-
-    public void deleteDirectory(String directoryKey) throws B2Exception {
-        if (!directoryKey.endsWith("/")) {
-            directoryKey += "/";
-        }
-
-        List<String> filesInDirectory = listFilesInDirectory(directoryKey);
-        for (String fileKey : filesInDirectory) {
-            deleteFile(fileKey);
-        }
-    }
 }

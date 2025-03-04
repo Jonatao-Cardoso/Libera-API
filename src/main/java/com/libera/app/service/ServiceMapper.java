@@ -14,7 +14,6 @@ public class ServiceMapper {
                 .name(request.getName())
                 .description(request.getDescription())
                 .price(request.getPrice())
-                .acronym(request.getAcronym())
                 .department(department)
                 .rate(request.getRate())
                 .term(request.getTerm())
@@ -26,7 +25,6 @@ public class ServiceMapper {
         service.setName(request.getName());
         service.setDescription(request.getDescription());
         service.setPrice(request.getPrice());
-        service.setAcronym(request.getAcronym());
         service.setDepartment(department);
         service.setRate(request.getRate());
         service.setTerm(request.getTerm());
@@ -40,8 +38,8 @@ public class ServiceMapper {
                 .name(service.getName())
                 .description(service.getDescription())
                 .price(service.getPrice())
-                .acronym(service.getAcronym())
                 .department(DepartmentResponse.builder()
+                .id(Base64Converter.numberToBase64(service.getDepartment().getId()))
                         .name(service.getDepartment().getName())
                         .acronym(service.getDepartment().getAcronym())
                         .build())

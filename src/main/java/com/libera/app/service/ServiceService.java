@@ -45,8 +45,8 @@ public class ServiceService {
         return serviceRepository.findAll().stream().map(serviceMapper::toServiceResponse).toList();
     }
 
-    public List<ServiceResponse> getAllServicesByNameOrAcronym(String search) {
-        return serviceRepository.findByNameContainingIgnoreCaseOrAcronymContainingIgnoreCase(search, search).stream()
+    public List<ServiceResponse> getAllServicesByName(String search) {
+        return serviceRepository.findByNameContainingIgnoreCase(search).stream()
                 .map(serviceMapper::toServiceResponse).toList();
     }
 

@@ -222,19 +222,17 @@ public class CustomerCompanyService {
         customerCompany.getUsers().forEach(user -> {
             userJwtTokenRepository.deleteTokenByUserId(user.getId());
         });
+        
         userRepository.deleteAll(customerCompany.getUsers());
         documentRepository.deleteAll(customerCompany.getDocuments());
         notificationAdminRepository.deleteAll(customerCompany.getNotificationsAdmin());
         notificationCustomerRepository.deleteAll(customerCompany.getNotificationsCustomer());
         repository.delete(customerCompany);
 
-      
-        /*try {
-            b2Service.deleteDirectory("libera/empresas/emp"
-                    + (customerCompany.getId() < 10 ? "0" + customerCompany.getId() : customerCompany.getId()));
-        } catch (B2Exception e) {
-            throw new OperationNotPermittedException("Erro ao remover a identidade visual da empresa");
-        }*/
+    }
+
+    public Long countAllCustomerCompany() {
+        return repository.count();
     }
 
 }

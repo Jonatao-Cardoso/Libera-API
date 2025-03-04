@@ -17,8 +17,6 @@ import lombok.Setter;
 @Builder
 public class ServiceResponse {
     private String serviceId;
-    private String acronym;
-
     private String name;
     private BigDecimal price;
     private BigDecimal rate;

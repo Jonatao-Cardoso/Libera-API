@@ -11,10 +11,10 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ExerciseYearRequest {
-    @NotNull(message = "Informe o ano do exercício")
-    private int year;
-    @NotNull(message = "Informe a designação do exercício")
+    @NotNull(message = "Informe um ano")
+    private Integer year;
+    @NotNull(message = "Informe uma descrição")
     private String description;
-    @NotNull(message = "Informe o status do exercício")
+    @NotNull(message = "Informe o estado")
     private Boolean status;
 }

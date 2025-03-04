@@ -16,4 +16,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 	@Query("SELECT u FROM User u JOIN u.roles r WHERE u.customerCompany.id = :companyId AND r.name = 'ADMIN'")
     Optional<User> findAdminUserByCompanyId(@Param("companyId") Long companyId);
 
+	@Query("SELECT COUNT(u) FROM User u JOIN u.roles r WHERE r.name = 'ADMIN' OR r.name = 'USER'")
+	long countUsersWithAdminOrUserRole();
+
 }

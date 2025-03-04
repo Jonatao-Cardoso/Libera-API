@@ -25,8 +25,6 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder
 public class SService extends BaseEntity {
 
-    @Column(unique = true)
-    private String acronym;
     private String name;
     @Column(precision = 10, scale = 2)
     private BigDecimal price;

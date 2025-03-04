@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.libera.app.exceptions.EntityNotFoundException;
+import com.libera.app.exceptions.OperationNotPermittedException;
 import com.libera.app.utils.Base64Converter;
 
 import jakarta.transaction.Transactional;
@@ -19,15 +20,19 @@ public class ExerciseYearService {
 
     @Transactional
     public String createExerciseYear(ExerciseYearRequest request) {
-        ExerciseYear exerciseYear = ExerciseYear.builder()
-                .year(request.getYear())
-                .description(request.getDescription())
-                .status(request.getStatus())
-                .build();
+        if (!repository.existsByDescription(request.getDescription())) {
+            ExerciseYear exerciseYear = ExerciseYear.builder()
+                    .year(request.getYear())
+                    .description(request.getDescription())
+                    .status(request.getStatus())
+                    .build();
 
-        repository.save(exerciseYear);
+            repository.save(exerciseYear);
 
-        return Base64Converter.numberToBase64(exerciseYear.getId());
+            return Base64Converter.numberToBase64(exerciseYear.getId());
+        } else {
+            throw new OperationNotPermittedException("Já existe um ano com a mesma descrição");
+        }
     }
 
     public ExerciseYearResponse getExerciseYearById(String id) {
@@ -49,12 +54,24 @@ public class ExerciseYearService {
                 .toList();
     }
 
-    public void updateExerciseStatus(String id) {
+    public void updateExerciseYear(String id, ExerciseYearRequest request) {
         ExerciseYear exerciseYear = repository.findById(Base64Converter.base64ToNumber(id))
                 .orElseThrow(() -> new EntityNotFoundException("Ano de exercício não encontrado"));
 
-        exerciseYear.setStatus(!exerciseYear.getStatus());
+        if (!exerciseYear.getDescription().equals(request.getDescription())) {
+            if (!repository.existsByDescription(request.getDescription())) {
+                exerciseYear.setStatus(request.getStatus());
+                exerciseYear.setDescription(request.getDescription());
 
-        repository.save(exerciseYear);
+                repository.save(exerciseYear);
+            } else {
+                throw new OperationNotPermittedException("Já existe um ano com a mesma descrição");
+            }
+        } else {
+            exerciseYear.setStatus(request.getStatus());
+            exerciseYear.setDescription(request.getDescription());
+
+            repository.save(exerciseYear);
+        }
     }
 }

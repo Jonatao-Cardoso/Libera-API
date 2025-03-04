@@ -81,4 +81,9 @@ public class CustomerCompanyController {
         service.deleteCustomerCompany(customerId);
     }
 
+    @GetMapping("/count/all")
+    public ResponseEntity<Long> countAllCustomerCompany() {
+        return ResponseEntity.ok(service.countAllCustomerCompany());
+    }
+
 }

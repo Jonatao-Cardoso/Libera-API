@@ -16,10 +16,6 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ServiceRequest {
-    @NotNull(message = "Informe o acrônimo do serviço")
-    @NotEmpty(message = "Informe o acrônimo do serviço")
-    @NotBlank(message = "Informe o acrônimo do serviço")
-    private String acronym;
     @NotNull(message = "Informe o nome do serviço")
     @NotEmpty(message = "Informe o nome do serviço")
     @NotBlank(message = "Informe o nome do serviço")

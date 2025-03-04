@@ -55,8 +55,8 @@ public class ServiceController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<List<ServiceResponse>> getAllServicesByNameOrAcronym (@RequestParam("search") String search) {
-        return ResponseEntity.ok(serviceService.getAllServicesByNameOrAcronym(search));
+    public ResponseEntity<List<ServiceResponse>> getAllServicesByName (@RequestParam("search") String search) {
+        return ResponseEntity.ok(serviceService.getAllServicesByName(search));
     }
 
     @GetMapping("/search/filter")
