@@ -12,6 +12,7 @@ import com.libera.app.document.Document;
 import com.libera.app.document.type.DocumentType;
 import com.libera.app.notification.admin.NotificationAdmin;
 import com.libera.app.notification.customer.NotificationCustomer;
+import com.libera.app.service.requests.ServiceRequest;
 import com.libera.app.user.User;
 import com.libera.app.utils.BaseEntity;
 
@@ -65,6 +66,9 @@ public class CustomerCompany extends BaseEntity {
 
     @OneToMany(mappedBy = "customerCompany")
     private List<Document> documents;
+
+    @OneToMany(mappedBy = "customerCompany")
+    private List<ServiceRequest> serviceRequests;
 
     @OneToMany(mappedBy = "customerCompany")
     private List<NotificationAdmin> notificationsAdmin;

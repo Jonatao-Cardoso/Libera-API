@@ -34,15 +34,16 @@ public class Security {
 				.csrf(AbstractHttpConfigurer::disable)
 				.authorizeHttpRequests(req -> req.requestMatchers(
 						"/",
+						"/index.html",
 						"/images/**",
 						"/assets/**",
 						"/css/**",
 						"/fonts/**",
 						"/js/**",
-						"/app/**",
+						"/admin/**",
+						"/cliente/**",
 						"/auth/**",
 						"/login",
-						"/registration",
 						"/api/v1/auth/**",
 						"/v2/api-docs",
 						"/v3/api-docs",

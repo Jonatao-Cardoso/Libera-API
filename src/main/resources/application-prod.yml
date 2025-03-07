@@ -6,9 +6,9 @@ application:
 
 spring:
   datasource:
-    password: 'fiinikacontabilidade2025'
-    url: jdbc:mysql://db_fiinikacontabilidade:3306/fiinikacontabilidade?serverTimezone=UTC#
-    username: fiinikacontabilidade
+    password: 'libera@2025!'
+    url: jdbc:mysql://db_libera:3306/libera?serverTimezone=UTC#
+    username: libera
     driver-class-name: com.mysql.cj.jdbc.Driver
   jpa:
     hibernate:

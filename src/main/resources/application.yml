@@ -23,3 +23,6 @@ b2:
 
 springdoc:
   default-consumes-media-type: application/json
+
+server:
+  port: 8080
