@@ -71,10 +71,9 @@ public class NotificationController {
 
     @GetMapping("/company")
     public ResponseEntity<List<NotificationCustomerResponse>> getAllCompanyNotifications(
-            @RequestParam("companyId") String companyId,
             @RequestParam(name = "status", required = true, defaultValue = "UNREAD") NotificationStatus status,
             @AuthenticationPrincipal User user) {
-        return ResponseEntity.ok(service.getAllCompanyNotifications(companyId, status, user));
+        return ResponseEntity.ok(service.getAllCompanyNotifications(status, user));
     }
 
     @PatchMapping("/company/status/change")

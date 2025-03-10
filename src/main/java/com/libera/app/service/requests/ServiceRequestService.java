@@ -24,131 +24,148 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ServiceRequestService {
 
-    private final ServiceRequestRepository repository;
-    private final ServiceRequestMapper mapper;
-    private final ServiceRepository serviceRepository;
-    private final ServiceMapper serviceMapper;
-    private final B2Service b2Service;
+        private final ServiceRequestRepository repository;
+        private final ServiceRequestMapper mapper;
+        private final ServiceRepository serviceRepository;
+        private final ServiceMapper serviceMapper;
+        private final B2Service b2Service;
 
-    @Transactional
-    public String createServiceRequest(ServiceRequestRequest request, User user) {
-        var service = serviceRepository.findById(Base64Converter.base64ToNumber(request.getServiceId()))
-                .orElseThrow(() -> new EntityNotFoundException("Serviço não encontrado na plataforma"));
+        @Transactional
+        public String createServiceRequest(ServiceRequestRequest request, User user) {
+                var service = serviceRepository.findById(Base64Converter.base64ToNumber(request.getServiceId()))
+                                .orElseThrow(() -> new EntityNotFoundException("Serviço não encontrado na plataforma"));
 
-        var entity = mapper.toEntity(request, service, user.getCustomerCompany());
+                var entity = mapper.toEntity(request, service, user.getCustomerCompany());
 
-        return Base64Converter.numberToBase64(repository.save(entity).getId());
-    }
-
-    @Transactional
-    public void uploadPaymentProve(MultipartFile file, String solicitacaoId, CustomerCompany company)
-            throws B2Exception, IOException {
-        if (file != null && !file.isEmpty()) {
-            var serviceRequestToUpdated = repository.findById(Base64Converter.base64ToNumber(solicitacaoId))
-                    .orElseThrow(() -> new EntityNotFoundException("Pedido de serviço não encontrado"));
-
-            String fileName = file.getOriginalFilename();
-
-            b2Service.createDirectory("libera/empresas/emp"
-                    + (company.getId() < 10 ? "0" + company.getId() : company.getId()) + "/servicos/pedidos/");
-
-            String fileKey = "libera/empresas/emp"
-                    + (company.getId() < 10 ? "0" + company.getId() : company.getId()) + "/servicos/pedidos/"
-                    + (serviceRequestToUpdated.getId() < 10 ? "0" + serviceRequestToUpdated.getId()
-                            : serviceRequestToUpdated.getId())
-                    + fileName.replaceAll("/", "_");
-
-            b2Service.uploadFile(fileKey, file.getBytes(), file.getContentType());
-
-            serviceRequestToUpdated.setAttachmentFileKey(fileKey);
-            serviceRequestToUpdated.setFileName(fileName);
-
-            repository.save(serviceRequestToUpdated);
-        } else {
-            throw new OperationNotPermittedException("Não foi selecionado nenhum comprovativo para upload");
+                return Base64Converter.numberToBase64(repository.save(entity).getId());
         }
-    }
 
-    public List<ServiceRequestResponse> getServiceRequests() {
-        return repository.findAll().stream().map(item -> mapper.toResponse(item, serviceMapper)).toList();
-    }
+        @Transactional
+        public void uploadPaymentProve(MultipartFile file, String solicitacaoId, CustomerCompany company)
+                        throws B2Exception, IOException {
+                if (file != null && !file.isEmpty()) {
+                        var serviceRequestToUpdated = repository.findById(Base64Converter.base64ToNumber(solicitacaoId))
+                                        .orElseThrow(() -> new EntityNotFoundException(
+                                                        "Pedido de serviço não encontrado"));
 
-    public List<ServiceRequestResponse> getServiceRequestsByStatus(ServiceRequestStatus status) {
-        return repository.findByStatusOrderByDataCriacaoDesc(status).stream()
-                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
-    }
+                        String fileName = file.getOriginalFilename();
 
-    public List<ServiceRequestResponse> getServiceRequestsByDateInterval(LocalDate start, LocalDate end) {
-        return repository.findAllByDateInterval(start, end).stream()
-                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
-    }
+                        b2Service.createDirectory("libera/empresas/emp"
+                                        + (company.getId() < 10 ? "0" + company.getId() : company.getId())
+                                        + "/servicos/pedidos/");
 
-    public List<ServiceRequestResponse> getServiceRequestsByStatusAndDateInterval(ServiceRequestStatus status,
-            LocalDate start,
-            LocalDate end) {
-        return repository.findAllByStatusAndDateInterval(status, start, end).stream()
-                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
-    }
+                        String fileKey = "libera/empresas/emp"
+                                        + (company.getId() < 10 ? "0" + company.getId() : company.getId())
+                                        + "/servicos/pedidos/"
+                                        + (serviceRequestToUpdated.getId() < 10 ? "0" + serviceRequestToUpdated.getId()
+                                                        : serviceRequestToUpdated.getId())
+                                        + fileName.replaceAll("/", "_");
 
-    public ServiceStatusResponse getStatus() {
-        return ServiceStatusResponse.builder()
-                .totalCompleted(repository.countTotalCompleted())
-                .totalCancelled(repository.countTotalCancelled())
-                .totalInProgress(repository.countTotalInProgress())
-                .totalOverdue(repository.countTotalOverdue())
-                .totalRequested(repository.count())
-                .build();
-    }
+                        b2Service.uploadFile(fileKey, file.getBytes(), file.getContentType());
 
-    public ServiceStatusResponse getStatusCompany(CustomerCompany company) {
-        return ServiceStatusResponse.builder()
-                .totalCompleted(repository.countTotalCompletedByCompany(company.getId()))
-                .totalCancelled(repository.countTotalCancelledByCompany(company.getId()))
-                .totalInProgress(repository.countTotalInProgressByCompany(company.getId()))
-                .totalOverdue(repository.countTotalOverdueByCompany(company.getId()))
-                .totalRequested(repository.countTotalByCompany(company.getId()))
-                .build();
-    }
+                        serviceRequestToUpdated.setAttachmentFileKey(fileKey);
+                        serviceRequestToUpdated.setFileName(fileName);
 
-    public List<ServiceRequestResponse> getServiceRequestsByCompany(CustomerCompany customerCompany) {
-        return repository.findAllByCustomerCompanyIdOrderByDataCriacaoDesc(customerCompany.getId()).stream()
-                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
-    }
+                        repository.save(serviceRequestToUpdated);
+                } else {
+                        throw new OperationNotPermittedException("Não foi selecionado nenhum comprovativo para upload");
+                }
+        }
 
-    public List<ServiceRequestResponse> getServiceRequestsCompanyByStatus(ServiceRequestStatus status,
-            CustomerCompany customerCompany) {
-        return repository.findAllByCustomerCompanyIdAndStatusOrderByDataCriacaoDesc(customerCompany.getId(), status)
-                .stream()
-                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
-    }
+        public List<ServiceRequestResponse> getServiceRequests() {
+                return repository.findAll().stream().map(item -> mapper.toResponse(item, serviceMapper)).toList();
+        }
 
-    public List<ServiceRequestResponse> getServiceRequestsCompanyByDateInterval(LocalDate start, LocalDate end,
-            CustomerCompany customerCompany) {
-        return repository.findAllByCustomerCompanyAndDateInterval(customerCompany.getId(), start, end).stream()
-                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
-    }
+        public List<ServiceRequestResponse> getServiceRequestsByStatus(ServiceRequestStatus status) {
+                return repository.findByStatusOrderByDataCriacaoDesc(status).stream()
+                                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
+        }
 
-    public List<ServiceRequestResponse> getServiceRequestsCompanyByStatusAndDateInterval(ServiceRequestStatus status,
-            LocalDate start,
-            LocalDate end, CustomerCompany customerCompany) {
-        return repository.findAllByCustomerCompanyAndStatusAndDateInterval(customerCompany.getId(), start, end, status)
-                .stream()
-                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
-    }
+        public List<ServiceRequestResponse> getServiceRequestsByDateInterval(LocalDate start, LocalDate end) {
+                return repository.findAllByDateInterval(start, end).stream()
+                                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
+        }
 
-    public ServiceRequestResponse getServiceRequest(String requestId) {
-        return repository.findById(Base64Converter.base64ToNumber(requestId))
-                .map(item -> mapper.toResponse(item, serviceMapper))
-                .orElseThrow(() -> new EntityNotFoundException("Pedido de serviço não encontrado"));
-    }
+        public List<ServiceRequestResponse> getServiceRequestsByStatusAndDateInterval(ServiceRequestStatus status,
+                        LocalDate start,
+                        LocalDate end) {
+                return repository.findAllByStatusAndDateInterval(status, start, end).stream()
+                                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
+        }
 
-    public ServiceRequest getServiceRequestEntity(String requestId) {
-        return repository.findById(Base64Converter.base64ToNumber(requestId))
-                .orElseThrow(() -> new EntityNotFoundException("Pedido de serviço não encontrado"));
-    }
+        public ServiceStatusResponse getStatus() {
+                return ServiceStatusResponse.builder()
+                                .totalCompleted(repository.countTotalCompleted())
+                                .totalCancelled(repository.countTotalCancelled())
+                                .totalInProgress(repository.countTotalInProgress())
+                                .totalOverdue(repository.countTotalOverdue())
+                                .totalRequested(repository.count())
+                                .build();
+        }
 
-    public byte[] downloadPaymentProve(String fileKey) throws IOException, B2Exception {
-        return b2Service.downloadFile(fileKey);
-    }
+        public ServiceStatusResponse getStatusCompany(CustomerCompany company) {
+                return ServiceStatusResponse.builder()
+                                .totalCompleted(repository.countTotalCompletedByCompany(company.getId()))
+                                .totalCancelled(repository.countTotalCancelledByCompany(company.getId()))
+                                .totalInProgress(repository.countTotalInProgressByCompany(company.getId()))
+                                .totalOverdue(repository.countTotalOverdueByCompany(company.getId()))
+                                .totalRequested(repository.countTotalByCompany(company.getId()))
+                                .build();
+        }
+
+        public List<ServiceRequestResponse> getServiceRequestsByCompany(CustomerCompany customerCompany) {
+                return repository.findAllByCustomerCompanyIdOrderByDataCriacaoDesc(customerCompany.getId()).stream()
+                                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
+        }
+
+        public List<ServiceRequestResponse> getServiceRequestsCompanyByStatus(ServiceRequestStatus status,
+                        CustomerCompany customerCompany) {
+                return repository
+                                .findAllByCustomerCompanyIdAndStatusOrderByDataCriacaoDesc(customerCompany.getId(),
+                                                status)
+                                .stream()
+                                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
+        }
+
+        public List<ServiceRequestResponse> getServiceRequestsCompanyByDateInterval(LocalDate start, LocalDate end,
+                        CustomerCompany customerCompany) {
+                return repository.findAllByCustomerCompanyAndDateInterval(customerCompany.getId(), start, end).stream()
+                                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
+        }
+
+        public List<ServiceRequestResponse> getServiceRequestsCompanyByStatusAndDateInterval(
+                        ServiceRequestStatus status,
+                        LocalDate start,
+                        LocalDate end, CustomerCompany customerCompany) {
+                return repository
+                                .findAllByCustomerCompanyAndStatusAndDateInterval(customerCompany.getId(), start, end,
+                                                status)
+                                .stream()
+                                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
+        }
+
+        public ServiceRequestResponse getServiceRequest(String requestId) {
+                return repository.findById(Base64Converter.base64ToNumber(requestId))
+                                .map(item -> mapper.toResponse(item, serviceMapper))
+                                .orElseThrow(() -> new EntityNotFoundException("Pedido de serviço não encontrado"));
+        }
+
+        public ServiceRequest getServiceRequestEntity(String requestId) {
+                return repository.findById(Base64Converter.base64ToNumber(requestId))
+                                .orElseThrow(() -> new EntityNotFoundException("Pedido de serviço não encontrado"));
+        }
+
+        public byte[] downloadPaymentProve(String fileKey) throws IOException, B2Exception {
+                return b2Service.downloadFile(fileKey);
+        }
+
+        public void updateRequestServiceStatus(String requestId, ServiceRequestStatus status) {
+                var serviceRequest = repository.findById(Base64Converter.base64ToNumber(requestId))
+                                .orElseThrow(() -> new EntityNotFoundException("Pedido de serviço não encontrado"));
+
+                serviceRequest.setStatus(status);
+
+                repository.save(serviceRequest);
+        }
 
 }

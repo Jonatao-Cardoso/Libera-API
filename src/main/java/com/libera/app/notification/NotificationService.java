@@ -95,14 +95,11 @@ public class NotificationService {
         notificationAdminRepository.delete(notification);
     }
 
-    public List<NotificationCustomerResponse> getAllCompanyNotifications(String companyId, NotificationStatus status,
+    public List<NotificationCustomerResponse> getAllCompanyNotifications(NotificationStatus status,
             User user) {
-        CustomerCompany company = customerCompanyRepository
-                .findById(Base64Converter.base64ToNumber(companyId))
-                .orElseThrow(() -> new EntityNotFoundException("Empresa cliente não encontrada"));
 
         return notificationCustomerRepository
-                .findAllByCustomerCompanyAndStatus(company, status)
+                .findAllByCustomerCompanyAndStatus(user.getCustomerCompany(), status)
                 .stream().map(mapper::toCustomerResponse).toList();
     }
 
@@ -131,7 +128,8 @@ public class NotificationService {
         return mapper.toAdminResponse(notification);
     }
 
-    public List<NotificationAdminResponse> getAllAdminNotificationsByTargetAndDateInterval(LocalDate start, LocalDate end,
+    public List<NotificationAdminResponse> getAllAdminNotificationsByTargetAndDateInterval(LocalDate start,
+            LocalDate end,
             NotificationTarget target) {
         return notificationAdminRepository
                 .findAllByTargetAndDateInterval(start, end, target)
