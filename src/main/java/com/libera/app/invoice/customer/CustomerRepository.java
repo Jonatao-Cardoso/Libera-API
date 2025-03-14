@@ -7,6 +7,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface CustomerRepository extends JpaRepository<Customer, Long> {
+
+        boolean existsByNif(String nif);
+
         @Query("""
                         SELECT c FROM Customer c
                         WHERE c.name LIKE :search OR c.nif LIKE :search AND c.customerCompany.id = :companyId

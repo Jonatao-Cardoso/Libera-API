@@ -5,8 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.libera.app.exceptions.EntityNotFoundException;
-import com.libera.app.invoice.customer.Customer;
-import com.libera.app.invoice.customer.CustomerResponse;
+import com.libera.app.exceptions.OperationNotPermittedException;
 import com.libera.app.services.B2Service;
 import com.libera.app.user.User;
 import com.libera.app.utils.Base64Converter;
@@ -29,38 +28,40 @@ public class VendorService {
     }
 
     @Transactional
-    public void updateVendor(String customerId, VendorRequest request) {
-        Customer customer = repository.findById(Base64Converter.base64ToNumber(customerId))
+    public void updateVendor(String vendorId, VendorRequest request) {
+        if (repository.existsByNif(request.getNif())) {
+            throw new OperationNotPermittedException("Já existe um fornecedor com o NIF informado");
+        }
+
+        Vendor vendor = repository.findById(Base64Converter.base64ToNumber(vendorId))
                 .orElseThrow(() -> new EntityNotFoundException("Cliente não encontrado"));
 
-        repository.save(mapper.updateVendor(request, customer));
+        repository.save(mapper.updateVendor(request, vendor));
     }
 
     @Transactional
-    public void deleteCustomer(String customerId) {
-        Customer customer = repository.findById(Base64Converter.base64ToNumber(customerId))
+    public void deleteVendor(String vendorId) {
+        Vendor vendor = repository.findById(Base64Converter.base64ToNumber(vendorId))
                 .orElseThrow(() -> new EntityNotFoundException("Cliente não encontrado"));
 
-        repository.delete(customer);
+        repository.delete(vendor);
     }
 
-    public List<CustomerResponse> findAllCustomersByCompany(User user) {
-        return repository.findAllCustomersByCompany(user.getCustomerCompany().getId()).stream()
-                .map(cliente -> mapper.toCustomerResponse(cliente, b2Service)).toList();
+    public List<VendorResponse> findAllVendorsByCompany(User user) {
+        return repository.findAllVendorsByCompany(user.getCustomerCompany().getId()).stream()
+                .map(cliente -> mapper.toVendorResponse(cliente, b2Service)).toList();
     }
 
-    public List<CustomerResponse> findAllCustomersBySearching(String search, User user) {
-        return repository.findAllCustomersBySearching(search, user.getCustomerCompany().getId()).stream()
-                .map(cliente -> mapper.toCustomerResponse(cliente, b2Service)).toList();
+    public List<VendorResponse> findAllVendorsBySearching(String search, User user) {
+        return repository.findAllVendorsBySearching("%" + search + "%", user.getCustomerCompany().getId()).stream()
+                .map(cliente -> mapper.toVendorResponse(cliente, b2Service)).toList();
     }
 
-    public CustomerResponse findCustomerById(String customerId) {
-        Customer customer = repository.findById(Base64Converter.base64ToNumber(customerId))
+    public VendorResponse findVendorById(String vendorId) {
+        Vendor vendor = repository.findById(Base64Converter.base64ToNumber(vendorId))
                 .orElseThrow(() -> new EntityNotFoundException("Cliente não encontrado"));
 
-        return mapper.toCustomerResponse(customer, b2Service);
+        return mapper.toVendorResponse(vendor, b2Service);
     }
 
 }
-
-

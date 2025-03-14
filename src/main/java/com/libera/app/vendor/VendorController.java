@@ -16,9 +16,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.libera.app.invoice.customer.CustomerRequest;
-import com.libera.app.invoice.customer.CustomerResponse;
-import com.libera.app.invoice.customer.CustomerService;
 import com.libera.app.user.User;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -31,41 +28,41 @@ import lombok.RequiredArgsConstructor;
 @Tag(name = "Vendor", description = "API para os fornecedores")
 public class VendorController {
 
-    private final CustomerService service;
+    private final VendorService service;
 
     @PostMapping
-    public ResponseEntity<String> saveCustomer(@RequestBody @Valid CustomerRequest request,
+    public ResponseEntity<String> saveVendor(@RequestBody @Valid VendorRequest request,
             @AuthenticationPrincipal User user) {
-        return ResponseEntity.ok(service.saveCustomer(request, user));
+        return ResponseEntity.ok(service.saveVendor(request, user));
     }
 
     @PutMapping("/{vendorId}")
     @ResponseStatus(HttpStatus.OK)
-    public void updateCustomer(@PathVariable("vendorId") String vendorId,
-            @RequestBody @Valid CustomerRequest request) {
-        service.updateCustomer(vendorId, request);
+    public void updateVendor(@PathVariable("vendorId") String vendorId,
+            @RequestBody @Valid VendorRequest request) {
+        service.updateVendor(vendorId, request);
     }
 
     @GetMapping
-    public ResponseEntity<List<CustomerResponse>> findAllCustomersByCompany(@AuthenticationPrincipal User user) {
-        return ResponseEntity.ok(service.findAllCustomersByCompany(user));
+    public ResponseEntity<List<VendorResponse>> findAllVendorsByCompany(@AuthenticationPrincipal User user) {
+        return ResponseEntity.ok(service.findAllVendorsByCompany(user));
     }
 
     @GetMapping("/search")
-    public ResponseEntity<List<CustomerResponse>> findAllCustomersBySearching(@RequestParam("search") String search,
+    public ResponseEntity<List<VendorResponse>> findAllVendorsBySearching(@RequestParam("search") String search,
             @AuthenticationPrincipal User user) {
-        return ResponseEntity.ok(service.findAllCustomersBySearching(search, user));
+        return ResponseEntity.ok(service.findAllVendorsBySearching(search, user));
     }
 
     @GetMapping("/one/{vendorId}")
-    public ResponseEntity<CustomerResponse> findCustomerById(@PathVariable("vendorId") String vendorId) {
-        return ResponseEntity.ok(service.findCustomerById(vendorId));
+    public ResponseEntity<VendorResponse> findVendorById(@PathVariable("vendorId") String vendorId) {
+        return ResponseEntity.ok(service.findVendorById(vendorId));
     }
 
     @DeleteMapping("/{vendorId}")
     @ResponseStatus(HttpStatus.OK)
-    public void deleteCustomer(@PathVariable("vendorId") String vendorId) {
-        service.deleteCustomer(vendorId);
+    public void deleteVendor(@PathVariable("vendorId") String vendorId) {
+        service.deleteVendor(vendorId);
     }
 
 }

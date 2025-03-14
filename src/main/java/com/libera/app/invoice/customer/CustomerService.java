@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.libera.app.exceptions.EntityNotFoundException;
+import com.libera.app.exceptions.OperationNotPermittedException;
 import com.libera.app.services.B2Service;
 import com.libera.app.user.User;
 import com.libera.app.utils.Base64Converter;
@@ -22,6 +23,10 @@ public class CustomerService {
 
     @Transactional
     public String saveCustomer(CustomerRequest request, User user) {
+        if(repository.existsByNif(request.getNif())) {
+            throw new OperationNotPermittedException("Já existe um cliente com o NIF informado");
+        }
+        
         Customer customer = mapper.toCustomer(request, user.getCustomerCompany());
         return Base64Converter.numberToBase64(repository.save(customer).getId());
     }
@@ -48,7 +53,7 @@ public class CustomerService {
     }
 
     public List<CustomerResponse> findAllCustomersBySearching(String search, User user) {
-        return repository.findAllCustomersBySearching(search, user.getCustomerCompany().getId()).stream()
+        return repository.findAllCustomersBySearching("%" + search + "%", user.getCustomerCompany().getId()).stream()
                 .map(cliente -> mapper.toCustomerResponse(cliente, b2Service)).toList();
     }
 
