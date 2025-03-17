@@ -22,6 +22,7 @@ public class BankMapper {
                 .agency(bank.getAgency())
                 .address(bank.getAddress())
                 .openingBalance(bank.getOpeningBalance())
+                .currentBalance(bank.getCurrentBalance())
                 .openingBalanceDate(
                         bank.getOpeningBalanceDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
                 .defaultAccount(bank.getDefaultAccount())
@@ -39,6 +40,7 @@ public class BankMapper {
                 .agency(request.getAgency())
                 .address(request.getAddress())
                 .openingBalance(request.getOpeningBalance())
+                .currentBalance(request.getOpeningBalance())
                 .openingBalanceDate(request.getOpeningBalanceDate())
                 .defaultAccount(request.getDefaultAccount())
                 .customerCompany(customerCompany)

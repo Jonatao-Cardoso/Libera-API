@@ -25,6 +25,7 @@ public class BankResponse {
     private String agency;
     private String address;
     private BigDecimal openingBalance;
+    private BigDecimal currentBalance;
     private String openingBalanceDate;
     private Boolean defaultAccount;
 }

@@ -1,11 +1,19 @@
 package com.libera.app.accounting_entry;
 
+import java.math.BigDecimal;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.libera.app.accounting_entry.transference.Transference;
+import com.libera.app.customer.company.CustomerCompany;
 import com.libera.app.utils.BaseEntity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -22,14 +30,24 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder
 public class AccountingEntry extends BaseEntity {
 
+    @Column(precision = 10, scale = 2)
+    private BigDecimal value;
+
     @Enumerated(EnumType.STRING)
     private MovimentType type;
 
-    private String fileName;
     private String attachmentFileKey;
     @Column(columnDefinition = "TEXT")
     private String description;
 
-    
+    @ManyToOne
+    @JoinColumn(name = "customer_company_id", nullable = false)
+    @JsonIgnore
+    private CustomerCompany customerCompany;
+
+    @OneToOne(mappedBy = "accountingEntry")
+    @JoinColumn(name = "transference_id")
+    @JsonIgnore
+    private Transference transference;
 
 }

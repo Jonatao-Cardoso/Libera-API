@@ -1,0 +1,120 @@
+package com.libera.app.accounting_entry;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.backblaze.b2.client.exceptions.B2Exception;
+import com.libera.app.accounting_entry.transference.TransferenceMapper;
+import com.libera.app.accounting_entry.transference.TransferenceRepository;
+import com.libera.app.bank.BankRepository;
+import com.libera.app.customer.company.CustomerCompanyRepository;
+import com.libera.app.exceptions.EntityNotFoundException;
+import com.libera.app.exceptions.OperationNotPermittedException;
+import com.libera.app.services.B2Service;
+import com.libera.app.user.User;
+import com.libera.app.utils.Base64Converter;
+
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class AccountingEntryService {
+
+    private final AccountingEntryRepository repository;
+    private final BankRepository bankRepository;
+    private final TransferenceRepository transferenceRepository;
+    private final CustomerCompanyRepository companyRepository;
+    private final TransferenceMapper transferenceMapper;
+    private final B2Service b2Service;
+
+    @Transactional
+    public String createAccountingEntry(AccountingEntryRequest request, User user) {
+        var company = companyRepository.findById(user.getCustomerCompany().getId())
+                .orElseThrow(() -> new EntityNotFoundException("Empresa não encontrada"));
+
+        var entry = AccountingEntry.builder()
+                .type(request.getType())
+                .description(request.getDescription())
+                .customerCompany(company)
+                .build();
+
+        repository.save(entry);
+
+        if(request.getType().equals(MovimentType.TRANSFERENCE)) {
+            saveTransference(entry, request);
+        }
+
+        return Base64Converter.numberToBase64(entry.getId());
+    }
+
+    private void saveTransference(AccountingEntry entry, AccountingEntryRequest request) {
+        var originBank = bankRepository
+                .findById(Base64Converter.base64ToNumber(request.getTransference().getOriginBankId()))
+                .orElseThrow(() -> new EntityNotFoundException("Banco de origem não encontrado"));
+
+        var destinationBank = bankRepository
+                .findById(Base64Converter.base64ToNumber(request.getTransference().getDestinationBankId()))
+                .orElseThrow(() -> new EntityNotFoundException("Banco de destino não encontrado"));
+
+        if(originBank.getId().equals(destinationBank.getId())) {
+            throw new OperationNotPermittedException("Banco de origem e destino não podem ser iguais");
+        }
+
+        BigDecimal currentBalanceOriginBank = originBank.getCurrentBalance();
+        BigDecimal currentBalanceDestinationBank = destinationBank.getCurrentBalance();
+
+        if (currentBalanceOriginBank.compareTo(request.getTransference().getValue()) < 0) {
+            throw new OperationNotPermittedException("Saldo insuficiente no banco de origem");
+        }
+
+        originBank.setCurrentBalance(currentBalanceOriginBank.subtract(request.getTransference().getValue()));
+        destinationBank.setCurrentBalance(currentBalanceDestinationBank.add(request.getTransference().getValue()));
+
+        bankRepository.save(originBank);
+        bankRepository.save(destinationBank);
+
+        var transference = transferenceMapper.toEntity(request.getTransference(), originBank, destinationBank);
+        transference.setAccountingEntry(entry);
+
+        transferenceRepository.save(transference);
+
+        entry.setTransference(transference);
+
+        entry.setValue(request.getTransference().getValue());
+
+        repository.save(entry);
+    }
+
+    @Transactional
+    public void uploadDocument(MultipartFile file, String entryId, User user) throws B2Exception, IOException {
+        if (file != null && !file.isEmpty()) {
+            var company = user.getCustomerCompany();
+
+            var entryToBeUpdated = repository.findById(Base64Converter.base64ToNumber(entryId))
+                    .orElseThrow(() -> new EntityNotFoundException("Lançamento não encontrado"));
+
+            String fileName = file.getOriginalFilename();
+
+            b2Service.createDirectory("libera/empresas/emp"
+                    + (company.getId() < 10 ? "0" + company.getId() : company.getId()) + "/lancamentos/");
+
+            String documentKey = "libera/empresas/emp"
+                    + (company.getId() < 10 ? "0" + company.getId() : company.getId()) + "/lancamentos/"
+                    + (entryToBeUpdated.getId() < 10 ? "0" + entryToBeUpdated.getId() : entryToBeUpdated.getId())
+                    + fileName.replaceAll("/", "_");
+
+            b2Service.uploadFile(documentKey, file.getBytes(), file.getContentType());
+
+            entryToBeUpdated.setAttachmentFileKey(documentKey);
+
+            repository.save(entryToBeUpdated);
+        } else {
+            throw new OperationNotPermittedException("Não foi selecionado nenhum documento para upload");
+        }
+    }
+
+}

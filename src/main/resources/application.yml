@@ -16,8 +16,8 @@ spring:
     check-template-location: true     # Verifica se o diretório dos templates existe
 
 b2:
-  bucket-id: "0f9e1e64d9952ecd9e48031d"
-  bucket-name: "selectBucket"
+  bucket-id: "7fde4e7489958e8d9e48031d"
+  bucket-name: "Marco123"
   application-key-id: "fee495ede83d"
   application-key: "003b2c68d3bb36d43bb311d4690eab044a096139b4"
 
