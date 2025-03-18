@@ -7,6 +7,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.backblaze.b2.client.exceptions.B2Exception;
+import com.libera.app.accounting_entry.accountpayable.AccountPayableMapper;
+import com.libera.app.accounting_entry.accountpayable.AccountPayableRepository;
 import com.libera.app.accounting_entry.transference.TransferenceMapper;
 import com.libera.app.accounting_entry.transference.TransferenceRepository;
 import com.libera.app.bank.BankRepository;
@@ -16,6 +18,7 @@ import com.libera.app.exceptions.OperationNotPermittedException;
 import com.libera.app.services.B2Service;
 import com.libera.app.user.User;
 import com.libera.app.utils.Base64Converter;
+import com.libera.app.vendor.VendorRepository;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +32,9 @@ public class AccountingEntryService {
     private final TransferenceRepository transferenceRepository;
     private final CustomerCompanyRepository companyRepository;
     private final TransferenceMapper transferenceMapper;
+    private final VendorRepository vendorRepository;
+    private final AccountPayableMapper accountPayableMapper;
+    private final AccountPayableRepository payableRepository;
     private final B2Service b2Service;
 
     @Transactional
@@ -44,8 +50,11 @@ public class AccountingEntryService {
 
         repository.save(entry);
 
-        if(request.getType().equals(MovimentType.TRANSFERENCE)) {
+        if (request.getType().equals(MovimentType.TRANSFERENCE)) {
             saveTransference(entry, request);
+        }
+        else if (request.getType().equals(MovimentType.ACCOUNT_PAYABLE)) {
+            saveAccountPayable(entry, request);
         }
 
         return Base64Converter.numberToBase64(entry.getId());
@@ -60,7 +69,7 @@ public class AccountingEntryService {
                 .findById(Base64Converter.base64ToNumber(request.getTransference().getDestinationBankId()))
                 .orElseThrow(() -> new EntityNotFoundException("Banco de destino não encontrado"));
 
-        if(originBank.getId().equals(destinationBank.getId())) {
+        if (originBank.getId().equals(destinationBank.getId())) {
             throw new OperationNotPermittedException("Banco de origem e destino não podem ser iguais");
         }
 
@@ -85,6 +94,23 @@ public class AccountingEntryService {
         entry.setTransference(transference);
 
         entry.setValue(request.getTransference().getValue());
+
+        repository.save(entry);
+    }
+
+    private void saveAccountPayable(AccountingEntry entry, AccountingEntryRequest request) {
+        var vendor = vendorRepository
+                .findById(Base64Converter.base64ToNumber(request.getAccountPayable().getVendorId()))
+                .orElseThrow(() -> new EntityNotFoundException("Fornecedor não encontrado"));
+
+        var accountPayable = accountPayableMapper.toEntity(request.getAccountPayable(), vendor);
+        accountPayable.setAccountingEntry(entry);
+
+        payableRepository.save(accountPayable);
+
+        entry.setAccountPayable(accountPayable);
+
+        entry.setValue(request.getAccountPayable().getTotalValue());
 
         repository.save(entry);
     }

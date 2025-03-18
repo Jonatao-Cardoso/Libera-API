@@ -1,0 +1,54 @@
+package com.libera.app.accounting_entry.accountpayable;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+import com.libera.app.accounting_entry.AccountingEntry;
+import com.libera.app.utils.BaseEntity;
+import com.libera.app.vendor.Vendor;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.experimental.SuperBuilder;
+
+@Entity
+@Table(name = "account_payables")
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@SuperBuilder
+public class AccountPayable extends BaseEntity {
+    @ManyToOne
+    @JoinColumn(name = "vendor_id", nullable = false)
+    private Vendor vendor;
+
+    @ManyToOne
+    @JoinColumn(name = "accounting_entry_id", nullable = false)
+    private AccountingEntry accountingEntry;
+
+    private LocalDate issueDate;
+    private LocalDate dueDate;
+    
+    private Boolean retention;
+    
+    private BigDecimal retentionValue;
+    private BigDecimal taxValue;
+    private BigDecimal totalValue;
+
+    private Double discount;
+
+    @Enumerated(EnumType.STRING)
+    private TypeOfTax typeOfTax;
+    @Enumerated(EnumType.STRING)
+    private EntryDocumentType documentType;
+
+}
