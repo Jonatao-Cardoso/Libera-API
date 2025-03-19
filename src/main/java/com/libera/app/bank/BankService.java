@@ -8,6 +8,7 @@ import com.libera.app.exceptions.EntityNotFoundException;
 import com.libera.app.user.User;
 import com.libera.app.utils.Base64Converter;
 
+import jakarta.annotation.PostConstruct;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
@@ -51,5 +52,18 @@ public class BankService {
                 .orElseThrow(() -> new EntityNotFoundException("Banco não encontrado"));
 
         bankRepository.delete(bank);
+    }
+
+    @PostConstruct
+    public void createCashAccount () {
+        if(bankRepository.findByBankAcronym("CASH").isEmpty()) {
+            Bank cash = Bank.builder()
+                    .bankAcronym("CASH")
+                    .accountNature(AccountNature.MAIN_ACCOUNT)
+                    .accountType(AccountType.CHECKING_ACCOUNT)
+                    .type(BankType.CASH)
+                    .build();
+            bankRepository.save(cash);
+        }
     }
 }

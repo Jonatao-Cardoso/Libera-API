@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import com.libera.app.accounting_entry.AccountingEntry;
+import com.libera.app.tax.Tax;
 import com.libera.app.utils.BaseEntity;
 import com.libera.app.vendor.Vendor;
 
@@ -35,6 +36,10 @@ public class AccountPayable extends BaseEntity {
     @JoinColumn(name = "accounting_entry_id", nullable = false)
     private AccountingEntry accountingEntry;
 
+    @ManyToOne
+    @JoinColumn(name = "tax_id")
+    private Tax typeOfTax;
+
     private LocalDate issueDate;
     private LocalDate dueDate;
     
@@ -46,8 +51,6 @@ public class AccountPayable extends BaseEntity {
 
     private Double discount;
 
-    @Enumerated(EnumType.STRING)
-    private TypeOfTax typeOfTax;
     @Enumerated(EnumType.STRING)
     private EntryDocumentType documentType;
 

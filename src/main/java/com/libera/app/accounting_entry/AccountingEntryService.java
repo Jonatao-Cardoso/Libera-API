@@ -9,6 +9,10 @@ import org.springframework.web.multipart.MultipartFile;
 import com.backblaze.b2.client.exceptions.B2Exception;
 import com.libera.app.accounting_entry.accountpayable.AccountPayableMapper;
 import com.libera.app.accounting_entry.accountpayable.AccountPayableRepository;
+import com.libera.app.accounting_entry.expense.ExpenseMapper;
+import com.libera.app.accounting_entry.expense.ExpenseRepository;
+import com.libera.app.accounting_entry.revenue.RevenueMapper;
+import com.libera.app.accounting_entry.revenue.RevenueRepository;
 import com.libera.app.accounting_entry.transference.TransferenceMapper;
 import com.libera.app.accounting_entry.transference.TransferenceRepository;
 import com.libera.app.bank.BankRepository;
@@ -16,6 +20,7 @@ import com.libera.app.customer.company.CustomerCompanyRepository;
 import com.libera.app.exceptions.EntityNotFoundException;
 import com.libera.app.exceptions.OperationNotPermittedException;
 import com.libera.app.services.B2Service;
+import com.libera.app.tax.TaxRepository;
 import com.libera.app.user.User;
 import com.libera.app.utils.Base64Converter;
 import com.libera.app.vendor.VendorRepository;
@@ -35,7 +40,12 @@ public class AccountingEntryService {
     private final VendorRepository vendorRepository;
     private final AccountPayableMapper accountPayableMapper;
     private final AccountPayableRepository payableRepository;
+    private final TaxRepository taxRepository;
+    private final ExpenseRepository expenseRepository;
+    private final RevenueMapper revenueMapper;
     private final B2Service b2Service;
+    private final ExpenseMapper expenseMapper;
+    private final RevenueRepository revenueRepository;
 
     @Transactional
     public String createAccountingEntry(AccountingEntryRequest request, User user) {
@@ -52,9 +62,12 @@ public class AccountingEntryService {
 
         if (request.getType().equals(MovimentType.TRANSFERENCE)) {
             saveTransference(entry, request);
-        }
-        else if (request.getType().equals(MovimentType.ACCOUNT_PAYABLE)) {
+        } else if (request.getType().equals(MovimentType.ACCOUNT_PAYABLE)) {
             saveAccountPayable(entry, request);
+        } else if (request.getType().equals(MovimentType.EXPENSE)) {
+            saveExpense(entry, request);
+        } else if (request.getType().equals(MovimentType.REVENUE)) {
+            saveRevenue(entry, request);
         }
 
         return Base64Converter.numberToBase64(entry.getId());
@@ -102,8 +115,11 @@ public class AccountingEntryService {
         var vendor = vendorRepository
                 .findById(Base64Converter.base64ToNumber(request.getAccountPayable().getVendorId()))
                 .orElseThrow(() -> new EntityNotFoundException("Fornecedor não encontrado"));
+        var tax = taxRepository.findById(Base64Converter.base64ToNumber(request.getAccountPayable().getTypeOfTax()))
+                .orElseThrow(() -> new EntityNotFoundException("Tipo de imposto não encontrado"));
 
-        var accountPayable = accountPayableMapper.toEntity(request.getAccountPayable(), vendor);
+        var accountPayable = accountPayableMapper.toEntity(request.getAccountPayable(), vendor, tax);
+
         accountPayable.setAccountingEntry(entry);
 
         payableRepository.save(accountPayable);
@@ -111,6 +127,45 @@ public class AccountingEntryService {
         entry.setAccountPayable(accountPayable);
 
         entry.setValue(request.getAccountPayable().getTotalValue());
+
+        repository.save(entry);
+    }
+
+    private void saveExpense(AccountingEntry entry, AccountingEntryRequest request) {
+        var bank = bankRepository
+                .findById(Base64Converter.base64ToNumber(request.getExpense().getBankId()))
+                .orElseThrow(() -> new EntityNotFoundException("Banco não encontrado"));
+
+        var tax = taxRepository.findById(Base64Converter.base64ToNumber(request.getExpense().getTaxId()))
+                .orElseThrow(() -> new EntityNotFoundException("Tipo de imposto não encontrado"));
+
+        var expense = expenseMapper.toEntity(request.getExpense(), bank, tax);
+
+        expense.setAccountingEntry(entry);
+
+        expenseRepository.save(expense);
+
+        entry.setExpense(expense);
+
+        entry.setValue(request.getExpense().getValue());
+
+        repository.save(entry);
+    }
+
+    private void saveRevenue(AccountingEntry entry, AccountingEntryRequest request) {
+        var bank = bankRepository
+                .findById(Base64Converter.base64ToNumber(request.getRevenue().getBankId()))
+                .orElseThrow(() -> new EntityNotFoundException("Banco não encontrado"));
+
+        var revenue = revenueMapper.toEntity(request.getRevenue(), bank);
+
+        revenue.setAccountingEntry(entry);
+
+        revenueRepository.save(revenue);
+
+        entry.setRevenue(revenue);
+
+        entry.setValue(request.getRevenue().getValue());
 
         repository.save(entry);
     }

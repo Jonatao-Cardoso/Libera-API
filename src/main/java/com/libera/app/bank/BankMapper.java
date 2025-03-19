@@ -44,6 +44,7 @@ public class BankMapper {
                 .openingBalanceDate(request.getOpeningBalanceDate())
                 .defaultAccount(request.getDefaultAccount())
                 .customerCompany(customerCompany)
+                .type(BankType.BANK)
                 .build();
     }
 

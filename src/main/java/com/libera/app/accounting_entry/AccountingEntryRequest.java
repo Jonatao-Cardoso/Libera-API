@@ -1,6 +1,8 @@
 package com.libera.app.accounting_entry;
 
 import com.libera.app.accounting_entry.accountpayable.AccountPayableRequest;
+import com.libera.app.accounting_entry.expense.ExpenseRequest;
+import com.libera.app.accounting_entry.revenue.RevenueRequest;
 import com.libera.app.accounting_entry.transference.TransferenceRequest;
 
 import jakarta.validation.Valid;
@@ -23,4 +25,8 @@ public class AccountingEntryRequest {
     private TransferenceRequest transference;
     @Valid
     private AccountPayableRequest accountPayable;
+    @Valid
+    private ExpenseRequest expense;
+    @Valid
+    private RevenueRequest revenue;
 }

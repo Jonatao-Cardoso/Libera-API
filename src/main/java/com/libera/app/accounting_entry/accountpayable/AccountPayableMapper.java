@@ -2,12 +2,13 @@ package com.libera.app.accounting_entry.accountpayable;
 
 import org.springframework.stereotype.Service;
 
+import com.libera.app.tax.Tax;
 import com.libera.app.vendor.Vendor;
 
 @Service
 public class AccountPayableMapper {
 
-    public AccountPayable toEntity(AccountPayableRequest request, Vendor vendor) {
+    public AccountPayable toEntity(AccountPayableRequest request, Vendor vendor, Tax tax) {
         return AccountPayable.builder()
                 .vendor(vendor)
                 .issueDate(request.getIssueDate())
@@ -17,7 +18,7 @@ public class AccountPayableMapper {
                 .taxValue(request.getTaxValue())
                 .totalValue(request.getTotalValue())
                 .discount(request.getDiscount())
-                .typeOfTax(request.getTypeOfTax())
+                .typeOfTax(tax)
                 .documentType(request.getDocumentType())
                 .build();
     }

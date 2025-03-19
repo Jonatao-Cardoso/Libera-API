@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.libera.app.accounting_entry.accountpayable.AccountPayable;
+import com.libera.app.accounting_entry.expense.Expense;
+import com.libera.app.accounting_entry.revenue.Revenue;
 import com.libera.app.accounting_entry.transference.Transference;
 import com.libera.app.customer.company.CustomerCompany;
 import com.libera.app.utils.BaseEntity;
@@ -55,5 +57,15 @@ public class AccountingEntry extends BaseEntity {
     @JoinColumn(name = "account_payable_id")
     @JsonIgnore
     private AccountPayable accountPayable;
+
+    @OneToOne(mappedBy = "accountingEntry")
+    @JoinColumn(name = "expense_id")
+    @JsonIgnore
+    private Expense expense;
+
+    @OneToOne(mappedBy = "accountingEntry")
+    @JoinColumn(name = "revenue_id")
+    @JsonIgnore
+    private Revenue revenue;
 
 }

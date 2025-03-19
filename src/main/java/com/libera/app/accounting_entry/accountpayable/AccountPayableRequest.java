@@ -31,7 +31,9 @@ public class AccountPayableRequest {
     private BigDecimal totalValue;
     private Double discount;
     @NotNull(message = "Selecione o tipo de imposto")
-    private TypeOfTax typeOfTax;
+    @NotEmpty(message = "Selecione o tipo de imposto")
+    @NotBlank(message = "Selecione o tipo de imposto")
+    private String typeOfTax;
     @NotNull(message = "Selecione o tipo de documento")
     private EntryDocumentType documentType;
 }

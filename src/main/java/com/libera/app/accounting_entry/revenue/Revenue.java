@@ -1,0 +1,40 @@
+package com.libera.app.accounting_entry.revenue;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+import com.libera.app.accounting_entry.AccountingEntry;
+import com.libera.app.bank.Bank;
+import com.libera.app.tax.Tax;
+import com.libera.app.utils.BaseEntity;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.experimental.SuperBuilder;
+
+@Entity
+@Table(name = "revenues")
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@SuperBuilder
+public class Revenue extends BaseEntity {
+    @ManyToOne
+    @JoinColumn(name = "accounting_entry_id", nullable = false)
+    private AccountingEntry accountingEntry;
+
+    @ManyToOne
+    @JoinColumn(name = "bank_id")
+    private Bank bank;
+
+    private BigDecimal value;
+
+    private LocalDate date;
+}
