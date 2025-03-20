@@ -26,6 +26,12 @@ public class ExpenseRequest {
     @NotEmpty(message = "Selecione o tipo de imposto")
     private String taxId;
 
+    @NotNull(message = "Selecione o grupo de conta")
+    @NotEmpty(message = "Selecione o grupo de conta")
+    @NotBlank(message = "Selecione o grupo de conta")
+    private String groupId;
+    private String subGroupId;
+
     private BigDecimal taxValue;
     @NotNull(message = "Informe o valor da despesa")
     private BigDecimal value;

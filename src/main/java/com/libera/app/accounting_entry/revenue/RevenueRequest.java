@@ -20,6 +20,12 @@ public class RevenueRequest {
     @NotNull(message = "Selecione a entrada do dinheiro")
     @NotEmpty(message = "Selecione a entrada do dinheiro")
     private String bankId;
+    @NotNull(message = "Selecione o grupo de conta")
+    @NotEmpty(message = "Selecione o grupo de conta")
+    @NotBlank(message = "Selecione o grupo de conta")
+    private String groupId;
+    private String subGroupId;
+    
     @NotNull(message = "Informe o valor da receita")
     private BigDecimal value;
     @NotNull(message = "Informe a data da receita")

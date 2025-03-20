@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import com.libera.app.accounting_entry.AccountingEntry;
+import com.libera.app.conta.Conta;
+import com.libera.app.subclasse.Subclasse;
 import com.libera.app.tax.Tax;
 import com.libera.app.utils.BaseEntity;
 import com.libera.app.vendor.Vendor;
@@ -28,6 +30,15 @@ import lombok.experimental.SuperBuilder;
 @NoArgsConstructor
 @SuperBuilder
 public class AccountPayable extends BaseEntity {
+
+    @ManyToOne
+    @JoinColumn(name = "subclasse_id", nullable = false)
+    private Subclasse group;
+
+    @ManyToOne
+    @JoinColumn(name = "conta_id")
+    private Conta subgroup;
+
     @ManyToOne
     @JoinColumn(name = "vendor_id", nullable = false)
     private Vendor vendor;

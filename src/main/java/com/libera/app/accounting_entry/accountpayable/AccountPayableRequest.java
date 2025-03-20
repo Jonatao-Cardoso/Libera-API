@@ -20,6 +20,12 @@ public class AccountPayableRequest {
     @NotEmpty(message = "Selecione um fornecedor")
     @NotBlank(message = "Selecione um fornecedor")
     private String vendorId;
+    @NotNull(message = "Selecione o grupo de conta")
+    @NotEmpty(message = "Selecione o grupo de conta")
+    @NotBlank(message = "Selecione o grupo de conta")
+    private String groupId;
+    private String subGroupId;
+
     @NotNull(message = "Informe a data de emissão")
     private LocalDate issueDate;
     @NotNull(message = "Informe a data de vencimento")

@@ -16,10 +16,12 @@ import com.libera.app.accounting_entry.revenue.RevenueRepository;
 import com.libera.app.accounting_entry.transference.TransferenceMapper;
 import com.libera.app.accounting_entry.transference.TransferenceRepository;
 import com.libera.app.bank.BankRepository;
+import com.libera.app.conta.ContaRepository;
 import com.libera.app.customer.company.CustomerCompanyRepository;
 import com.libera.app.exceptions.EntityNotFoundException;
 import com.libera.app.exceptions.OperationNotPermittedException;
 import com.libera.app.services.B2Service;
+import com.libera.app.subclasse.SubclasseRepository;
 import com.libera.app.tax.TaxRepository;
 import com.libera.app.user.User;
 import com.libera.app.utils.Base64Converter;
@@ -32,170 +34,227 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class AccountingEntryService {
 
-    private final AccountingEntryRepository repository;
-    private final BankRepository bankRepository;
-    private final TransferenceRepository transferenceRepository;
-    private final CustomerCompanyRepository companyRepository;
-    private final TransferenceMapper transferenceMapper;
-    private final VendorRepository vendorRepository;
-    private final AccountPayableMapper accountPayableMapper;
-    private final AccountPayableRepository payableRepository;
-    private final TaxRepository taxRepository;
-    private final ExpenseRepository expenseRepository;
-    private final RevenueMapper revenueMapper;
-    private final B2Service b2Service;
-    private final ExpenseMapper expenseMapper;
-    private final RevenueRepository revenueRepository;
+        private final AccountingEntryRepository repository;
+        private final BankRepository bankRepository;
+        private final TransferenceRepository transferenceRepository;
+        private final CustomerCompanyRepository companyRepository;
+        private final TransferenceMapper transferenceMapper;
+        private final VendorRepository vendorRepository;
+        private final AccountPayableMapper accountPayableMapper;
+        private final AccountPayableRepository payableRepository;
+        private final TaxRepository taxRepository;
+        private final ExpenseRepository expenseRepository;
+        private final RevenueMapper revenueMapper;
+        private final B2Service b2Service;
+        private final ExpenseMapper expenseMapper;
+        private final RevenueRepository revenueRepository;
+        private final SubclasseRepository subclasseRepository;
+        private final ContaRepository contaRepository;
 
-    @Transactional
-    public String createAccountingEntry(AccountingEntryRequest request, User user) {
-        var company = companyRepository.findById(user.getCustomerCompany().getId())
-                .orElseThrow(() -> new EntityNotFoundException("Empresa não encontrada"));
+        @Transactional
+        public String createAccountingEntry(AccountingEntryRequest request, User user) {
+                var company = companyRepository.findById(user.getCustomerCompany().getId())
+                                .orElseThrow(() -> new EntityNotFoundException("Empresa não encontrada"));
 
-        var entry = AccountingEntry.builder()
-                .type(request.getType())
-                .description(request.getDescription())
-                .customerCompany(company)
-                .build();
+                var entry = AccountingEntry.builder()
+                                .type(request.getType())
+                                .description(request.getDescription())
+                                .customerCompany(company)
+                                .build();
 
-        repository.save(entry);
+                repository.save(entry);
 
-        if (request.getType().equals(MovimentType.TRANSFERENCE)) {
-            saveTransference(entry, request);
-        } else if (request.getType().equals(MovimentType.ACCOUNT_PAYABLE)) {
-            saveAccountPayable(entry, request);
-        } else if (request.getType().equals(MovimentType.EXPENSE)) {
-            saveExpense(entry, request);
-        } else if (request.getType().equals(MovimentType.REVENUE)) {
-            saveRevenue(entry, request);
+                if (request.getType().equals(MovimentType.TRANSFERENCE)) {
+                        saveTransference(entry, request);
+                } else if (request.getType().equals(MovimentType.ACCOUNT_PAYABLE)) {
+                        saveAccountPayable(entry, request);
+                } else if (request.getType().equals(MovimentType.EXPENSE)) {
+                        saveExpense(entry, request);
+                } else if (request.getType().equals(MovimentType.REVENUE)) {
+                        saveRevenue(entry, request);
+                }
+
+                return Base64Converter.numberToBase64(entry.getId());
         }
 
-        return Base64Converter.numberToBase64(entry.getId());
-    }
+        private void saveTransference(AccountingEntry entry, AccountingEntryRequest request) {
+                var originBank = bankRepository
+                                .findById(Base64Converter.base64ToNumber(request.getTransference().getOriginBankId()))
+                                .orElseThrow(() -> new EntityNotFoundException("Banco de origem não encontrado"));
 
-    private void saveTransference(AccountingEntry entry, AccountingEntryRequest request) {
-        var originBank = bankRepository
-                .findById(Base64Converter.base64ToNumber(request.getTransference().getOriginBankId()))
-                .orElseThrow(() -> new EntityNotFoundException("Banco de origem não encontrado"));
+                var destinationBank = bankRepository
+                                .findById(Base64Converter
+                                                .base64ToNumber(request.getTransference().getDestinationBankId()))
+                                .orElseThrow(() -> new EntityNotFoundException("Banco de destino não encontrado"));
 
-        var destinationBank = bankRepository
-                .findById(Base64Converter.base64ToNumber(request.getTransference().getDestinationBankId()))
-                .orElseThrow(() -> new EntityNotFoundException("Banco de destino não encontrado"));
+                if (originBank.getId().equals(destinationBank.getId())) {
+                        throw new OperationNotPermittedException("Banco de origem e destino não podem ser iguais");
+                }
 
-        if (originBank.getId().equals(destinationBank.getId())) {
-            throw new OperationNotPermittedException("Banco de origem e destino não podem ser iguais");
+                BigDecimal currentBalanceOriginBank = originBank.getCurrentBalance();
+                BigDecimal currentBalanceDestinationBank = destinationBank.getCurrentBalance();
+
+                if (currentBalanceOriginBank.compareTo(request.getTransference().getValue()) < 0) {
+                        throw new OperationNotPermittedException("Saldo insuficiente no banco de origem");
+                }
+
+                originBank.setCurrentBalance(currentBalanceOriginBank.subtract(request.getTransference().getValue()));
+                destinationBank.setCurrentBalance(
+                                currentBalanceDestinationBank.add(request.getTransference().getValue()));
+
+                bankRepository.save(originBank);
+                bankRepository.save(destinationBank);
+
+                var transference = transferenceMapper.toEntity(request.getTransference(), originBank, destinationBank);
+                transference.setAccountingEntry(entry);
+
+                transferenceRepository.save(transference);
+
+                entry.setTransference(transference);
+
+                entry.setValue(request.getTransference().getValue());
+
+                repository.save(entry);
         }
 
-        BigDecimal currentBalanceOriginBank = originBank.getCurrentBalance();
-        BigDecimal currentBalanceDestinationBank = destinationBank.getCurrentBalance();
+        private void saveAccountPayable(AccountingEntry entry, AccountingEntryRequest request) {
+                var vendor = vendorRepository
+                                .findById(Base64Converter.base64ToNumber(request.getAccountPayable().getVendorId()))
+                                .orElseThrow(() -> new EntityNotFoundException("Fornecedor não encontrado"));
 
-        if (currentBalanceOriginBank.compareTo(request.getTransference().getValue()) < 0) {
-            throw new OperationNotPermittedException("Saldo insuficiente no banco de origem");
+                var tax = taxRepository
+                                .findById(Base64Converter.base64ToNumber(request.getAccountPayable().getTypeOfTax()))
+                                .orElseThrow(() -> new EntityNotFoundException("Tipo de imposto não encontrado"));
+
+                var group = subclasseRepository
+                                .findById(Base64Converter.base64ToNumber(request.getAccountPayable().getGroupId()))
+                                .orElseThrow(() -> new EntityNotFoundException("Grupo de conta não encontrado"));
+
+                var subGroup = contaRepository
+                                .findById(request.getAccountPayable().getSubGroupId() != null
+                                                ? Base64Converter.base64ToNumber(
+                                                                request.getAccountPayable().getSubGroupId())
+                                                : 0L)
+                                .orElse(null);
+
+                var accountPayable = accountPayableMapper.toEntity(request.getAccountPayable(), vendor, tax, group,
+                                subGroup);
+
+                accountPayable.setAccountingEntry(entry);
+
+                payableRepository.save(accountPayable);
+
+                entry.setAccountPayable(accountPayable);
+
+                entry.setValue(request.getAccountPayable().getTotalValue());
+
+                repository.save(entry);
         }
 
-        originBank.setCurrentBalance(currentBalanceOriginBank.subtract(request.getTransference().getValue()));
-        destinationBank.setCurrentBalance(currentBalanceDestinationBank.add(request.getTransference().getValue()));
+        private void saveExpense(AccountingEntry entry, AccountingEntryRequest request) {
+                var bank = bankRepository
+                                .findById(Base64Converter.base64ToNumber(request.getExpense().getBankId()))
+                                .orElseThrow(() -> new EntityNotFoundException("Banco não encontrado"));
 
-        bankRepository.save(originBank);
-        bankRepository.save(destinationBank);
+                var tax = taxRepository.findById(Base64Converter.base64ToNumber(request.getExpense().getTaxId()))
+                                .orElseThrow(() -> new EntityNotFoundException("Tipo de imposto não encontrado"));
 
-        var transference = transferenceMapper.toEntity(request.getTransference(), originBank, destinationBank);
-        transference.setAccountingEntry(entry);
+                var group = subclasseRepository
+                                .findById(Base64Converter.base64ToNumber(request.getExpense().getGroupId()))
+                                .orElseThrow(() -> new EntityNotFoundException("Grupo de conta não encontrado"));
 
-        transferenceRepository.save(transference);
+                var subGroup = contaRepository
+                                .findById(request.getExpense().getSubGroupId() != null
+                                                ? Base64Converter.base64ToNumber(
+                                                                request.getExpense().getSubGroupId())
+                                                : 0L)
+                                .orElse(null);
 
-        entry.setTransference(transference);
+                var expense = expenseMapper.toEntity(request.getExpense(), bank, tax, group, subGroup);
 
-        entry.setValue(request.getTransference().getValue());
+                expense.setAccountingEntry(entry);
 
-        repository.save(entry);
-    }
+                expenseRepository.save(expense);
 
-    private void saveAccountPayable(AccountingEntry entry, AccountingEntryRequest request) {
-        var vendor = vendorRepository
-                .findById(Base64Converter.base64ToNumber(request.getAccountPayable().getVendorId()))
-                .orElseThrow(() -> new EntityNotFoundException("Fornecedor não encontrado"));
-        var tax = taxRepository.findById(Base64Converter.base64ToNumber(request.getAccountPayable().getTypeOfTax()))
-                .orElseThrow(() -> new EntityNotFoundException("Tipo de imposto não encontrado"));
+                entry.setExpense(expense);
 
-        var accountPayable = accountPayableMapper.toEntity(request.getAccountPayable(), vendor, tax);
+                entry.setValue(request.getExpense().getValue());
 
-        accountPayable.setAccountingEntry(entry);
+                BigDecimal currentBalance = bank.getCurrentBalance();
 
-        payableRepository.save(accountPayable);
+                if (currentBalance.compareTo(request.getExpense().getValue()) < 0) {
+                        throw new OperationNotPermittedException("Saldo insuficiente no banco");
+                }
 
-        entry.setAccountPayable(accountPayable);
+                bank.setCurrentBalance(currentBalance.subtract(request.getExpense().getValue()));
 
-        entry.setValue(request.getAccountPayable().getTotalValue());
+                bankRepository.save(bank);
 
-        repository.save(entry);
-    }
-
-    private void saveExpense(AccountingEntry entry, AccountingEntryRequest request) {
-        var bank = bankRepository
-                .findById(Base64Converter.base64ToNumber(request.getExpense().getBankId()))
-                .orElseThrow(() -> new EntityNotFoundException("Banco não encontrado"));
-
-        var tax = taxRepository.findById(Base64Converter.base64ToNumber(request.getExpense().getTaxId()))
-                .orElseThrow(() -> new EntityNotFoundException("Tipo de imposto não encontrado"));
-
-        var expense = expenseMapper.toEntity(request.getExpense(), bank, tax);
-
-        expense.setAccountingEntry(entry);
-
-        expenseRepository.save(expense);
-
-        entry.setExpense(expense);
-
-        entry.setValue(request.getExpense().getValue());
-
-        repository.save(entry);
-    }
-
-    private void saveRevenue(AccountingEntry entry, AccountingEntryRequest request) {
-        var bank = bankRepository
-                .findById(Base64Converter.base64ToNumber(request.getRevenue().getBankId()))
-                .orElseThrow(() -> new EntityNotFoundException("Banco não encontrado"));
-
-        var revenue = revenueMapper.toEntity(request.getRevenue(), bank);
-
-        revenue.setAccountingEntry(entry);
-
-        revenueRepository.save(revenue);
-
-        entry.setRevenue(revenue);
-
-        entry.setValue(request.getRevenue().getValue());
-
-        repository.save(entry);
-    }
-
-    @Transactional
-    public void uploadDocument(MultipartFile file, String entryId, User user) throws B2Exception, IOException {
-        if (file != null && !file.isEmpty()) {
-            var company = user.getCustomerCompany();
-
-            var entryToBeUpdated = repository.findById(Base64Converter.base64ToNumber(entryId))
-                    .orElseThrow(() -> new EntityNotFoundException("Lançamento não encontrado"));
-
-            String fileName = file.getOriginalFilename();
-
-            b2Service.createDirectory("libera/empresas/emp"
-                    + (company.getId() < 10 ? "0" + company.getId() : company.getId()) + "/lancamentos/");
-
-            String documentKey = "libera/empresas/emp"
-                    + (company.getId() < 10 ? "0" + company.getId() : company.getId()) + "/lancamentos/"
-                    + (entryToBeUpdated.getId() < 10 ? "0" + entryToBeUpdated.getId() : entryToBeUpdated.getId())
-                    + fileName.replaceAll("/", "_");
-
-            b2Service.uploadFile(documentKey, file.getBytes(), file.getContentType());
-
-            entryToBeUpdated.setAttachmentFileKey(documentKey);
-
-            repository.save(entryToBeUpdated);
-        } else {
-            throw new OperationNotPermittedException("Não foi selecionado nenhum documento para upload");
+                repository.save(entry);
         }
-    }
+
+        private void saveRevenue(AccountingEntry entry, AccountingEntryRequest request) {
+                var bank = bankRepository
+                                .findById(Base64Converter.base64ToNumber(request.getRevenue().getBankId()))
+                                .orElseThrow(() -> new EntityNotFoundException("Banco não encontrado"));
+
+                var group = subclasseRepository
+                                .findById(Base64Converter.base64ToNumber(request.getRevenue().getGroupId()))
+                                .orElseThrow(() -> new EntityNotFoundException("Grupo de conta não encontrado"));
+
+                var subGroup = contaRepository
+                                .findById(request.getRevenue().getSubGroupId() != null
+                                                ? Base64Converter.base64ToNumber(
+                                                                request.getRevenue().getSubGroupId())
+                                                : 0L)
+                                .orElse(null);
+
+                var revenue = revenueMapper.toEntity(request.getRevenue(), bank, group, subGroup);
+
+                revenue.setAccountingEntry(entry);
+
+                revenueRepository.save(revenue);
+
+                entry.setRevenue(revenue);
+
+                entry.setValue(request.getRevenue().getValue());
+
+                bank.setCurrentBalance(bank.getCurrentBalance().add(request.getRevenue().getValue()));
+
+                bankRepository.save(bank);
+
+                repository.save(entry);
+        }
+
+        @Transactional
+        public void uploadDocument(MultipartFile file, String entryId, User user) throws B2Exception, IOException {
+                if (file != null && !file.isEmpty()) {
+                        var company = user.getCustomerCompany();
+
+                        var entryToBeUpdated = repository.findById(Base64Converter.base64ToNumber(entryId))
+                                        .orElseThrow(() -> new EntityNotFoundException("Lançamento não encontrado"));
+
+                        String fileName = file.getOriginalFilename();
+
+                        b2Service.createDirectory("libera/empresas/emp"
+                                        + (company.getId() < 10 ? "0" + company.getId() : company.getId())
+                                        + "/lancamentos/");
+
+                        String documentKey = "libera/empresas/emp"
+                                        + (company.getId() < 10 ? "0" + company.getId() : company.getId())
+                                        + "/lancamentos/"
+                                        + (entryToBeUpdated.getId() < 10 ? "0" + entryToBeUpdated.getId()
+                                                        : entryToBeUpdated.getId())
+                                        + fileName.replaceAll("/", "_");
+
+                        b2Service.uploadFile(documentKey, file.getBytes(), file.getContentType());
+
+                        entryToBeUpdated.setAttachmentFileKey(documentKey);
+
+                        repository.save(entryToBeUpdated);
+                } else {
+                        throw new OperationNotPermittedException("Não foi selecionado nenhum documento para upload");
+                }
+        }
 
 }

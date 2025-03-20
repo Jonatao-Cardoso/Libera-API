@@ -18,6 +18,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
 
 import com.libera.app.utils.DatabaseInitializer;
+import com.libera.app.utils.InicializarBaseDeDados;
 
 import lombok.RequiredArgsConstructor;
 
@@ -27,12 +28,14 @@ public class BeansConfig {
 
 	private final UserDetailsService userDetailsService;
 	private final DatabaseInitializer databaseInitializer;
+	private final InicializarBaseDeDados inicializarBaseDeDados;
 
 	@Bean
 	public CommandLineRunner commandLineRunner() {
 		return args -> {
 			databaseInitializer.createRolesAndUser(passwordEnconder());
 			databaseInitializer.createCategoriesAndDocumentTypes();
+			inicializarBaseDeDados.criarPlanoDeContas();
 		};
 	}
 
