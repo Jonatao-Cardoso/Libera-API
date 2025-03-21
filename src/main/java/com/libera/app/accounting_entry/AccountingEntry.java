@@ -43,6 +43,8 @@ public class AccountingEntry extends BaseEntity {
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    private Boolean hasDocumentAttached;
+
     @ManyToOne
     @JoinColumn(name = "customer_company_id", nullable = false)
     @JsonIgnore

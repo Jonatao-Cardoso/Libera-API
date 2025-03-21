@@ -1,21 +1,37 @@
 package com.libera.app.accounting_entry.revenue;
 
+import java.time.format.DateTimeFormatter;
+
 import org.springframework.stereotype.Service;
 
 import com.libera.app.bank.Bank;
+import com.libera.app.classe.Classe;
 import com.libera.app.conta.Conta;
-import com.libera.app.subclasse.Subclasse;
+import com.libera.app.utils.Base64Converter;
 
 @Service
 public class RevenueMapper {
 
-    public Revenue toEntity(RevenueRequest request, Bank bank, Subclasse group, Conta subgroup) {
+    public Revenue toEntity(RevenueRequest request, Bank bank, Classe group, Conta subgroup) {
         return Revenue.builder()
                 .bank(bank)
                 .subgroup(subgroup)
                 .group(group)
                 .value(request.getValue())
                 .date(request.getDate())
+                .build();
+    }
+
+    public RevenueResponse toResponse(Revenue revenue) {
+        return RevenueResponse.builder()
+                .id(Base64Converter.numberToBase64(revenue.getId()))
+                .groupCode(revenue.getGroup().getCodigo())
+                .groupDescription(revenue.getGroup().getNome())
+                .subgroupCode(revenue.getSubgroup().getCodigo())
+                .subgroupDescription(revenue.getSubgroup().getNome())
+                .bankAcronym(revenue.getBank().getBankAcronym())
+                .value(revenue.getValue())
+                .date(revenue.getDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
                 .build();
     }
 

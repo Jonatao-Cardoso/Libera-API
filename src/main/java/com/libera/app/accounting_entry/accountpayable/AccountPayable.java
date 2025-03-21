@@ -4,8 +4,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import com.libera.app.accounting_entry.AccountingEntry;
+import com.libera.app.classe.Classe;
 import com.libera.app.conta.Conta;
-import com.libera.app.subclasse.Subclasse;
 import com.libera.app.tax.Tax;
 import com.libera.app.utils.BaseEntity;
 import com.libera.app.vendor.Vendor;
@@ -32,8 +32,8 @@ import lombok.experimental.SuperBuilder;
 public class AccountPayable extends BaseEntity {
 
     @ManyToOne
-    @JoinColumn(name = "subclasse_id", nullable = false)
-    private Subclasse group;
+    @JoinColumn(name = "classe_id", nullable = false)
+    private Classe group;
 
     @ManyToOne
     @JoinColumn(name = "conta_id")

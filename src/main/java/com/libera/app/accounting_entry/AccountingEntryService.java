@@ -2,6 +2,8 @@ package com.libera.app.accounting_entry;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -16,12 +18,12 @@ import com.libera.app.accounting_entry.revenue.RevenueRepository;
 import com.libera.app.accounting_entry.transference.TransferenceMapper;
 import com.libera.app.accounting_entry.transference.TransferenceRepository;
 import com.libera.app.bank.BankRepository;
+import com.libera.app.classe.ClasseRepository;
 import com.libera.app.conta.ContaRepository;
 import com.libera.app.customer.company.CustomerCompanyRepository;
 import com.libera.app.exceptions.EntityNotFoundException;
 import com.libera.app.exceptions.OperationNotPermittedException;
 import com.libera.app.services.B2Service;
-import com.libera.app.subclasse.SubclasseRepository;
 import com.libera.app.tax.TaxRepository;
 import com.libera.app.user.User;
 import com.libera.app.utils.Base64Converter;
@@ -48,19 +50,16 @@ public class AccountingEntryService {
         private final B2Service b2Service;
         private final ExpenseMapper expenseMapper;
         private final RevenueRepository revenueRepository;
-        private final SubclasseRepository subclasseRepository;
+        private final ClasseRepository classeRepository;
         private final ContaRepository contaRepository;
+        private final AccountingEntryMapper mapper;
 
         @Transactional
         public String createAccountingEntry(AccountingEntryRequest request, User user) {
                 var company = companyRepository.findById(user.getCustomerCompany().getId())
                                 .orElseThrow(() -> new EntityNotFoundException("Empresa não encontrada"));
 
-                var entry = AccountingEntry.builder()
-                                .type(request.getType())
-                                .description(request.getDescription())
-                                .customerCompany(company)
-                                .build();
+                var entry = mapper.toEntity(request, company);
 
                 repository.save(entry);
 
@@ -126,7 +125,7 @@ public class AccountingEntryService {
                                 .findById(Base64Converter.base64ToNumber(request.getAccountPayable().getTypeOfTax()))
                                 .orElseThrow(() -> new EntityNotFoundException("Tipo de imposto não encontrado"));
 
-                var group = subclasseRepository
+                var group = classeRepository
                                 .findById(Base64Converter.base64ToNumber(request.getAccountPayable().getGroupId()))
                                 .orElseThrow(() -> new EntityNotFoundException("Grupo de conta não encontrado"));
 
@@ -159,7 +158,7 @@ public class AccountingEntryService {
                 var tax = taxRepository.findById(Base64Converter.base64ToNumber(request.getExpense().getTaxId()))
                                 .orElseThrow(() -> new EntityNotFoundException("Tipo de imposto não encontrado"));
 
-                var group = subclasseRepository
+                var group = classeRepository
                                 .findById(Base64Converter.base64ToNumber(request.getExpense().getGroupId()))
                                 .orElseThrow(() -> new EntityNotFoundException("Grupo de conta não encontrado"));
 
@@ -198,7 +197,7 @@ public class AccountingEntryService {
                                 .findById(Base64Converter.base64ToNumber(request.getRevenue().getBankId()))
                                 .orElseThrow(() -> new EntityNotFoundException("Banco não encontrado"));
 
-                var group = subclasseRepository
+                var group = classeRepository
                                 .findById(Base64Converter.base64ToNumber(request.getRevenue().getGroupId()))
                                 .orElseThrow(() -> new EntityNotFoundException("Grupo de conta não encontrado"));
 
@@ -250,11 +249,33 @@ public class AccountingEntryService {
                         b2Service.uploadFile(documentKey, file.getBytes(), file.getContentType());
 
                         entryToBeUpdated.setAttachmentFileKey(documentKey);
+                        entryToBeUpdated.setHasDocumentAttached(true);
 
                         repository.save(entryToBeUpdated);
                 } else {
                         throw new OperationNotPermittedException("Não foi selecionado nenhum documento para upload");
                 }
+        }
+
+        public List<AccountingEntryResponse> getAccountingEntries(User user) {
+                return repository.findByCustomerCompanyId(user.getCustomerCompany().getId()).stream()
+                                .map(entry -> mapper.toResponse(entry,
+                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper))
+                                .toList();
+        }
+
+        public List<AccountingEntryResponse> getAccountingEntriesByType(User user, MovimentType type) {
+                return repository.findByCustomerCompanyIdAndType(user.getCustomerCompany().getId(), type)
+                                .stream().map(entry -> mapper.toResponse(entry,
+                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper))
+                                .toList();
+        }
+
+        public  List<AccountingEntryResponse> getAccountingEntriesByDateInterval(LocalDate start, LocalDate end, User user) {
+                return repository.findAllByDateInterval(start, end, user.getCustomerCompany().getId()).stream()
+                                .map(entry -> mapper.toResponse(entry,
+                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper))
+                                .toList();
         }
 
 }
