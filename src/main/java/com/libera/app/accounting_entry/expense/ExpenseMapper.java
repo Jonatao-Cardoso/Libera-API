@@ -34,7 +34,7 @@ public class ExpenseMapper {
                 .groupDescription(expense.getGroup().getNome())
                 .subgroupCode(expense.getSubgroup().getCodigo())
                 .subgroupDescription(expense.getSubgroup().getNome())
-                .typeOfTax(expense.getTypeOfTax())
+                .typeOfTax(expense.getTypeOfTax().getMencao())
                 .taxValue(expense.getTaxValue())
                 .value(expense.getValue())
                 .date(expense.getDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))

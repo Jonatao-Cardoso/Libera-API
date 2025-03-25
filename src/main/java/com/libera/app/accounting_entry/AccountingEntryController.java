@@ -4,11 +4,14 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -22,6 +25,7 @@ import com.libera.app.user.User;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import net.sf.jasperreports.engine.JRException;
 
 @RestController
 @RequestMapping("/api/v1/libera/accounting-entries")
@@ -37,6 +41,13 @@ public class AccountingEntryController {
         return ResponseEntity.ok(service.createAccountingEntry(request, user));
     }
 
+    @PutMapping("/update/{entryId}")
+    @ResponseStatus(HttpStatus.OK)
+    public void updateAccountingEntry(@RequestBody @Valid AccountingEntryRequest request,
+            @PathVariable("entryId") String entryId, @AuthenticationPrincipal User user) {
+        service.updateAccountingEntry(request, entryId, user);
+    }
+
     @PostMapping("/upload")
     @ResponseStatus(HttpStatus.CREATED)
     public void uploadDocument(@RequestParam("document") MultipartFile document,
@@ -50,6 +61,12 @@ public class AccountingEntryController {
         return ResponseEntity.ok(service.getAccountingEntries(user));
     }
 
+    @GetMapping("/{entryId}")
+    public ResponseEntity<AccountingEntryResponse> getOneEntry(@AuthenticationPrincipal User user,
+            @PathVariable("entryId") String entryId) {
+        return ResponseEntity.ok(service.getOneEntry(user, entryId));
+    }
+
     @GetMapping("/type")
     public ResponseEntity<List<AccountingEntryResponse>> getAccountingEntriesByType(@AuthenticationPrincipal User user,
             @RequestParam("type") MovimentType type) {
@@ -61,6 +78,45 @@ public class AccountingEntryController {
             @RequestParam("start") LocalDate start, @RequestParam("end") LocalDate end,
             @AuthenticationPrincipal User user) {
         return ResponseEntity.ok(service.getAccountingEntriesByDateInterval(start, end, user));
+    }
+
+    @GetMapping("/type/date-interval")
+    public ResponseEntity<List<AccountingEntryResponse>> getAccountingEntriesByTypeAndDateInterval(
+            @RequestParam("type") MovimentType type,
+            @RequestParam("start") LocalDate start, @RequestParam("end") LocalDate end,
+            @AuthenticationPrincipal User user) {
+        return ResponseEntity.ok(service.getAccountingEntriesByTypeAndDateInterval(start, end, type, user));
+    }
+
+    @GetMapping("/download/attachment/{entryId}")
+    public ResponseEntity<byte[]> downloadPaymentProve(@PathVariable("entryId") String entryId)
+            throws IOException, B2Exception {
+        var entry = service.getAccountingEntryEntity(entryId);
+        byte[] attachment = service.downloadAttachment(entry.getAttachmentFileKey());
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "inline; filename=" + entry.getFileName())
+                .body(attachment);
+
+    }
+
+    @GetMapping("/export")
+    public ResponseEntity<byte[]> exportAccountingEntries(@AuthenticationPrincipal User user) throws JRException {
+        var entriesResponse = service.getAccountingEntries(user);
+        byte[] export = service.exportAccountingEntries(entriesResponse);
+
+        // Configurar os headers da resposta HTTP
+        HttpHeaders headers = new HttpHeaders();
+        headers.add("Content-Disposition",
+                "inline; filename=Lançamentos.xlsx");
+        headers.setContentType(org.springframework.http.MediaType.APPLICATION_OCTET_STREAM);
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .headers(headers)
+                .body(export);
+
     }
 
 }

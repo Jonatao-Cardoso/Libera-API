@@ -14,31 +14,39 @@ import com.libera.app.utils.Base64Converter;
 @Service
 public class AccountingEntryMapper {
 
-    public AccountingEntry toEntity(AccountingEntryRequest request, CustomerCompany company) {
-        return AccountingEntry.builder()
-                .type(request.getType())
-                .description(request.getDescription())
-                .customerCompany(company)
-                .hasDocumentAttached(false)
-                .build();
-    }
+        public AccountingEntry toEntity(AccountingEntryRequest request, CustomerCompany company) {
+                return AccountingEntry.builder()
+                                .type(request.getType())
+                                .description(request.getDescription())
+                                .customerCompany(company)
+                                .hasDocumentAttached(false)
+                                .build();
+        }
 
-    public AccountingEntryResponse toResponse(AccountingEntry entity, AccountPayableMapper accountPayableMapper,
-            ExpenseMapper expenseMapper, RevenueMapper revenueMapper, TransferenceMapper transferenceMapper) {
-        return AccountingEntryResponse.builder()
-                .id(Base64Converter.numberToBase64(entity.getId()))
-                .description(entity.getDescription())
-                .value(entity.getValue())
-                .hasDocumentAttached(entity.getHasDocumentAttached())
-                .type(entity.getType())
-                .date(entity.getDataCriacao().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
-                .accountPayable(
-                        entity.getAccountPayable() != null ? accountPayableMapper.toResponse(entity.getAccountPayable())
-                                : null)
-                .expense(entity.getExpense() != null ? expenseMapper.toResponse(entity.getExpense()) : null)
-                .revenue(entity.getRevenue() != null ? revenueMapper.toResponse(entity.getRevenue()) : null)
-                .transference(entity.getTransference() != null ? transferenceMapper.toResponse(entity.getTransference())
-                        : null)
-                .build();
-    }
+        public AccountingEntryResponse toResponse(AccountingEntry entity, AccountPayableMapper accountPayableMapper,
+                        ExpenseMapper expenseMapper, RevenueMapper revenueMapper,
+                        TransferenceMapper transferenceMapper) {
+                return AccountingEntryResponse.builder()
+                                .id(Base64Converter.numberToBase64(entity.getId()))
+                                .idLong(entity.getId())
+                                .description(entity.getDescription())
+                                .value(entity.getValue())
+                                .fileName(entity.getFileName())
+                                .hasDocumentAttached(entity.getHasDocumentAttached())
+                                .type(entity.getType())
+                                .date(entity.getDataCriacao().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
+                                .accountPayable(
+                                                entity.getAccountPayable() != null
+                                                                ? accountPayableMapper
+                                                                                .toResponse(entity.getAccountPayable())
+                                                                : null)
+                                .expense(entity.getExpense() != null ? expenseMapper.toResponse(entity.getExpense())
+                                                : null)
+                                .revenue(entity.getRevenue() != null ? revenueMapper.toResponse(entity.getRevenue())
+                                                : null)
+                                .transference(entity.getTransference() != null
+                                                ? transferenceMapper.toResponse(entity.getTransference())
+                                                : null)
+                                .build();
+        }
 }

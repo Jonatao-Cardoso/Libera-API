@@ -34,6 +34,10 @@ public class AccountPayableMapper {
         public AccountPayableResponse toResponse(AccountPayable accountPayable) {
                 return AccountPayableResponse.builder()
                                 .id(Base64Converter.numberToBase64(accountPayable.getId()))
+                                .groupId(Base64Converter.numberToBase64(accountPayable.getGroup().getId()))
+                                .subgroupId(Base64Converter.numberToBase64(accountPayable.getSubgroup().getId()))
+                                .vendorId(Base64Converter.numberToBase64(accountPayable.getVendor().getId()))
+                                .typeOfTaxId(Base64Converter.numberToBase64(accountPayable.getTypeOfTax().getId()))
                                 .groupCode(accountPayable.getGroup()
                                                 .getCodigo())
                                 .groupDescription(accountPayable.getGroup()
@@ -55,5 +59,21 @@ public class AccountPayableMapper {
                                 .discount(accountPayable.getDiscount())
                                 .documentType(accountPayable.getDocumentType())
                                 .build();
+        }
+
+        public void updateEntity(AccountPayable accountPayable, AccountPayableRequest request, Vendor vendor, Tax tax,
+                        Classe group, Conta subgroup) {
+                accountPayable.setVendor(vendor);
+                accountPayable.setSubgroup(subgroup);
+                accountPayable.setGroup(group);
+                accountPayable.setIssueDate(request.getIssueDate());
+                accountPayable.setDueDate(request.getDueDate());
+                accountPayable.setRetention(request.getRetention());
+                accountPayable.setRetentionValue(request.getRetentionValue());
+                accountPayable.setTaxValue(request.getTaxValue());
+                accountPayable.setTotalValue(request.getTotalValue());
+                accountPayable.setDiscount(request.getDiscount());
+                accountPayable.setTypeOfTax(tax);
+                accountPayable.setDocumentType(request.getDocumentType());
         }
 }

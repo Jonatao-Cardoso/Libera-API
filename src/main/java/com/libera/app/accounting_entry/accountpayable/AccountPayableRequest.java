@@ -16,6 +16,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class AccountPayableRequest {
+    private String id;
     @NotNull(message = "Selecione um fornecedor")
     @NotEmpty(message = "Selecione um fornecedor")
     @NotBlank(message = "Selecione um fornecedor")

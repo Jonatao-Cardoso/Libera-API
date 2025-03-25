@@ -8,6 +8,7 @@ import com.libera.app.accounting_entry.expense.Expense;
 import com.libera.app.accounting_entry.revenue.Revenue;
 import com.libera.app.accounting_entry.transference.Transference;
 import com.libera.app.customer.company.CustomerCompany;
+import com.libera.app.moviment.Moviment;
 import com.libera.app.utils.BaseEntity;
 
 import jakarta.persistence.Column;
@@ -39,6 +40,7 @@ public class AccountingEntry extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private MovimentType type;
 
+    private String fileName;
     private String attachmentFileKey;
     @Column(columnDefinition = "TEXT")
     private String description;
@@ -69,5 +71,10 @@ public class AccountingEntry extends BaseEntity {
     @JoinColumn(name = "revenue_id")
     @JsonIgnore
     private Revenue revenue;
+
+    @OneToOne(mappedBy = "accountingEntry")
+    @JoinColumn(name = "moviment_id")
+    @JsonIgnore
+    private Moviment moviment;
 
 }

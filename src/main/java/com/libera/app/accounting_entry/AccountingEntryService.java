@@ -1,9 +1,13 @@
 package com.libera.app.accounting_entry;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -31,6 +35,17 @@ import com.libera.app.vendor.VendorRepository;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import net.sf.jasperreports.engine.JREmptyDataSource;
+import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.JasperCompileManager;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.JasperReport;
+import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
+import net.sf.jasperreports.engine.export.ooxml.JRXlsxExporter;
+import net.sf.jasperreports.export.SimpleExporterInput;
+import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput;
+import net.sf.jasperreports.export.SimpleXlsxReportConfiguration;
 
 @Service
 @RequiredArgsConstructor
@@ -249,6 +264,7 @@ public class AccountingEntryService {
                         b2Service.uploadFile(documentKey, file.getBytes(), file.getContentType());
 
                         entryToBeUpdated.setAttachmentFileKey(documentKey);
+                        entryToBeUpdated.setFileName(fileName);
                         entryToBeUpdated.setHasDocumentAttached(true);
 
                         repository.save(entryToBeUpdated);
@@ -271,11 +287,121 @@ public class AccountingEntryService {
                                 .toList();
         }
 
-        public  List<AccountingEntryResponse> getAccountingEntriesByDateInterval(LocalDate start, LocalDate end, User user) {
+        public List<AccountingEntryResponse> getAccountingEntriesByDateInterval(LocalDate start, LocalDate end,
+                        User user) {
                 return repository.findAllByDateInterval(start, end, user.getCustomerCompany().getId()).stream()
                                 .map(entry -> mapper.toResponse(entry,
                                                 accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper))
                                 .toList();
+        }
+
+        public List<AccountingEntryResponse> getAccountingEntriesByTypeAndDateInterval(LocalDate start, LocalDate end,
+                        MovimentType type,
+                        User user) {
+                return repository.findAllByTypeAndDateInterval(type, start, end, user.getCustomerCompany().getId())
+                                .stream()
+                                .map(entry -> mapper.toResponse(entry,
+                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper))
+                                .toList();
+        }
+
+        public AccountingEntryResponse getOneEntry(User user, String entryId) {
+                return repository
+                                .findByIdAndCustomerCompanyId(Base64Converter.base64ToNumber(entryId),
+                                                user.getCustomerCompany().getId())
+                                .map(entry -> mapper.toResponse(entry,
+                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper))
+                                .orElseThrow(() -> new EntityNotFoundException("Lançamento não encontrado"));
+        }
+
+        public AccountingEntry getAccountingEntryEntity(String entryId) {
+                return repository.findById(Base64Converter.base64ToNumber(entryId))
+                                .orElseThrow(() -> new EntityNotFoundException("Lançamento não encontrado"));
+        }
+
+        public byte[] downloadAttachment(String attachmentFileKey) throws IOException, B2Exception {
+                return b2Service.downloadFile(attachmentFileKey);
+        }
+
+        public byte[] exportAccountingEntries(List<AccountingEntryResponse> entriesResponse) throws JRException {
+                JRBeanCollectionDataSource dataSource = new JRBeanCollectionDataSource(entriesResponse);
+
+                Map<String, Object> parameters = new HashMap<>();
+                parameters.put("listData", dataSource);
+
+                InputStream reportStream = getClass().getResourceAsStream("/jrxml/lancamentos.jrxml");
+
+                JasperReport report = JasperCompileManager.compileReport(reportStream);
+                JasperPrint jasperPrint = JasperFillManager.fillReport(
+                                report, parameters, new JREmptyDataSource());
+
+                // Exportar para Excel
+                ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+                JRXlsxExporter exporter = new JRXlsxExporter();
+                exporter.setExporterInput(new SimpleExporterInput(jasperPrint));
+                exporter.setExporterOutput(new SimpleOutputStreamExporterOutput(outputStream));
+
+                // Configuração para o Excel
+                SimpleXlsxReportConfiguration reportConfig = new SimpleXlsxReportConfiguration();
+                reportConfig.setOnePagePerSheet(false);
+                reportConfig.setDetectCellType(true);
+                reportConfig.setCollapseRowSpan(false);
+                exporter.setConfiguration(reportConfig);
+
+                exporter.exportReport();
+
+                return outputStream.toByteArray();
+
+        }
+
+        public void updateAccountingEntry(AccountingEntryRequest request, String entryId, User user) {
+                var entryToBeUpdated = repository.findById(Base64Converter.base64ToNumber(entryId))
+                                .orElseThrow(() -> new EntityNotFoundException("Lançamento não encontrado"));
+
+                entryToBeUpdated.setDescription(request.getDescription());
+
+                if (entryToBeUpdated.getType().equals(MovimentType.TRANSFERENCE)) {
+                        // updateTransference(entryToBeUpdated, request);
+                } else if (entryToBeUpdated.getType().equals(MovimentType.ACCOUNT_PAYABLE)) {
+                        updateAccountPayable(entryToBeUpdated, request);
+                } else if (entryToBeUpdated.getType().equals(MovimentType.EXPENSE)) {
+                        // updateExpense(entryToBeUpdated, request);
+                } else if (entryToBeUpdated.getType().equals(MovimentType.REVENUE)) {
+                        // updateRevenue(entryToBeUpdated, request);
+                }
+        }
+
+        private void updateAccountPayable(AccountingEntry entryToBeUpdated, AccountingEntryRequest request) {
+                var accountPayable = payableRepository.findById(entryToBeUpdated.getAccountPayable().getId())
+                                .orElseThrow(() -> new EntityNotFoundException("Conta a pagar não encontrada"));
+
+                var vendor = vendorRepository
+                                .findById(Base64Converter.base64ToNumber(request.getAccountPayable().getVendorId()))
+                                .orElseThrow(() -> new EntityNotFoundException("Fornecedor não encontrado"));
+
+                var tax = taxRepository
+                                .findById(Base64Converter.base64ToNumber(request.getAccountPayable().getTypeOfTax()))
+                                .orElseThrow(() -> new EntityNotFoundException("Tipo de imposto não encontrado"));
+
+                var group = classeRepository
+                                .findById(Base64Converter.base64ToNumber(request.getAccountPayable().getGroupId()))
+                                .orElseThrow(() -> new EntityNotFoundException("Grupo de conta não encontrado"));
+
+                var subGroup = contaRepository
+                                .findById(request.getAccountPayable().getSubGroupId() != null
+                                                ? Base64Converter.base64ToNumber(
+                                                                request.getAccountPayable().getSubGroupId())
+                                                : 0L)
+                                .orElse(null);
+
+                accountPayableMapper.updateEntity(accountPayable, request.getAccountPayable(), vendor, tax, group,
+                                subGroup);
+
+                payableRepository.save(accountPayable);
+
+                entryToBeUpdated.setValue(request.getAccountPayable().getTotalValue());
+
+                repository.save(entryToBeUpdated);
         }
 
 }

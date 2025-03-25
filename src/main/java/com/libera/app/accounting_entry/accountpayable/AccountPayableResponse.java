@@ -15,11 +15,15 @@ import lombok.Setter;
 @Builder
 public class AccountPayableResponse {
     private String id;
+    private String groupId;
     private String groupCode;
     private String groupDescription;
+    private String subgroupId;
     private String subgroupCode;
     private String subgroupDescription;
+    private String vendorId;
     private String vendorName;
+    private String typeOfTaxId;
     private String typeOfTax;
     private String issueDate;
     private String dueDate;

@@ -32,11 +32,13 @@ import lombok.Setter;
 @Builder
 public class AccountingEntryResponse {
     private String id;
+    private Long idLong;
 
     private BigDecimal value;
     private MovimentType type;
     private String description;
     private Boolean hasDocumentAttached;
+    private String fileName;
     private String date;
 
     private TransferenceResponse transference;

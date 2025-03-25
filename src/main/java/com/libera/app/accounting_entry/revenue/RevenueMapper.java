@@ -4,6 +4,7 @@ import java.time.format.DateTimeFormatter;
 
 import org.springframework.stereotype.Service;
 
+import com.libera.app.accounting_entry.MovimentType;
 import com.libera.app.bank.Bank;
 import com.libera.app.classe.Classe;
 import com.libera.app.conta.Conta;
@@ -27,8 +28,8 @@ public class RevenueMapper {
                 .id(Base64Converter.numberToBase64(revenue.getId()))
                 .groupCode(revenue.getGroup().getCodigo())
                 .groupDescription(revenue.getGroup().getNome())
-                .subgroupCode(revenue.getSubgroup().getCodigo())
-                .subgroupDescription(revenue.getSubgroup().getNome())
+                .subgroupCode(revenue.getSubgroup() != null ? revenue.getSubgroup().getCodigo() : null)
+                .subgroupDescription(revenue.getSubgroup() != null ? revenue.getSubgroup().getNome() : null)
                 .bankAcronym(revenue.getBank().getBankAcronym())
                 .value(revenue.getValue())
                 .date(revenue.getDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
