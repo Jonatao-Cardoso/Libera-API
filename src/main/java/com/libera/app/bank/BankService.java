@@ -54,16 +54,4 @@ public class BankService {
         bankRepository.delete(bank);
     }
 
-    @PostConstruct
-    public void createCashAccount () {
-        if(bankRepository.findByBankAcronym("CASH").isEmpty()) {
-            Bank cash = Bank.builder()
-                    .bankAcronym("CASH")
-                    .accountNature(AccountNature.MAIN_ACCOUNT)
-                    .accountType(AccountType.CHECKING_ACCOUNT)
-                    .type(BankType.CASH)
-                    .build();
-            bankRepository.save(cash);
-        }
-    }
 }

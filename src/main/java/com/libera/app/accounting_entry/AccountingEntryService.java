@@ -25,8 +25,11 @@ import com.libera.app.bank.BankRepository;
 import com.libera.app.classe.ClasseRepository;
 import com.libera.app.conta.ContaRepository;
 import com.libera.app.customer.company.CustomerCompanyRepository;
+import com.libera.app.document.type.DocumentType;
 import com.libera.app.exceptions.EntityNotFoundException;
 import com.libera.app.exceptions.OperationNotPermittedException;
+import com.libera.app.moviment.Moviment;
+import com.libera.app.moviment.MovimentRepository;
 import com.libera.app.services.B2Service;
 import com.libera.app.tax.TaxRepository;
 import com.libera.app.user.User;
@@ -68,6 +71,7 @@ public class AccountingEntryService {
         private final ClasseRepository classeRepository;
         private final ContaRepository contaRepository;
         private final AccountingEntryMapper mapper;
+        private final MovimentRepository movimentRepository;
 
         @Transactional
         public String createAccountingEntry(AccountingEntryRequest request, User user) {
@@ -162,6 +166,16 @@ public class AccountingEntryService {
 
                 entry.setValue(request.getAccountPayable().getTotalValue());
 
+                Moviment moviment = new Moviment();
+                moviment.setDescription(entry.getDescription());
+                moviment.setDocumentType(getDocumentType(request.getType().name()));
+                moviment.setAccountingEntry(entry);
+                moviment.setCustomerCompany(entry.getCustomerCompany());
+                moviment.setSaida(entry.getValue());
+                moviment.setEntrada(BigDecimal.ZERO);
+
+                movimentRepository.save(moviment);
+
                 repository.save(entry);
         }
 
@@ -204,6 +218,16 @@ public class AccountingEntryService {
 
                 bankRepository.save(bank);
 
+                Moviment moviment = new Moviment();
+                moviment.setDescription(entry.getDescription());
+                moviment.setDocumentType(getDocumentType(request.getType().name()));
+                moviment.setAccountingEntry(entry);
+                moviment.setCustomerCompany(entry.getCustomerCompany());
+                moviment.setSaida(entry.getValue());
+                moviment.setEntrada(BigDecimal.ZERO);
+
+                movimentRepository.save(moviment);
+
                 repository.save(entry);
         }
 
@@ -236,6 +260,16 @@ public class AccountingEntryService {
                 bank.setCurrentBalance(bank.getCurrentBalance().add(request.getRevenue().getValue()));
 
                 bankRepository.save(bank);
+
+                Moviment moviment = new Moviment();
+                moviment.setDescription(entry.getDescription());
+                moviment.setDocumentType(getDocumentType(request.getType().name()));
+                moviment.setAccountingEntry(entry);
+                moviment.setCustomerCompany(entry.getCustomerCompany());
+                moviment.setSaida(BigDecimal.ZERO);
+                moviment.setEntrada(entry.getValue());
+
+                movimentRepository.save(moviment);
 
                 repository.save(entry);
         }
@@ -365,10 +399,66 @@ public class AccountingEntryService {
                 } else if (entryToBeUpdated.getType().equals(MovimentType.ACCOUNT_PAYABLE)) {
                         updateAccountPayable(entryToBeUpdated, request);
                 } else if (entryToBeUpdated.getType().equals(MovimentType.EXPENSE)) {
-                        // updateExpense(entryToBeUpdated, request);
+                        updateExpense(entryToBeUpdated, request);
                 } else if (entryToBeUpdated.getType().equals(MovimentType.REVENUE)) {
-                        // updateRevenue(entryToBeUpdated, request);
+                        updateRevenue(entryToBeUpdated, request);
                 }
+        }
+
+        private void updateExpense(AccountingEntry entryToBeUpdated, AccountingEntryRequest request) {
+                var expense = expenseRepository.findById(entryToBeUpdated.getExpense().getId())
+                                .orElseThrow(() -> new EntityNotFoundException("Despesa não encontrada"));
+
+                var bank = bankRepository
+                                .findById(Base64Converter.base64ToNumber(request.getExpense().getBankId()))
+                                .orElseThrow(() -> new EntityNotFoundException("Banco não encontrado"));
+
+                var tax = taxRepository.findById(Base64Converter.base64ToNumber(request.getExpense().getTaxId()))
+                                .orElseThrow(() -> new EntityNotFoundException("Tipo de imposto não encontrado"));
+
+                var group = classeRepository
+                                .findById(Base64Converter.base64ToNumber(request.getExpense().getGroupId()))
+                                .orElseThrow(() -> new EntityNotFoundException("Grupo de conta não encontrado"));
+
+                var subGroup = contaRepository
+                                .findById(request.getExpense().getSubGroupId() != null
+                                                ? Base64Converter.base64ToNumber(
+                                                                request.getExpense().getSubGroupId())
+                                                : 0L)
+                                .orElse(null);
+
+                expenseMapper.updateEntity(expense, request.getExpense(), bank, tax, group, subGroup);
+
+                expenseRepository.save(expense);
+
+                repository.save(entryToBeUpdated);
+
+        }
+
+        private void updateRevenue(AccountingEntry entryToBeUpdated, AccountingEntryRequest request) {
+                var revenue = revenueRepository.findById(entryToBeUpdated.getRevenue().getId())
+                                .orElseThrow(() -> new EntityNotFoundException("Receita não encontrada"));
+
+                var bank = bankRepository
+                                .findById(Base64Converter.base64ToNumber(request.getRevenue().getBankId()))
+                                .orElseThrow(() -> new EntityNotFoundException("Banco não encontrado"));
+
+                var group = classeRepository
+                                .findById(Base64Converter.base64ToNumber(request.getRevenue().getGroupId()))
+                                .orElseThrow(() -> new EntityNotFoundException("Grupo de conta não encontrado"));
+
+                var subGroup = contaRepository
+                                .findById(request.getRevenue().getSubGroupId() != null
+                                                ? Base64Converter.base64ToNumber(
+                                                                request.getRevenue().getSubGroupId())
+                                                : 0L)
+                                .orElse(null);
+
+                revenueMapper.updateEntity(revenue, request.getRevenue(), bank, group, subGroup);
+
+                revenueRepository.save(revenue);
+
+                repository.save(entryToBeUpdated);
         }
 
         private void updateAccountPayable(AccountingEntry entryToBeUpdated, AccountingEntryRequest request) {
@@ -402,6 +492,26 @@ public class AccountingEntryService {
                 entryToBeUpdated.setValue(request.getAccountPayable().getTotalValue());
 
                 repository.save(entryToBeUpdated);
+        }
+
+        @Transactional
+        public void deleteAccountingEntry(String entryId, User user) {
+                var entryToBeDeleted = repository.findById(Base64Converter.base64ToNumber(entryId))
+                                .orElseThrow(() -> new EntityNotFoundException("Lançamento não encontrado"));
+
+                if (entryToBeDeleted.getHasDocumentAttached()) {
+                        try {
+                                b2Service.deleteFile(entryToBeDeleted.getAttachmentFileKey());
+                        } catch (B2Exception e) {
+                                throw new OperationNotPermittedException("Erro ao deletar documento anexado");
+                        }
+                }
+
+                repository.delete(entryToBeDeleted);
+        }
+
+        private com.libera.app.moviment.DocumentType getDocumentType(String movimentType) {
+                return com.libera.app.moviment.DocumentType.valueOf(movimentType);
         }
 
 }

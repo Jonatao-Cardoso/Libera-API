@@ -16,7 +16,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ExpenseRequest {
-
+    private String id;
     @NotBlank(message = "Selecione a saída do dinheiro")
     @NotNull(message = "Selecione a saída do dinheiro")
     @NotEmpty(message = "Selecione a saída do dinheiro")

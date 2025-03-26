@@ -22,6 +22,7 @@ public class RevenueResponse {
     private String subgroupCode;
     private String subgroupDescription;
 
+    private String bankId;
     private String bankAcronym;
     private BigDecimal value;
     private String date;

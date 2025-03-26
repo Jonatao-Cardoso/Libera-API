@@ -29,17 +29,31 @@ public class ExpenseMapper {
     public ExpenseResponse toResponse(Expense expense) {
         return ExpenseResponse.builder()
                 .id(Base64Converter.numberToBase64(expense.getId()))
+                .bankId(Base64Converter.numberToBase64(expense.getBank().getId()))
                 .bankAcronym(expense.getBank().getBankAcronym())
+                .groupId(Base64Converter.numberToBase64(expense.getGroup().getId()))
+                .subgroupId(expense.getSubgroup() != null ? Base64Converter.numberToBase64(expense.getSubgroup().getId()) : null)
                 .groupCode(expense.getGroup().getCodigo())
                 .groupDescription(expense.getGroup().getNome())
                 .subgroupCode(expense.getSubgroup().getCodigo())
                 .subgroupDescription(expense.getSubgroup().getNome())
+                .typeOfTaxId(Base64Converter.numberToBase64(expense.getTypeOfTax().getId()))
                 .typeOfTax(expense.getTypeOfTax().getMencao())
                 .taxValue(expense.getTaxValue())
                 .value(expense.getValue())
                 .date(expense.getDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
                 .discount(expense.getDiscount())
                 .build();
+    }
+
+    public void updateEntity(Expense expense, ExpenseRequest request, Bank bank, Tax tax, Classe group, Conta subgroup) {
+        expense.setBank(bank);
+        expense.setGroup(group);
+        expense.setSubgroup(subgroup);
+        expense.setTypeOfTax(tax);
+        expense.setTaxValue(request.getTaxValue());
+        expense.setDate(request.getDate());
+        expense.setDiscount(request.getDiscount());
     }
 
 }

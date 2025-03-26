@@ -35,7 +35,7 @@ public class AccountPayableMapper {
                 return AccountPayableResponse.builder()
                                 .id(Base64Converter.numberToBase64(accountPayable.getId()))
                                 .groupId(Base64Converter.numberToBase64(accountPayable.getGroup().getId()))
-                                .subgroupId(Base64Converter.numberToBase64(accountPayable.getSubgroup().getId()))
+                                .subgroupId(accountPayable.getSubgroup() != null ? Base64Converter.numberToBase64(accountPayable.getSubgroup().getId()) : null)
                                 .vendorId(Base64Converter.numberToBase64(accountPayable.getVendor().getId()))
                                 .typeOfTaxId(Base64Converter.numberToBase64(accountPayable.getTypeOfTax().getId()))
                                 .groupCode(accountPayable.getGroup()

@@ -22,7 +22,9 @@ public class ExpenseResponse {
     private String subgroupCode;
     private String subgroupDescription;
 
+    private String bankId;
     private String bankAcronym;
+    private String typeOfTaxId;
     private String typeOfTax;
 
     private BigDecimal taxValue;

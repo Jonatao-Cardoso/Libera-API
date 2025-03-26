@@ -16,6 +16,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class RevenueRequest {
+    private String id;
     @NotBlank(message = "Selecione a entrada do dinheiro")
     @NotNull(message = "Selecione a entrada do dinheiro")
     @NotEmpty(message = "Selecione a entrada do dinheiro")

@@ -11,6 +11,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.backblaze.b2.client.exceptions.B2Exception;
+import com.libera.app.bank.AccountNature;
+import com.libera.app.bank.AccountType;
+import com.libera.app.bank.Bank;
+import com.libera.app.bank.BankRepository;
+import com.libera.app.bank.BankType;
 import com.libera.app.customer.LogoStatus;
 import com.libera.app.document.DocumentRepository;
 import com.libera.app.document.type.DocumentType;
@@ -26,7 +31,6 @@ import com.libera.app.user.UserRepository;
 import com.libera.app.user.UserResponse;
 import com.libera.app.user.roles.UserRole;
 import com.libera.app.user.roles.UserRoleRepository;
-import com.libera.app.user.tokens.UserJwtToken;
 import com.libera.app.user.tokens.UserJwtTokenRepository;
 import com.libera.app.utils.Base64Converter;
 
@@ -49,6 +53,7 @@ public class CustomerCompanyService {
     private final NotificationAdminRepository notificationAdminRepository;
     private final NotificationCustomerRepository notificationCustomerRepository;
     private final UserJwtTokenRepository userJwtTokenRepository;
+    private final BankRepository bankRepository;
 
     @Transactional
     public String createCustomerCompany(CustomerCompanyRequest request) throws B2Exception, IOException {
@@ -73,6 +78,16 @@ public class CustomerCompanyService {
         b2Service.createDirectory("libera/empresas/");
         b2Service.createDirectory("libera/empresas/emp"
                 + (customerCompany.getId() < 10 ? "0" + customerCompany.getId() : customerCompany.getId()) + "/");
+
+        Bank cash = Bank.builder()
+                .bankAcronym("CASH")
+                .accountNature(AccountNature.MAIN_ACCOUNT)
+                .accountType(AccountType.CHECKING_ACCOUNT)
+                .type(BankType.CASH)
+                .customerCompany(customerCompany)
+                .build();
+
+        bankRepository.save(cash);
 
         return Base64Converter.numberToBase64(customerCompany.getId());
     }
@@ -222,7 +237,7 @@ public class CustomerCompanyService {
         customerCompany.getUsers().forEach(user -> {
             userJwtTokenRepository.deleteTokenByUserId(user.getId());
         });
-        
+
         userRepository.deleteAll(customerCompany.getUsers());
         documentRepository.deleteAll(customerCompany.getDocuments());
         notificationAdminRepository.deleteAll(customerCompany.getNotificationsAdmin());

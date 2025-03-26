@@ -1,13 +1,18 @@
 package com.libera.app.moviment;
 
+import java.beans.Transient;
 import java.math.BigDecimal;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.libera.app.accounting_entry.AccountingEntry;
+import com.libera.app.customer.company.CustomerCompany;
 import com.libera.app.utils.BaseEntity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -27,11 +32,21 @@ public class Moviment extends BaseEntity {
     private String description;
     private BigDecimal entrada;
     private BigDecimal saida;
-    private BigDecimal saldo;
 
     @Enumerated(EnumType.STRING)
     private DocumentType documentType;
 
-    @OneToOne(mappedBy = "moviment")
+    @OneToOne
+    @JoinColumn(name = "accounting_entry_id")
     private AccountingEntry accountingEntry;
+
+    @ManyToOne
+    @JoinColumn(name = "customer_company_id", nullable = false)
+    @JsonIgnore
+    private CustomerCompany customerCompany;
+
+    @Transient
+    public BigDecimal getSaldo() {
+        return entrada.subtract(saida);
+    }
 }
