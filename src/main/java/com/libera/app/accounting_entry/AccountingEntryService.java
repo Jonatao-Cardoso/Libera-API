@@ -25,10 +25,10 @@ import com.libera.app.bank.BankRepository;
 import com.libera.app.classe.ClasseRepository;
 import com.libera.app.conta.ContaRepository;
 import com.libera.app.customer.company.CustomerCompanyRepository;
-import com.libera.app.document.type.DocumentType;
 import com.libera.app.exceptions.EntityNotFoundException;
 import com.libera.app.exceptions.OperationNotPermittedException;
 import com.libera.app.moviment.Moviment;
+import com.libera.app.moviment.MovimentNature;
 import com.libera.app.moviment.MovimentRepository;
 import com.libera.app.services.B2Service;
 import com.libera.app.tax.TaxRepository;
@@ -166,16 +166,6 @@ public class AccountingEntryService {
 
                 entry.setValue(request.getAccountPayable().getTotalValue());
 
-                Moviment moviment = new Moviment();
-                moviment.setDescription(entry.getDescription());
-                moviment.setDocumentType(getDocumentType(request.getType().name()));
-                moviment.setAccountingEntry(entry);
-                moviment.setCustomerCompany(entry.getCustomerCompany());
-                moviment.setSaida(entry.getValue());
-                moviment.setEntrada(BigDecimal.ZERO);
-
-                movimentRepository.save(moviment);
-
                 repository.save(entry);
         }
 
@@ -221,12 +211,15 @@ public class AccountingEntryService {
                 Moviment moviment = new Moviment();
                 moviment.setDescription(entry.getDescription());
                 moviment.setDocumentType(getDocumentType(request.getType().name()));
-                moviment.setAccountingEntry(entry);
                 moviment.setCustomerCompany(entry.getCustomerCompany());
                 moviment.setSaida(entry.getValue());
                 moviment.setEntrada(BigDecimal.ZERO);
+                moviment.setNature(MovimentNature.OUT);
+                moviment.setBank(bank);
 
                 movimentRepository.save(moviment);
+
+                entry.setMoviment(moviment);
 
                 repository.save(entry);
         }
@@ -264,12 +257,15 @@ public class AccountingEntryService {
                 Moviment moviment = new Moviment();
                 moviment.setDescription(entry.getDescription());
                 moviment.setDocumentType(getDocumentType(request.getType().name()));
-                moviment.setAccountingEntry(entry);
                 moviment.setCustomerCompany(entry.getCustomerCompany());
                 moviment.setSaida(BigDecimal.ZERO);
                 moviment.setEntrada(entry.getValue());
+                moviment.setNature(MovimentNature.IN);
+                moviment.setBank(bank);
 
                 movimentRepository.save(moviment);
+
+                entry.setMoviment(moviment);
 
                 repository.save(entry);
         }
@@ -495,19 +491,26 @@ public class AccountingEntryService {
         }
 
         @Transactional
-        public void deleteAccountingEntry(String entryId, User user) {
-                var entryToBeDeleted = repository.findById(Base64Converter.base64ToNumber(entryId))
+        public void deleteAccountingEntry(String entryId) {
+                AccountingEntry accountingEntry = repository.findById(Base64Converter.base64ToNumber(entryId))
                                 .orElseThrow(() -> new EntityNotFoundException("Lançamento não encontrado"));
 
-                if (entryToBeDeleted.getHasDocumentAttached()) {
-                        try {
-                                b2Service.deleteFile(entryToBeDeleted.getAttachmentFileKey());
-                        } catch (B2Exception e) {
-                                throw new OperationNotPermittedException("Erro ao deletar documento anexado");
-                        }
-                }
+                Moviment moviment = movimentRepository.findById(accountingEntry.getMoviment().getId())
+                                .orElseThrow(() -> new EntityNotFoundException("Movimentação não encontrada"));
 
-                repository.delete(entryToBeDeleted);
+                moviment.setAccountingEntry(null);
+                movimentRepository.delete(moviment);
+
+                /*
+                 * if (entryToBeDeleted.getHasDocumentAttached()) {
+                 * try {
+                 * b2Service.deleteFile(entryToBeDeleted.getAttachmentFileKey());
+                 * } catch (B2Exception e) {
+                 * throw new
+                 * OperationNotPermittedException("Erro ao deletar documento anexado");
+                 * }
+                 * }
+                 */
         }
 
         private com.libera.app.moviment.DocumentType getDocumentType(String movimentType) {

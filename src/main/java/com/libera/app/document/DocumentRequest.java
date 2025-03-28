@@ -1,11 +1,5 @@
 package com.libera.app.document;
 
-import com.libera.app.customer.company.CustomerCompany;
-import com.libera.app.document.type.DocumentType;
-import com.libera.app.year.ExerciseYear;
-
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;

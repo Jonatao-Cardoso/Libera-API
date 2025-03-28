@@ -9,4 +9,5 @@ public interface DocumentTypeRepository extends JpaRepository<DocumentType, Long
     List<DocumentType> findByDocumentCategoryIdOrderByNameAsc(Long documentCategoryId);
     List<DocumentType> findByNameContainingIgnoreCaseOrderByNameAsc(String name);
     List<DocumentType> findByNameContainingIgnoreCaseAndDocumentCategoryIdOrderByNameAsc(String name, Long documentCategoryId);
+    List<DocumentType> findAllByCustomerCompaniesId(Long customerCompanyId);
 }

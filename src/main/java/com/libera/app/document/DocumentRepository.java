@@ -76,7 +76,7 @@ public interface DocumentRepository extends JpaRepository<Document, Long> {
                         AND (r.name = 'ADMIN' OR r.name = 'USER') AND d.name LIKE :name
                         ORDER BY d.dataCriacao DESC
                                                 """)
-        Optional<Document> findByCustomerCompanyAndUserAndName(
+        List<Document> findByCustomerCompanyAndUserAndName(
                         @Param("customerCompanyId") Long customerCompanyId,
                         @Param("name") String name);
 
@@ -88,7 +88,7 @@ public interface DocumentRepository extends JpaRepository<Document, Long> {
                         AND (r.name = 'ADMIN' OR r.name = 'USER') AND d.documentType.id = :documentTypeId
                         ORDER BY d.dataCriacao DESC
                                                 """)
-        Optional<Document> findByCustomerCompanyAndUserAndDocumentTypeId(
+        List<Document> findByCustomerCompanyAndUserAndDocumentTypeId(
                         @Param("customerCompanyId") Long customerCompanyId,
                         @Param("documentTypeId") Long documentTypeId);
 
@@ -100,7 +100,7 @@ public interface DocumentRepository extends JpaRepository<Document, Long> {
                         AND (r.name = 'ADMIN' OR r.name = 'USER') AND d.documentType.documentCategory.id = :documentCategoryId
                         ORDER BY d.dataCriacao DESC
                                                 """)
-        Optional<Document> findByCustomerCompanyAndUserAndDocumentCategoryId(
+        List<Document> findByCustomerCompanyAndUserAndDocumentCategoryId(
                         @Param("customerCompanyId") Long customerCompanyId,
                         @Param("documentCategoryId") Long documentCategoryId);
 

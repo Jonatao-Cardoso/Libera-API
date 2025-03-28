@@ -22,5 +22,6 @@ public class AuthResponse {
 	private String email;
 	private String accessToken;
 	private String role;
+	private String companyId;
 	// private EmpresaResponse empresa;
 }

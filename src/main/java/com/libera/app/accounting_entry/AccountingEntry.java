@@ -11,6 +11,7 @@ import com.libera.app.customer.company.CustomerCompany;
 import com.libera.app.moviment.Moviment;
 import com.libera.app.utils.BaseEntity;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -72,9 +73,8 @@ public class AccountingEntry extends BaseEntity {
     @JsonIgnore
     private Revenue revenue;
 
-    @OneToOne(mappedBy = "accountingEntry")
-    @JoinColumn(name = "moviment_id")
-    @JsonIgnore
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "moviment_id", unique = true)
     private Moviment moviment;
 
 }

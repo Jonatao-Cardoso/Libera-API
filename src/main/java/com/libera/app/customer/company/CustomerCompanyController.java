@@ -85,5 +85,4 @@ public class CustomerCompanyController {
     public ResponseEntity<Long> countAllCustomerCompany() {
         return ResponseEntity.ok(service.countAllCustomerCompany());
     }
-
 }

@@ -6,6 +6,8 @@ import com.libera.app.accounting_entry.revenue.RevenueRequest;
 import com.libera.app.accounting_entry.transference.TransferenceRequest;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -19,6 +21,9 @@ import lombok.Setter;
 public class AccountingEntryRequest {
     @NotNull(message = "Selecione um tipo de lançamento")
     private MovimentType type;
+    @NotNull(message = "Informe uma descrição para o lançamento")
+    @NotEmpty(message = "Informe uma descrição para o lançamento")
+    @NotBlank(message = "Informe uma descrição para o lançamento")
     private String description;
 
     @Valid
