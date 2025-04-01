@@ -2,6 +2,9 @@ package com.libera.app.moviment;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 
@@ -22,12 +25,19 @@ public class MovimentService {
                 BigDecimal saida = movimentRepository.findAllMovimentsOut(user.getCustomerCompany().getId());
                 BigDecimal saldo = entrada != null ? entrada.subtract(saida != null ? saida : BigDecimal.ZERO)
                                 : BigDecimal.ZERO.subtract(saida != null ? saida : BigDecimal.ZERO);
+                BigDecimal saldoLinha = BigDecimal.ZERO;
+
+                List<MovimentResponse> movimentResponses = new ArrayList<>();
+                List<Moviment> moviments = movimentRepository
+                                .findAllByCustomerCompanyId(user.getCustomerCompany().getId());
+
+                for (Moviment moviment : moviments) {
+                        saldoLinha = saldoLinha.add(moviment.getEntrada()).subtract(moviment.getSaida());
+                        movimentResponses.add(mapper.toResponse(moviment, saldoLinha));
+                }
 
                 return MovimentDTO.builder().entrada(entrada).saida(saida).saldo(saldo)
-                                .moviments(movimentRepository
-                                                .findAllByCustomerCompanyId(user.getCustomerCompany().getId()).stream()
-                                                .map(mapper::toResponse)
-                                                .toList())
+                                .moviments(movimentResponses)
                                 .build();
         }
 
@@ -38,14 +48,20 @@ public class MovimentService {
                                 user.getCustomerCompany().getId());
                 BigDecimal saldo = entrada != null ? entrada.subtract(saida != null ? saida : BigDecimal.ZERO)
                                 : BigDecimal.ZERO.subtract(saida != null ? saida : BigDecimal.ZERO);
+                BigDecimal saldoLinha = BigDecimal.ZERO;
+
+                List<MovimentResponse> movimentResponses = new ArrayList<>();
+                List<Moviment> moviments = movimentRepository
+                                .allMovimentsByCompanyAndDateInterval(start, end,
+                                                user.getCustomerCompany().getId());
+
+                for (Moviment moviment : moviments) {
+                        saldoLinha = saldoLinha.add(moviment.getEntrada()).subtract(moviment.getSaida());
+                        movimentResponses.add(mapper.toResponse(moviment, saldoLinha));
+                }
 
                 return MovimentDTO.builder().entrada(entrada).saida(saida).saldo(saldo)
-                                .moviments(movimentRepository
-                                                .allMovimentsByCompanyAndDateInterval(start, end,
-                                                                user.getCustomerCompany().getId())
-                                                .stream()
-                                                .map(mapper::toResponse)
-                                                .toList())
+                                .moviments(movimentResponses)
                                 .build();
         }
 
@@ -56,14 +72,20 @@ public class MovimentService {
                                 user.getCustomerCompany().getId());
                 BigDecimal saldo = entrada != null ? entrada.subtract(saida != null ? saida : BigDecimal.ZERO)
                                 : BigDecimal.ZERO.subtract(saida != null ? saida : BigDecimal.ZERO);
+                BigDecimal saldoLinha = BigDecimal.ZERO;
+
+                List<MovimentResponse> movimentResponses = new ArrayList<>();
+                List<Moviment> moviments = movimentRepository
+                                .allMovimentsByCompanyAndBank(Base64Converter.base64ToNumber(bankId),
+                                                user.getCustomerCompany().getId());
+
+                for (Moviment moviment : moviments) {
+                        saldoLinha = saldoLinha.add(moviment.getEntrada()).subtract(moviment.getSaida());
+                        movimentResponses.add(mapper.toResponse(moviment, saldoLinha));
+                }
 
                 return MovimentDTO.builder().entrada(entrada).saida(saida).saldo(saldo)
-                                .moviments(movimentRepository
-                                                .allMovimentsByCompanyAndBank(Base64Converter.base64ToNumber(bankId),
-                                                                user.getCustomerCompany().getId())
-                                                .stream()
-                                                .map(mapper::toResponse)
-                                                .toList())
+                                .moviments(movimentResponses)
                                 .build();
         }
 
@@ -77,16 +99,23 @@ public class MovimentService {
                                 user.getCustomerCompany().getId());
                 BigDecimal saldo = entrada != null ? entrada.subtract(saida != null ? saida : BigDecimal.ZERO)
                                 : BigDecimal.ZERO.subtract(saida != null ? saida : BigDecimal.ZERO);
+                BigDecimal saldoLinha = BigDecimal.ZERO;
+
+                List<MovimentResponse> movimentResponses = new ArrayList<>();
+                List<Moviment> moviments = movimentRepository
+                                .allMovimentsByCompanyAndDateIntervalAndBank(
+                                                Base64Converter.base64ToNumber(bankId), start, end,
+                                                user.getCustomerCompany().getId());
+
+                for (Moviment moviment : moviments) {
+                        saldoLinha = saldoLinha.add(moviment.getEntrada()).subtract(moviment.getSaida());
+                        movimentResponses.add(mapper.toResponse(moviment, saldoLinha));
+                }
 
                 return MovimentDTO.builder().entrada(entrada).saida(saida).saldo(saldo)
-                                .moviments(movimentRepository
-                                                .allMovimentsByCompanyAndDateIntervalAndBank(
-                                                                Base64Converter.base64ToNumber(bankId), start, end,
-                                                                user.getCustomerCompany().getId())
-                                                .stream()
-                                                .map(mapper::toResponse)
-                                                .toList())
+                                .moviments(movimentResponses)
                                 .build();
+
         }
 
 }

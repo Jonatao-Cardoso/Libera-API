@@ -1,6 +1,7 @@
 package com.libera.app.accounting_entry;
 
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 
 import org.springframework.stereotype.Service;
 
@@ -20,6 +21,7 @@ public class AccountingEntryMapper {
                                 .description(request.getDescription())
                                 .customerCompany(company)
                                 .hasDocumentAttached(false)
+                                .moviments(new ArrayList<>())
                                 .build();
         }
 

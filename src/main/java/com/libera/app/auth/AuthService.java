@@ -48,7 +48,7 @@ public class AuthService {
 				.fullname(user.getFullname())
 				.email(user.getEmail())
 				.role(user.getRoles().get(0).getName())
-				.companyId(Base64Converter.numberToBase64(user.getCustomerCompany().getId()))
+				.companyId(user.getCustomerCompany() != null ? Base64Converter.numberToBase64(user.getCustomerCompany().getId()) : null)
 				.build();
 	}
 

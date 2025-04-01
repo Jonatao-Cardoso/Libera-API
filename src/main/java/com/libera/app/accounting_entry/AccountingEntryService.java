@@ -198,15 +198,17 @@ public class AccountingEntryService {
 
                 entry.setValue(request.getExpense().getValue());
 
-                BigDecimal currentBalance = bank.getCurrentBalance();
+                if (!bank.getBankAcronym().equals("CASH")) {
+                        BigDecimal currentBalance = bank.getCurrentBalance();
 
-                if (currentBalance.compareTo(request.getExpense().getValue()) < 0) {
-                        throw new OperationNotPermittedException("Saldo insuficiente no banco");
+                        if (currentBalance.compareTo(request.getExpense().getValue()) < 0) {
+                                throw new OperationNotPermittedException("Saldo insuficiente no banco");
+                        }
+
+                        bank.setCurrentBalance(currentBalance.subtract(request.getExpense().getValue()));
+
+                        bankRepository.save(bank);
                 }
-
-                bank.setCurrentBalance(currentBalance.subtract(request.getExpense().getValue()));
-
-                bankRepository.save(bank);
 
                 Moviment moviment = new Moviment();
                 moviment.setDescription(entry.getDescription());
@@ -216,11 +218,9 @@ public class AccountingEntryService {
                 moviment.setEntrada(BigDecimal.ZERO);
                 moviment.setNature(MovimentNature.OUT);
                 moviment.setBank(bank);
+                moviment.setAccountingEntry(entry);
 
-                movimentRepository.save(moviment);
-
-                entry.setMoviment(moviment);
-
+                entry.getMoviments().add(moviment);
                 repository.save(entry);
         }
 
@@ -250,9 +250,10 @@ public class AccountingEntryService {
 
                 entry.setValue(request.getRevenue().getValue());
 
-                bank.setCurrentBalance(bank.getCurrentBalance().add(request.getRevenue().getValue()));
-
-                bankRepository.save(bank);
+                if (!bank.getBankAcronym().equals("CASH")) {
+                        bank.setCurrentBalance(bank.getCurrentBalance().add(request.getRevenue().getValue()));
+                        bankRepository.save(bank);
+                }
 
                 Moviment moviment = new Moviment();
                 moviment.setDescription(entry.getDescription());
@@ -262,10 +263,9 @@ public class AccountingEntryService {
                 moviment.setEntrada(entry.getValue());
                 moviment.setNature(MovimentNature.IN);
                 moviment.setBank(bank);
+                moviment.setAccountingEntry(entry);
 
-                movimentRepository.save(moviment);
-
-                entry.setMoviment(moviment);
+                entry.getMoviments().add(moviment);
 
                 repository.save(entry);
         }
@@ -494,23 +494,16 @@ public class AccountingEntryService {
         public void deleteAccountingEntry(String entryId) {
                 AccountingEntry accountingEntry = repository.findById(Base64Converter.base64ToNumber(entryId))
                                 .orElseThrow(() -> new EntityNotFoundException("Lançamento não encontrado"));
+                repository.delete(accountingEntry);
 
-                Moviment moviment = movimentRepository.findById(accountingEntry.getMoviment().getId())
-                                .orElseThrow(() -> new EntityNotFoundException("Movimentação não encontrada"));
+                if (accountingEntry.getHasDocumentAttached()) {
+                        try {
+                                b2Service.deleteFile(accountingEntry.getAttachmentFileKey());
+                        } catch (B2Exception e) {
+                                throw new OperationNotPermittedException("Erro ao deletar documento anexado");
+                        }
+                }
 
-                moviment.setAccountingEntry(null);
-                movimentRepository.delete(moviment);
-
-                /*
-                 * if (entryToBeDeleted.getHasDocumentAttached()) {
-                 * try {
-                 * b2Service.deleteFile(entryToBeDeleted.getAttachmentFileKey());
-                 * } catch (B2Exception e) {
-                 * throw new
-                 * OperationNotPermittedException("Erro ao deletar documento anexado");
-                 * }
-                 * }
-                 */
         }
 
         private com.libera.app.moviment.DocumentType getDocumentType(String movimentType) {

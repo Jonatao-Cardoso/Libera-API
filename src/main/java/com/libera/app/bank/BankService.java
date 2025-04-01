@@ -54,4 +54,11 @@ public class BankService {
         bankRepository.delete(bank);
     }
 
+    public List<BankResponse> getAccountsBankOnly(User user) {
+        return bankRepository.findAllByCustomerCompanyIdAndType(user.getCustomerCompany().getId(), BankType.BANK)
+                .stream()
+                .map(bankMapper::toResponse)
+                .toList();
+    }
+
 }

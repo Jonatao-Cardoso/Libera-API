@@ -1,6 +1,5 @@
 package com.libera.app.moviment;
 
-import java.beans.Transient;
 import java.math.BigDecimal;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -9,14 +8,13 @@ import com.libera.app.bank.Bank;
 import com.libera.app.customer.company.CustomerCompany;
 import com.libera.app.utils.BaseEntity;
 
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -40,7 +38,9 @@ public class Moviment extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private DocumentType documentType;
 
-    @OneToOne(mappedBy = "moviment", cascade = CascadeType.ALL, orphanRemoval = true)
+    @ManyToOne
+    @JoinColumn(name = "accounting_entry_id", nullable = false)
+    @JsonIgnore
     private AccountingEntry accountingEntry;
 
     @ManyToOne
@@ -51,9 +51,4 @@ public class Moviment extends BaseEntity {
     @ManyToOne
     @JoinColumn(name = "bank_id", nullable = false)
     private Bank bank;
-
-    @Transient
-    public BigDecimal getSaldo() {
-        return entrada.subtract(saida);
-    }
 }

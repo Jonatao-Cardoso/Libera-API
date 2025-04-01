@@ -10,4 +10,6 @@ public interface BankRepository extends JpaRepository<Bank, Long> {
 
     List<Bank> findByBankAcronym(String string);
 
+    List<Bank> findAllByCustomerCompanyIdAndType(Long id, BankType type);
+
 }

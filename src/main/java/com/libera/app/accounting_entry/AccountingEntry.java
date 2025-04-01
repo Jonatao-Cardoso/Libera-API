@@ -1,6 +1,7 @@
 package com.libera.app.accounting_entry;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.libera.app.accounting_entry.accountpayable.AccountPayable;
@@ -18,6 +19,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -73,8 +75,7 @@ public class AccountingEntry extends BaseEntity {
     @JsonIgnore
     private Revenue revenue;
 
-    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "moviment_id", unique = true)
-    private Moviment moviment;
+    @OneToMany(mappedBy = "accountingEntry", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Moviment> moviments;
 
 }

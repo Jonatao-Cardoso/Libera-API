@@ -23,8 +23,9 @@ public class BankMapper {
                 .address(bank.getAddress())
                 .openingBalance(bank.getOpeningBalance())
                 .currentBalance(bank.getCurrentBalance())
-                .openingBalanceDate(
-                        bank.getOpeningBalanceDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
+                .openingBalanceDate(bank.getOpeningBalanceDate() != null
+                        ? bank.getOpeningBalanceDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                        : null)
                 .defaultAccount(bank.getDefaultAccount())
                 .build();
     }

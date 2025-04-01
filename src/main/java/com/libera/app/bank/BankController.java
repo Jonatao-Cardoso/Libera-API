@@ -40,6 +40,11 @@ public class BankController {
         return ResponseEntity.ok(bankService.getAccounts(user));
     }
 
+    @GetMapping("/bank-only")
+    public ResponseEntity<List<BankResponse>> getAccountsBankOnly(@AuthenticationPrincipal User user) {
+        return ResponseEntity.ok(bankService.getAccountsBankOnly(user));
+    }
+
     @GetMapping("/{bankId}")
     public ResponseEntity<BankResponse> getAccount(@PathVariable("bankId") String bankId) {
         return ResponseEntity.ok(bankService.getAccount(bankId));
