@@ -1,4 +1,4 @@
-package com.libera.app.invoice.customer;
+package com.libera.app.customer.customer;
 
 import com.libera.app.customer.LogoStatus;
 

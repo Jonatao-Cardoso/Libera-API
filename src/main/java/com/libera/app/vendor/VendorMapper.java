@@ -8,14 +8,14 @@ import org.springframework.stereotype.Service;
 import com.backblaze.b2.client.exceptions.B2Exception;
 import com.libera.app.customer.LogoStatus;
 import com.libera.app.customer.company.CustomerCompany;
-import com.libera.app.invoice.customer.Customer;
-import com.libera.app.invoice.customer.CustomerRequest;
+import com.libera.app.customer.customer.Customer;
+import com.libera.app.customer.customer.CustomerRequest;
 import com.libera.app.services.B2Service;
 import com.libera.app.utils.Base64Converter;
 
 @Service
 public class VendorMapper {
-    public Vendor toVendor (VendorRequest request, CustomerCompany customerCompany) {
+    public Vendor toVendor(VendorRequest request, CustomerCompany customerCompany) {
         return Vendor.builder()
                 .name(request.getName())
                 .email(request.getEmail())
@@ -50,7 +50,7 @@ public class VendorMapper {
                 .logoUrl(logoUrl)
                 .createdAt(vendor.getDataCriacao().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
                 .build();
-    } 
+    }
 
     public Vendor updateVendor(VendorRequest request, Vendor vedndor) {
         vedndor.setName(request.getName());

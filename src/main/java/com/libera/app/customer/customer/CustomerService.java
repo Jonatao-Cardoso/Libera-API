@@ -1,4 +1,4 @@
-package com.libera.app.invoice.customer;
+package com.libera.app.customer.customer;
 
 import java.util.List;
 
@@ -23,10 +23,10 @@ public class CustomerService {
 
     @Transactional
     public String saveCustomer(CustomerRequest request, User user) {
-        if(repository.existsByNif(request.getNif())) {
+        if (repository.existsByNif(request.getNif())) {
             throw new OperationNotPermittedException("Já existe um cliente com o NIF informado");
         }
-        
+
         Customer customer = mapper.toCustomer(request, user.getCustomerCompany());
         return Base64Converter.numberToBase64(repository.save(customer).getId());
     }

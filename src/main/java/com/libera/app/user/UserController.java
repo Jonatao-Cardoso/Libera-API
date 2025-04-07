@@ -1,10 +1,21 @@
 package com.libera.app.user;
 
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -19,5 +30,35 @@ public class UserController {
     public Long countAllUsers() {
         return service.countAllUsers();
     }
-    
+
+    @PostMapping("/root/create")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Cria um novo usuário com papel ROOT")
+    @ApiResponse(responseCode = "201", description = "Usuário criado com sucesso")
+    public void createUserRoot(@RequestBody @Valid UserRequest request) {
+        service.createUserRoot(request);
+    }
+
+    @PostMapping("/create")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Cria um novo usuário com papel USER")
+    @ApiResponse(responseCode = "201", description = "Usuário criado com sucesso")
+    public void createUser(@RequestBody @Valid UserRequest request, @AuthenticationPrincipal User user) {
+        service.createUser(request, user.getCustomerCompany());
+    }
+
+    @GetMapping("/root/list")
+    @Operation(summary = "Lista todos os usuários com papel ROOT")
+    @ApiResponse(responseCode = "200", description = "Lista de usuários com papel ROOT")
+    public ResponseEntity<List<UserListResponse>> listAllUsersRoot() {
+        return ResponseEntity.ok(service.listAllUsersRoot());
+    }
+
+    @GetMapping("/list")
+    @Operation(summary = "Lista todos os usuários de uma empresa cliente")
+    @ApiResponse(responseCode = "200", description = "Lista de usuários")
+    public ResponseEntity<List<UserListResponse>> listAllUsers(@AuthenticationPrincipal User user) {
+        return ResponseEntity.ok(service.listAllUsers(user.getCustomerCompany()));
+    }
+
 }

@@ -1,4 +1,4 @@
-package com.libera.app.invoice.customer;
+package com.libera.app.customer.customer;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
