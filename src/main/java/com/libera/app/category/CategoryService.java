@@ -70,4 +70,15 @@ public class CategoryService {
                 .toList();
     }
 
+    public void deleteCategory(String categoryId) {
+        var category = categoryRepository.findById(Base64Converter.base64ToNumber(categoryId))
+                .orElseThrow(() -> new EntityNotFoundException("Categória não encontrada"));
+
+        if (!category.getArticles().isEmpty()) {
+            throw new OperationNotPermittedException("Não é possível apagar uma categoria com artigos associados");
+        }
+
+        categoryRepository.delete(category);
+    }
+
 }
