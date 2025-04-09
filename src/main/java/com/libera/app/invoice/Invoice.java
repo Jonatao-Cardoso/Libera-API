@@ -1,13 +1,25 @@
 package com.libera.app.invoice;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
 
+import com.libera.app.bank.Bank;
 import com.libera.app.customer.company.CustomerCompany;
+import com.libera.app.customer.customer.Customer;
+import com.libera.app.invoice.lines.InvoiceLine;
+import com.libera.app.invoice.resume.InvoiceResume;
+import com.libera.app.user.User;
 import com.libera.app.utils.BaseEntity;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -25,17 +37,45 @@ import lombok.experimental.SuperBuilder;
 public class Invoice extends BaseEntity {
 
     private String invoiceNumber;
-    private String customerName;
-    private String customerAddress;
-    private String customerEmail;
-    private String invoiceDate;
-    private String dueDate;
+    private String observation;
+    private String hashMsg;
+    private String referente;
+
+    private int number;
+    private int year;
+
+    private LocalDateTime invoiceDate;
+    private LocalDate dueDate;
+
+    private BigDecimal total;
     private BigDecimal totalAmount;
     private BigDecimal taxAmount;
     private BigDecimal discountAmount;
+    private Double discountPercentage;
+
+    @Enumerated(EnumType.STRING)
+    private InvoiceType invoiceType;
+
+    @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<InvoiceLine> invoiceLines;
+
+    @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<InvoiceResume> invoiceResumes;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    private User createdBy;
 
     @ManyToOne
     @JoinColumn(name = "customer_company_id", nullable = false)
     private CustomerCompany customerCompany;
+
+    @ManyToOne
+    @JoinColumn(name = "customer_id", nullable = false)
+    private Customer customer;
+
+    @ManyToOne
+    @JoinColumn(name = "bank_id", nullable = false)
+    private Bank bank;
 
 }
