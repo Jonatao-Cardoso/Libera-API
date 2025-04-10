@@ -4,9 +4,11 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.libera.app.article.ArticleMapper;
 import com.libera.app.customer.company.CustomerCompany;
 import com.libera.app.exceptions.EntityNotFoundException;
 import com.libera.app.exceptions.OperationNotPermittedException;
+import com.libera.app.services.B2Service;
 import com.libera.app.utils.Base64Converter;
 
 import jakarta.transaction.Transactional;
@@ -17,14 +19,13 @@ import lombok.RequiredArgsConstructor;
 public class CategoryService {
 
     private final CategoryRepository categoryRepository;
+    private final CategoryMapper categoryMapper;
+    private final ArticleMapper articleMapper;
+    private final B2Service b2Service;
 
     @Transactional
     public void createCategory(CategoryRequest categoryRequest, CustomerCompany customerCompany) {
-        var category = Category.builder()
-                .name(categoryRequest.getName())
-                .ref(categoryRequest.getRef())
-                .customerCompany(customerCompany)
-                .build();
+        var category = categoryMapper.toEntity(categoryRequest, customerCompany);
         checks(category);
         categoryRepository.save(category);
     }
@@ -53,20 +54,12 @@ public class CategoryService {
         var category = categoryRepository.findById(Base64Converter.base64ToNumber(categoryId))
                 .orElseThrow(() -> new EntityNotFoundException("Categória não encontrada"));
 
-        return CategoryResponse.builder()
-                .id(Base64Converter.numberToBase64(category.getId()))
-                .name(category.getName())
-                .ref(category.getRef())
-                .build();
+        return categoryMapper.toResponse(category, articleMapper, b2Service);
     }
 
     public List<CategoryResponse> getAllCategories(CustomerCompany customerCompany) {
         return categoryRepository.findAllByCustomerCompanyId(customerCompany.getId()).stream()
-                .map(category -> CategoryResponse.builder()
-                        .id(Base64Converter.numberToBase64(category.getId()))
-                        .name(category.getName())
-                        .ref(category.getRef())
-                        .build())
+                .map(category -> categoryMapper.toResponse(category, articleMapper, b2Service))
                 .toList();
     }
 

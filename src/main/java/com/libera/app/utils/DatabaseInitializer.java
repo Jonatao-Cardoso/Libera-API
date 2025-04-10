@@ -32,7 +32,7 @@ public class DatabaseInitializer {
         }
 
         if (userRepository.findAll().isEmpty()) {
-            userRepository.save(User.builder().fullname("Mauro Paulo Mateus").phone("936816520")
+            userRepository.save(User.builder().fullname("Administrador Geral").phone("911111111")
                     .email("admin@gmail.com").password(passwordEncoder.encode("firewall"))
                     .roles(Arrays.asList(roleRepository.findByName("ROOT").get())).build());
         }
@@ -44,24 +44,38 @@ public class DatabaseInitializer {
                     DocumentCategory.builder().name("Impostos").build(),
                     DocumentCategory.builder().name("Contribuição Social").build(),
                     DocumentCategory.builder().name("Fecho de Contas").build(),
-                    DocumentCategory.builder().name("Cobrança de Documentos").build()
-            ));
+                    DocumentCategory.builder().name("Cobrança de Documentos").build()));
         }
 
         if (documentTypeRepository.findAll().isEmpty()) {
             documentTypeRepository.saveAll(Arrays.asList(
-                    DocumentType.builder().name("Imposto de Selo").documentCategory(documentCategoryRepository.findByName("Impostos").get()).build(),
-                    DocumentType.builder().name("Imposto Industrial - Mapa Retenção na Fonte").documentCategory(documentCategoryRepository.findByName("Impostos").get()).build(),
-                    DocumentType.builder().name("Imposto Predial").documentCategory(documentCategoryRepository.findByName("Impostos").get()).build(),
-                    DocumentType.builder().name("IRT").documentCategory(documentCategoryRepository.findByName("Impostos").get()).build(),
-                    DocumentType.builder().name("Mapa de Apuramento").documentCategory(documentCategoryRepository.findByName("Impostos").get()).build(),
-                    DocumentType.builder().name("Retenção de Imposto Industrial").documentCategory(documentCategoryRepository.findByName("Impostos").get()).build(),
-                    DocumentType.builder().name("Mapa de Guia de Pagamento INSS").documentCategory(documentCategoryRepository.findByName("Contribuição Social").get()).build(),
-                    DocumentType.builder().name("Mapa de Salário").documentCategory(documentCategoryRepository.findByName("Contribuição Social").get()).build(),
-                    DocumentType.builder().name("Mapa de Segurança Social").documentCategory(documentCategoryRepository.findByName("Contribuição Social").get()).build(),
-                    DocumentType.builder().name("Cobrança de Documentos").documentCategory(documentCategoryRepository.findByName("Cobrança de Documentos").get()).build(),
-                    DocumentType.builder().name("Nota de Liquidação").documentCategory(documentCategoryRepository.findByName("Cobrança de Documentos").get()).build()
-            ));
+                    DocumentType.builder().name("Imposto de Selo")
+                            .documentCategory(documentCategoryRepository.findByName("Impostos").get()).build(),
+                    DocumentType.builder().name("Imposto Industrial - Mapa Retenção na Fonte")
+                            .documentCategory(documentCategoryRepository.findByName("Impostos").get()).build(),
+                    DocumentType.builder().name("Imposto Predial")
+                            .documentCategory(documentCategoryRepository.findByName("Impostos").get()).build(),
+                    DocumentType.builder().name("IRT")
+                            .documentCategory(documentCategoryRepository.findByName("Impostos").get()).build(),
+                    DocumentType.builder().name("Mapa de Apuramento")
+                            .documentCategory(documentCategoryRepository.findByName("Impostos").get()).build(),
+                    DocumentType.builder().name("Retenção de Imposto Industrial")
+                            .documentCategory(documentCategoryRepository.findByName("Impostos").get()).build(),
+                    DocumentType.builder().name("Mapa de Guia de Pagamento INSS")
+                            .documentCategory(documentCategoryRepository.findByName("Contribuição Social").get())
+                            .build(),
+                    DocumentType.builder().name("Mapa de Salário")
+                            .documentCategory(documentCategoryRepository.findByName("Contribuição Social").get())
+                            .build(),
+                    DocumentType.builder().name("Mapa de Segurança Social")
+                            .documentCategory(documentCategoryRepository.findByName("Contribuição Social").get())
+                            .build(),
+                    DocumentType.builder().name("Cobrança de Documentos")
+                            .documentCategory(documentCategoryRepository.findByName("Cobrança de Documentos").get())
+                            .build(),
+                    DocumentType.builder().name("Nota de Liquidação")
+                            .documentCategory(documentCategoryRepository.findByName("Cobrança de Documentos").get())
+                            .build()));
         }
     }
 }

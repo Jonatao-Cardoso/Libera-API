@@ -19,10 +19,12 @@ import lombok.experimental.SuperBuilder;
 @NoArgsConstructor
 @SuperBuilder
 public class Tax extends BaseEntity {
-    
-    private String codigo;
+
+	private String codigo;
 	@Column(columnDefinition = "TEXT")
 	private String descricao;
 	private String norma;
 	private String mencao;
+	private boolean free;
+	private Double rate;
 }

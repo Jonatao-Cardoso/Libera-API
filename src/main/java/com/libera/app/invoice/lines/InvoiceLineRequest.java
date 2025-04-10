@@ -30,6 +30,7 @@ public class InvoiceLineRequest {
     @NotNull(message = "Uma ou mais linhas não têm uma quantidade válida")
     @Positive(message = "Uma ou mais linhas não têm uma quantidade válida")
     private Integer quantity;
+    private Boolean iva;
     private Double ivaPercentage;
     private Boolean retention;
     private Double retentionPercentage;

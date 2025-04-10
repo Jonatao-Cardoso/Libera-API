@@ -70,6 +70,10 @@ public class InvoiceService {
 
     @Transactional
     public String createInvoice(InvoiceRequest request, User user) {
+        if (request.getInvoiceType() == InvoiceType.PROFORMA && request.getDueDate() == null) {
+            throw new EntityNotFoundException("É necessário informar a data de vencimento");
+        }
+
         var sequence = getSequence(user.getCustomerCompany(), LocalDate.now().getYear(), request.getInvoiceType(),
                 true);
 

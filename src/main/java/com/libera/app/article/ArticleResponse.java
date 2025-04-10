@@ -21,6 +21,7 @@ public class ArticleResponse {
     private String name;
     private String ref;
     private String categoryName;
+    private String categoryId;
     private TaxResponse tax;
     private BigDecimal price;
     private String description;

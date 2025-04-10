@@ -23,6 +23,7 @@ public class InvoiceLineResponse {
     private Integer quantity;
     private Double ivaPercentage;
     private Boolean retention;
+    private Boolean iva;
     private Double retentionPercentage;
     private String motiveExclusion;
     private ArticleResponse article;

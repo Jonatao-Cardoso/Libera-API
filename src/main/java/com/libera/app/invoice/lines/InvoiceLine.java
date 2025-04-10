@@ -37,6 +37,7 @@ public class InvoiceLine extends BaseEntity {
 
     private Integer quantity;
     private Double iva_percentage;
+    private Boolean ivaIncluded;
     private Boolean retention;
     private Double retention_percentage;
 

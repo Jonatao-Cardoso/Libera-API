@@ -33,7 +33,6 @@ public class InvoiceRequest {
     private String bankId;
     @NotNull(message = "Selecione o tipo do documento")
     private InvoiceType invoiceType;
-    @NotNull(message = "Selecione a data de vencimento")
     private LocalDate dueDate;
     private String observation;
     private BigDecimal discountAmount;

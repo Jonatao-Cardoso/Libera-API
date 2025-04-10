@@ -17,4 +17,6 @@ public class TaxResponse {
     private String descricao;
     private String norma;
     private String mencao;
+    private boolean free;
+    private Double rate;
 }
