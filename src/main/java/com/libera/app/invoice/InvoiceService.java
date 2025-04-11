@@ -1,21 +1,52 @@
 package com.libera.app.invoice;
 
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.math.BigDecimal;
+import java.net.MalformedURLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import com.backblaze.b2.client.exceptions.B2Exception;
+import com.libera.app.article.ArticleMapper;
+import com.libera.app.bank.BankMapper;
 import com.libera.app.bank.BankRepository;
+import com.libera.app.customer.LogoStatus;
 import com.libera.app.customer.company.CustomerCompany;
+import com.libera.app.customer.customer.CustomerMapper;
 import com.libera.app.customer.customer.CustomerRepository;
 import com.libera.app.exceptions.EntityNotFoundException;
 import com.libera.app.invoice.lines.InvoiceLineMapper;
 import com.libera.app.invoice.resume.InvoiceResumeMapper;
+import com.libera.app.moviment.Moviment;
+import com.libera.app.moviment.MovimentNature;
+import com.libera.app.services.B2Service;
 import com.libera.app.user.User;
 import com.libera.app.utils.Base64Converter;
+import com.libera.app.utils.Util;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import net.sf.jasperreports.engine.JREmptyDataSource;
+import net.sf.jasperreports.engine.JasperCompileManager;
+import net.sf.jasperreports.engine.JasperExportManager;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.JasperReport;
+import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
+import net.sf.jasperreports.engine.export.ooxml.JRXlsxExporter;
+import net.sf.jasperreports.export.SimpleExporterInput;
+import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput;
+import net.sf.jasperreports.export.SimpleXlsxReportConfiguration;
 
 @Service
 @RequiredArgsConstructor
@@ -28,6 +59,10 @@ public class InvoiceService {
     private final InvoiceSequenceRepository sequenceRepository;
     private final BankRepository bankRepository;
     private final CustomerRepository customerRepository;
+    private final B2Service b2Service;
+    private final CustomerMapper customerMapper;
+    private final BankMapper bankMapper;
+    private final ArticleMapper articleMapper;
 
     @Transactional
     public String getNextInvoiceNumber(InvoiceType invoiceType, User user) {
@@ -96,12 +131,175 @@ public class InvoiceService {
         invoice.setInvoiceDate(LocalDateTime.now());
         invoice.setDueDate(request.getDueDate());
 
+        if (invoice.getInvoiceType()
+                .equals(InvoiceType.FATURA_RECIBO) || invoice.getInvoiceType().equals(InvoiceType.RECIBO)) {
+            Moviment moviment = new Moviment();
+            moviment.setDescription(invoice.getInvoiceNumber());
+            moviment.setDocumentType(getDocumentType(invoice.getInvoiceType().name()));
+            moviment.setCustomerCompany(invoice.getCustomerCompany());
+            moviment.setSaida(BigDecimal.ZERO);
+            moviment.setEntrada(invoice.getTotalAmount());
+            moviment.setNature(MovimentNature.IN);
+            moviment.setBank(invoice.getBank());
+            moviment.setAccountingEntry(null);
+            moviment.setInvoice(invoice);
+
+            invoice.getMoviments().add(moviment);
+        } else if (invoice.getInvoiceType()
+                .equals(InvoiceType.NOTA_CREDITO)) {
+            Moviment moviment = new Moviment();
+            moviment.setDescription(invoice.getInvoiceNumber());
+            moviment.setDocumentType(getDocumentType(invoice.getInvoiceType().name()));
+            moviment.setCustomerCompany(invoice.getCustomerCompany());
+            moviment.setSaida(invoice.getTotalAmount());
+            moviment.setEntrada(BigDecimal.ZERO);
+            moviment.setNature(MovimentNature.OUT);
+            moviment.setBank(invoice.getBank());
+            moviment.setAccountingEntry(null);
+            invoice.getMoviments().add(moviment);
+        }
+
         repository.save(invoice);
 
         sequence.setNextNumber(nextNumber + 1);
         sequenceRepository.save(sequence);
 
         return Base64Converter.numberToBase64(invoice.getId());
+    }
+
+    private com.libera.app.moviment.DocumentType getDocumentType(String movimentType) {
+        return com.libera.app.moviment.DocumentType.valueOf(movimentType);
+    }
+
+    public InvoiceResponse getInvoice(String invoiceId, User user) {
+        return repository
+                .findByIdAndCustomerCompanyId(Base64Converter.base64ToNumber(invoiceId),
+                        user.getCustomerCompany().getId())
+                .map(invoice -> mapper.toResponse(invoice, b2Service, articleMapper, customerMapper, bankMapper,
+                        lineMapper, invoiceResumeMapper))
+                .orElseThrow(() -> new EntityNotFoundException("Documento não encontrada"));
+    }
+
+    public List<InvoiceResponse> getInvoicesByType(InvoiceType invoiceType, User user) {
+        return repository
+                .findAllByInvoiceTypeAndCustomerCompanyId(invoiceType, user.getCustomerCompany().getId())
+                .stream()
+                .map(invoice -> mapper.toResponse(invoice, b2Service, articleMapper, customerMapper, bankMapper,
+                        lineMapper, invoiceResumeMapper))
+                .toList();
+    }
+
+    public List<InvoiceResponse> getInvoicesByTypeAndSearch(InvoiceType invoiceType, String search, User user) {
+        return repository
+                .findAllByInvoiceTypeAndCustomerCompanyIdAndSearching(invoiceType, user.getCustomerCompany().getId(),
+                        "%" + search + "%")
+                .stream()
+                .map(invoice -> mapper.toResponse(invoice, b2Service, articleMapper, customerMapper, bankMapper,
+                        lineMapper, invoiceResumeMapper))
+                .toList();
+    }
+
+    public byte[] downloadInvoice(InvoiceResponse invoice, CustomerCompany company) throws Exception {
+
+        String logoUrl = "";
+        try {
+            logoUrl = company.getLogoStatus().equals(LogoStatus.CUSTOM) ? b2Service
+                    .generatePresignedUrl(company.getLogoFileName()).toString()
+                    : b2Service
+                            .generatePresignedUrl("libera/default-logo.png").toString();
+        } catch (MalformedURLException | B2Exception e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
+
+        Map<String, Object> parameters = new HashMap<>();
+        Map<String, Object> parameters2 = new HashMap<>();
+        parameters.put("picture", logoUrl);
+        parameters.put("companyName", company.getCompanyName());
+        parameters.put("companyNif", company.getCompanyNif());
+        parameters.put("companyAddress", company.getCompanyAddress());
+        // parameters.put("companyEmail", company.getCompa());
+        // parameters.put("companyPhone", company.getCompanyAddress());
+
+        parameters.put("invoiceNumber", invoice.getInvoiceNumber());
+        parameters.put("invoiceDate", invoice.getInvoiceDate()
+                .format(DateTimeFormatter.ofPattern("dd-MM-yyyy")));
+        if (invoice.getInvoiceType() == InvoiceType.PROFORMA) {
+            parameters.put("invoiceDueDate", invoice.getDueDate()
+                    .format(DateTimeFormatter.ofPattern("dd-MM-yyyy")));
+        }
+
+        parameters.put("customerName", invoice.getCustomer().getName());
+        parameters.put("customerNif", invoice.getCustomer().getNif());
+        parameters.put("customerAddress", invoice.getCustomer().getAddress());
+        parameters.put("customerEmail", invoice.getCustomer().getEmail());
+        parameters.put("customerPhone", invoice.getCustomer().getPhone());
+        parameters.put("userWhoCreated", invoice.getUserWhoCreated());
+        parameters.put("obs", invoice.getObservation());
+        parameters.put("externalInvoiceNumber", invoice.getExternalInvoiceNumber());
+        parameters.put("isExternal", invoice.getIsExternal());
+
+        // Sumário da Fatura
+        parameters.put("totalMercadoria", String.format("%,.2f", invoice.getTotal()));
+        parameters.put("totalDesconto", String.format("%,.2f", invoice.getDiscountAmount()));
+        parameters.put("porcentoDesconto", invoice.getDiscountPercentage());
+        parameters.put("totalImposto",
+                String.format("%,.2f", invoice.getTaxAmount()));
+        // parameters.put("totalRetencao", );
+        // parameters.put("porcentRetencao", invoice.getPercentage_retention());
+        parameters.put("totalFatura", String.format("%,.2f", invoice.getTotalAmount()));
+
+        // Dados Bancarios da Fatura
+        if (invoice.getBank().getBankAcronym().equals("CASH")) {
+            parameters.put("bank", "Caixa");
+            parameters.put("account", "Caixa");
+            parameters.put("iban", "Caixa");
+            parameters.put("bankAdress", "");
+
+        } else {
+            parameters.put("bank", Util.getBancoNome(invoice.getBank().getBankAcronym()));
+            parameters.put("account", invoice.getBank().getNumber());
+            parameters.put("iban", invoice.getBank().getIban());
+            parameters.put("bankAdress", invoice.getBank().getAddress());
+        }
+
+        InputStream reportStream = getClass()
+                .getResourceAsStream("/jrxml/" + getJxmlTemplate(invoice.getInvoiceType()));
+
+        InputStream reportStreamSubreport = getClass()
+                .getResourceAsStream("/jrxml/taxResume.jrxml");
+
+        JasperReport subReport = JasperCompileManager.compileReport(reportStreamSubreport);
+
+        parameters.put("invoiceDatasetParameter", new JRBeanCollectionDataSource(invoice.getLines()));
+        parameters.put("reportParameter", subReport);
+        parameters2.put("datasourceParameter", new JRBeanCollectionDataSource(invoice.getResumes()));
+        parameters.put("resumeParameter", parameters2);
+
+        JasperReport report = JasperCompileManager.compileReport(reportStream);
+        JasperPrint jasperPrint = JasperFillManager.fillReport(
+                report, parameters, new JREmptyDataSource());
+
+        ByteArrayOutputStream pdfOutputStream = new ByteArrayOutputStream();
+        JasperExportManager.exportReportToPdfStream(jasperPrint, pdfOutputStream);
+
+        // Retornar o PDF como um array de bytes
+        return pdfOutputStream.toByteArray();
+
+    }
+
+    private String getJxmlTemplate(InvoiceType invoiceType) {
+        if (invoiceType.equals(InvoiceType.PROFORMA)) {
+            return "proforma.jrxml";
+        } else if (invoiceType.equals(InvoiceType.FATURA)) {
+            return "fatura.jrxml";
+        } else if (invoiceType.equals(InvoiceType.FATURA_RECIBO)) {
+            return "fatura_recibo.jrxml";
+        } else if (invoiceType.equals(InvoiceType.RECIBO)) {
+            return "recibo.jrxml";
+        } else {
+            return "nota_credito.jrxml";
+        }
     }
 
 }

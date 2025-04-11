@@ -1,7 +1,18 @@
 package com.libera.app.invoice;
 
+import java.util.List;
+import java.util.Optional;
+
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
-    Invoice findByNumberAndYear(int number, int year);
+    Optional<Invoice> findByIdAndCustomerCompanyId(Long invoiceId, Long companyId);
+
+    List<Invoice> findAllByInvoiceTypeAndCustomerCompanyId(InvoiceType invoiceType, Long companyId);
+
+    @Query("SELECT i FROM Invoice i WHERE i.invoiceType = :invoiceType AND i.customerCompany.id = :companyId AND (i.invoiceNumber LIKE :search OR i.customer.name LIKE :search)")
+    List<Invoice> findAllByInvoiceTypeAndCustomerCompanyIdAndSearching(@Param("invoiceType") InvoiceType invoiceType,
+            @Param("companyId") Long companyId, @Param("search") String search);
 }

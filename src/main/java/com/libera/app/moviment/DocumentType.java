@@ -6,5 +6,6 @@ public enum DocumentType {
     EXPENSE,
     REVENUE,
     RECIBO,
-    FATURA_RECIBO
+    FATURA_RECIBO,
+    NOTA_CREDITO
 }

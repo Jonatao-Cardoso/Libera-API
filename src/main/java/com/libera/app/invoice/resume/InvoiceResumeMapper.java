@@ -15,4 +15,13 @@ public class InvoiceResumeMapper {
                 .invoice(invoice)
                 .build();
     }
+
+    public InvoiceResumeResponse toResponse(InvoiceResume resume) {
+        return InvoiceResumeResponse.builder()
+                .descricao(resume.getDescricao())
+                .imposto(resume.getImposto())
+                .incidencia(resume.getIncidencia())
+                .taxa(resume.getTaxa())
+                .build();
+    }
 }

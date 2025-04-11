@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.libera.app.accounting_entry.AccountingEntry;
 import com.libera.app.bank.Bank;
 import com.libera.app.customer.company.CustomerCompany;
+import com.libera.app.invoice.Invoice;
 import com.libera.app.utils.BaseEntity;
 
 import jakarta.persistence.Entity;
@@ -39,9 +40,14 @@ public class Moviment extends BaseEntity {
     private DocumentType documentType;
 
     @ManyToOne
-    @JoinColumn(name = "accounting_entry_id", nullable = false)
+    @JoinColumn(name = "accounting_entry_id")
     @JsonIgnore
     private AccountingEntry accountingEntry;
+
+    @ManyToOne
+    @JoinColumn(name = "invoice_id")
+    @JsonIgnore
+    private Invoice invoice;
 
     @ManyToOne
     @JoinColumn(name = "customer_company_id", nullable = false)

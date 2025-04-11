@@ -1,14 +1,14 @@
 package com.libera.app.invoice;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
 import com.libera.app.bank.BankResponse;
 import com.libera.app.customer.customer.CustomerResponse;
 import com.libera.app.invoice.lines.InvoiceLineResponse;
+import com.libera.app.invoice.resume.InvoiceResumeResponse;
 
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -21,19 +21,27 @@ import lombok.Setter;
 @NoArgsConstructor
 @Builder
 public class InvoiceResponse {
-    private Long id;
+    private String id;
     private String invoiceNumber;
     private String observation;
     private String hashMsg;
-    private String referente;
+    private String externalInvoiceNumber;
+    private Boolean isExternal;
     private int number;
     private int year;
     private LocalDate invoiceDate;
     private LocalDate dueDate;
     private String userWhoCreated;
     private InvoiceType invoiceType;
+    private BigDecimal total;
+    private BigDecimal totalAmount;
+    private BigDecimal taxAmount;
+    private BigDecimal discountAmount;
+    private Double discountPercentage;
 
     private BankResponse bank;
     private CustomerResponse customer;
     private List<InvoiceLineResponse> lines;
+    private List<InvoiceResumeResponse> resumes;
+
 }

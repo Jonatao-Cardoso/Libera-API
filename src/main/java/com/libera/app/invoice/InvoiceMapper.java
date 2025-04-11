@@ -1,11 +1,17 @@
 package com.libera.app.invoice;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 
 import org.springframework.stereotype.Service;
 
+import com.libera.app.article.ArticleMapper;
+import com.libera.app.bank.BankMapper;
+import com.libera.app.customer.customer.CustomerMapper;
 import com.libera.app.invoice.lines.InvoiceLineMapper;
 import com.libera.app.invoice.resume.InvoiceResumeMapper;
+import com.libera.app.services.B2Service;
+import com.libera.app.utils.Base64Converter;
 
 @Service
 public class InvoiceMapper {
@@ -16,6 +22,8 @@ public class InvoiceMapper {
                                 .invoiceType(request.getInvoiceType())
                                 .observation(request.getObservation())
                                 .dueDate(request.getDueDate())
+                                .isExternal(request.getIsExternal() != null ? request.getIsExternal() : false)
+                                .externalInvoiceNumber(request.getExternalInvoiceNumber())
                                 .invoiceDate(LocalDateTime.now())
                                 .year(LocalDateTime.now().getYear())
                                 .number(number)
@@ -25,6 +33,7 @@ public class InvoiceMapper {
                                 .total(request.getTotal())
                                 .totalAmount(request.getTotalAmount())
                                 .taxAmount(request.getTaxAmount())
+                                .moviments(new ArrayList<>())
                                 .build();
 
                 invoice.setInvoiceLines(
@@ -38,6 +47,39 @@ public class InvoiceMapper {
                                                 .toList());
 
                 return invoice;
+        }
+
+        public InvoiceResponse toResponse(Invoice invoice, B2Service b2Service, ArticleMapper articleMapper,
+                        CustomerMapper customerMapper,
+                        BankMapper bankMapper, InvoiceLineMapper invoiceLineMapper,
+                        InvoiceResumeMapper invoiceResumeMapper) {
+                return InvoiceResponse.builder()
+                                .id(Base64Converter.numberToBase64(invoice.getId()))
+                                .invoiceNumber(invoice.getInvoiceNumber())
+                                .observation(invoice.getObservation())
+                                .hashMsg(invoice.getHashMsg())
+                                .isExternal(invoice.getIsExternal())
+                                .externalInvoiceNumber(invoice.getExternalInvoiceNumber())
+                                .number(invoice.getNumber())
+                                .year(invoice.getYear())
+                                .invoiceDate(invoice.getInvoiceDate().toLocalDate())
+                                .dueDate(invoice.getDueDate())
+                                .userWhoCreated(invoice.getCreatedBy().getFullname())
+                                .invoiceType(invoice.getInvoiceType())
+                                .total(invoice.getTotal())
+                                .totalAmount(invoice.getTotalAmount())
+                                .taxAmount(invoice.getTaxAmount())
+                                .discountAmount(invoice.getDiscountAmount())
+                                .discountPercentage(invoice.getDiscountPercentage())
+                                .customer(customerMapper.toCustomerResponse(invoice.getCustomer(), b2Service))
+                                .bank(bankMapper.toResponse(invoice.getBank()))
+                                .lines(invoice.getInvoiceLines().stream()
+                                                .map(line -> invoiceLineMapper.toResponse(line, articleMapper,
+                                                                b2Service))
+                                                .toList())
+                                .resumes(invoice.getInvoiceResumes().stream()
+                                                .map(resume -> invoiceResumeMapper.toResponse(resume)).toList())
+                                .build();
         }
 
 }

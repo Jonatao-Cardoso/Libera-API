@@ -10,6 +10,7 @@ import com.libera.app.customer.company.CustomerCompany;
 import com.libera.app.customer.customer.Customer;
 import com.libera.app.invoice.lines.InvoiceLine;
 import com.libera.app.invoice.resume.InvoiceResume;
+import com.libera.app.moviment.Moviment;
 import com.libera.app.user.User;
 import com.libera.app.utils.BaseEntity;
 
@@ -39,7 +40,8 @@ public class Invoice extends BaseEntity {
     private String invoiceNumber;
     private String observation;
     private String hashMsg;
-    private String referente;
+    private String externalInvoiceNumber;
+    private Boolean isExternal;
 
     private int number;
     private int year;
@@ -77,5 +79,8 @@ public class Invoice extends BaseEntity {
     @ManyToOne
     @JoinColumn(name = "bank_id", nullable = false)
     private Bank bank;
+
+    @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Moviment> moviments;
 
 }

@@ -45,6 +45,7 @@ public class InvoiceLineMapper {
                 .iva(entity.getIvaIncluded())
                 .ivaPercentage(entity.getIva_percentage())
                 .retention(entity.getRetention())
+                .categoryRef(entity.getArticle().getCategory().getRef())
                 .retentionPercentage(entity.getRetention_percentage())
                 .motiveExclusion(entity.getMotive_exclusion())
                 .article(mapper.mapToResponse(entity.getArticle(), b2Service))

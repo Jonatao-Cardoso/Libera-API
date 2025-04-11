@@ -40,6 +40,8 @@ public class InvoiceRequest {
     private BigDecimal total;
     private BigDecimal totalAmount;
     private BigDecimal taxAmount;
+    private String externalInvoiceNumber;
+    private Boolean isExternal;
 
     @Valid
     @Size(min = 1, message = "A fatura deve ter pelo menos uma linha")
