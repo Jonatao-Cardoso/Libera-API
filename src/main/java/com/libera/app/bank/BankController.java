@@ -62,4 +62,10 @@ public class BankController {
     public void deleteAccount(@PathVariable("bankId") String bankId) {
         bankService.deleteAccount(bankId);
     }
+
+    @GetMapping("/all/{companyId}")
+    public ResponseEntity<List<BankResponse>> getAccountsByCompany(
+            @PathVariable("companyId") String companyId) {
+        return ResponseEntity.ok(bankService.getAccountsByCompany(companyId));
+    }
 }

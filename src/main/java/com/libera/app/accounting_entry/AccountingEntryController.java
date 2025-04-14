@@ -89,6 +89,35 @@ public class AccountingEntryController {
         return ResponseEntity.ok(service.getAccountingEntriesByTypeAndDateInterval(start, end, type, user));
     }
 
+    @GetMapping("/company/{companyId}")
+    public ResponseEntity<List<AccountingEntryResponse>> getAccountingEntriesByCompanyId(
+            @PathVariable("companyId") String companyId) {
+        return ResponseEntity.ok(service.getAccountingEntriesByCompanyId(companyId));
+    }
+
+    @GetMapping("/company/{companyId}/type")
+    public ResponseEntity<List<AccountingEntryResponse>> getAccountingEntriesByCompanyIdByType(
+            @PathVariable("companyId") String companyId,
+            @RequestParam("type") MovimentType type) {
+        return ResponseEntity.ok(service.getAccountingEntriesByCompanyIdByType(companyId, type));
+    }
+
+    @GetMapping("/company/{companyId}/date-interval")
+    public ResponseEntity<List<AccountingEntryResponse>> getAccountingEntriesByCompanyIdByDateInterval(
+            @RequestParam("start") LocalDate start, @RequestParam("end") LocalDate end,
+            @PathVariable("companyId") String companyId) {
+        return ResponseEntity.ok(service.getAccountingEntriesByCompanyIdByDateInterval(start, end, companyId));
+    }
+
+    @GetMapping("/company/{companyId}/type/date-interval")
+    public ResponseEntity<List<AccountingEntryResponse>> getAccountingEntriesByCompanyIdByTypeAndDateInterval(
+            @RequestParam("type") MovimentType type,
+            @RequestParam("start") LocalDate start, @RequestParam("end") LocalDate end,
+            @PathVariable("companyId") String companyId) {
+        return ResponseEntity
+                .ok(service.getAccountingEntriesByCompanyIdByTypeAndDateInterval(start, end, type, companyId));
+    }
+
     @GetMapping("/download/attachment/{entryId}")
     public ResponseEntity<byte[]> downloadPaymentProve(@PathVariable("entryId") String entryId)
             throws IOException, B2Exception {

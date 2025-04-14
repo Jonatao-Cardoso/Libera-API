@@ -510,4 +510,38 @@ public class AccountingEntryService {
                 return com.libera.app.moviment.DocumentType.valueOf(movimentType);
         }
 
+        public List<AccountingEntryResponse> getAccountingEntriesByCompanyId(String companyId) {
+                return repository.findByCustomerCompanyId(Base64Converter.base64ToNumber(companyId)).stream()
+                                .map(entry -> mapper.toResponse(entry,
+                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper))
+                                .toList();
+        }
+
+        public List<AccountingEntryResponse> getAccountingEntriesByCompanyIdByType(String companyId,
+                        MovimentType type) {
+                return repository.findByCustomerCompanyIdAndType(Base64Converter.base64ToNumber(companyId), type)
+                                .stream()
+                                .map(entry -> mapper.toResponse(entry,
+                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper))
+                                .toList();
+        }
+
+        public List<AccountingEntryResponse> getAccountingEntriesByCompanyIdByDateInterval(LocalDate start,
+                        LocalDate end, String companyId) {
+                return repository.findAllByDateInterval(start, end, Base64Converter.base64ToNumber(companyId)).stream()
+                                .map(entry -> mapper.toResponse(entry,
+                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper))
+                                .toList();
+        }
+
+        public List<AccountingEntryResponse> getAccountingEntriesByCompanyIdByTypeAndDateInterval(LocalDate start,
+                        LocalDate end,
+                        MovimentType type, String companyId) {
+                return repository.findAllByTypeAndDateInterval(type, start, end,
+                                Base64Converter.base64ToNumber(companyId)).stream()
+                                .map(entry -> mapper.toResponse(entry,
+                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper))
+                                .toList();
+        }
+
 }

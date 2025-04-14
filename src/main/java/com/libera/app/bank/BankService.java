@@ -8,7 +8,6 @@ import com.libera.app.exceptions.EntityNotFoundException;
 import com.libera.app.user.User;
 import com.libera.app.utils.Base64Converter;
 
-import jakarta.annotation.PostConstruct;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
@@ -57,6 +56,12 @@ public class BankService {
     public List<BankResponse> getAccountsBankOnly(User user) {
         return bankRepository.findAllByCustomerCompanyIdAndType(user.getCustomerCompany().getId(), BankType.BANK)
                 .stream()
+                .map(bankMapper::toResponse)
+                .toList();
+    }
+
+    public List<BankResponse> getAccountsByCompany(String companyId) {
+        return bankRepository.findAllByCustomerCompanyId(Base64Converter.base64ToNumber(companyId)).stream()
                 .map(bankMapper::toResponse)
                 .toList();
     }
