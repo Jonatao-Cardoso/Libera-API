@@ -38,6 +38,12 @@ public class InvoiceController {
         return ResponseEntity.ok(service.createInvoice(request, user));
     }
 
+    @PostMapping("/receipt")
+    public ResponseEntity<String> createReceipt(@RequestBody @Valid InvoiceReceiptRequest request,
+            @AuthenticationPrincipal User user) {
+        return ResponseEntity.ok(service.createReceipt(request, user));
+    }
+
     @GetMapping("/{invoiceId}")
     public ResponseEntity<InvoiceResponse> getInvoice(@PathVariable("invoiceId") String invoiceId,
             @AuthenticationPrincipal User user) {

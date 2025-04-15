@@ -59,7 +59,8 @@ public class ServiceRequestController {
     }
 
     @GetMapping("/download/payment-prove/{requestId}")
-    public ResponseEntity<byte[]> downloadPaymentProve(@PathVariable("requestId") String requestId) throws IOException, B2Exception {
+    public ResponseEntity<byte[]> downloadPaymentProve(@PathVariable("requestId") String requestId)
+            throws IOException, B2Exception {
         var serviceRequest = service.getServiceRequestEntity(requestId);
         byte[] paymentProve = service.downloadPaymentProve(serviceRequest.getAttachmentFileKey());
 
@@ -133,6 +134,40 @@ public class ServiceRequestController {
             @AuthenticationPrincipal User user) {
         return ResponseEntity.ok(service.getServiceRequestsCompanyByStatusAndDateInterval(status, start, end,
                 user.getCustomerCompany()));
+    }
+
+    @GetMapping("/company/{companyId}")
+    public ResponseEntity<List<ServiceRequestResponse>> getServiceRequestsByCompanyId(
+            @PathVariable("companyId") String companyId) {
+        return ResponseEntity.ok(service.getServiceRequestsByCompanyId(companyId));
+    }
+
+    @GetMapping("/company/{companyId}/count")
+    public ResponseEntity<ServiceStatusResponse> getStatusCompanyId(@PathVariable("companyId") String companyId) {
+        return ResponseEntity.ok(service.getStatusCompanyId(companyId));
+    }
+
+    @GetMapping("/company/{companyId}/status")
+    public ResponseEntity<List<ServiceRequestResponse>> getServiceRequestsCompanyIdByStatus(
+            @RequestParam("status") ServiceRequestStatus status, @PathVariable("companyId") String companyId) {
+        return ResponseEntity.ok(service.getServiceRequestsCompanyIdByStatus(status, companyId));
+    }
+
+    @GetMapping("/company/{companyId}/date-interval")
+    public ResponseEntity<List<ServiceRequestResponse>> getServiceRequestsCompanyIdByDateInterval(
+            @RequestParam("start") LocalDate start, @RequestParam("end") LocalDate end,
+            @PathVariable("companyId") String companyId) {
+        return ResponseEntity
+                .ok(service.getServiceRequestsCompanyIdByDateInterval(start, end, companyId));
+    }
+
+    @GetMapping("/company/{companyId}/status/date-interval")
+    public ResponseEntity<List<ServiceRequestResponse>> getServiceRequestsCompanyIdByStatusAndDateInterval(
+            @RequestParam("status") ServiceRequestStatus status,
+            @RequestParam("start") LocalDate start, @RequestParam("end") LocalDate end,
+            @PathVariable("companyId") String companyId) {
+        return ResponseEntity.ok(service.getServiceRequestsCompanyIdByStatusAndDateInterval(status, start, end,
+                companyId));
     }
 
 }

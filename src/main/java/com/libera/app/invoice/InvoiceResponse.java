@@ -27,6 +27,7 @@ public class InvoiceResponse {
     private String hashMsg;
     private String externalInvoiceNumber;
     private Boolean isExternal;
+    private Boolean retention;
     private int number;
     private int year;
     private LocalDate invoiceDate;
@@ -37,11 +38,15 @@ public class InvoiceResponse {
     private BigDecimal totalAmount;
     private BigDecimal taxAmount;
     private BigDecimal discountAmount;
+    private BigDecimal retentionAmount;
     private Double discountPercentage;
+    private Double retentionPercentage;
 
     private BankResponse bank;
     private CustomerResponse customer;
     private List<InvoiceLineResponse> lines;
     private List<InvoiceResumeResponse> resumes;
+
+    private InvoiceResponse parentInvoice;
 
 }

@@ -60,6 +60,9 @@ public class InvoiceMapper {
                                 .hashMsg(invoice.getHashMsg())
                                 .isExternal(invoice.getIsExternal())
                                 .externalInvoiceNumber(invoice.getExternalInvoiceNumber())
+                                .retention(invoice.getRetention())
+                                .retentionAmount(invoice.getRetentionAmount())
+                                .retentionPercentage(invoice.getRetentionPercentage())
                                 .number(invoice.getNumber())
                                 .year(invoice.getYear())
                                 .invoiceDate(invoice.getInvoiceDate().toLocalDate())
@@ -79,6 +82,13 @@ public class InvoiceMapper {
                                                 .toList())
                                 .resumes(invoice.getInvoiceResumes().stream()
                                                 .map(resume -> invoiceResumeMapper.toResponse(resume)).toList())
+                                .parentInvoice(
+                                                invoice.getInvoiceParent() != null
+                                                                ? toResponse(invoice.getInvoiceParent(), b2Service,
+                                                                                articleMapper, customerMapper,
+                                                                                bankMapper, invoiceLineMapper,
+                                                                                invoiceResumeMapper)
+                                                                : null)
                                 .build();
         }
 

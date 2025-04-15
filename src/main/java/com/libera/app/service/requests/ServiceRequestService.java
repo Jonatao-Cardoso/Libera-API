@@ -168,4 +168,57 @@ public class ServiceRequestService {
                 repository.save(serviceRequest);
         }
 
+        public List<ServiceRequestResponse> getServiceRequestsByCompanyId(String companyId) {
+                return repository
+                                .findAllByCustomerCompanyIdOrderByDataCriacaoDesc(
+                                                Base64Converter.base64ToNumber(companyId))
+                                .stream()
+                                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
+        }
+
+        public ServiceStatusResponse getStatusCompanyId(String companyId) {
+                return ServiceStatusResponse.builder()
+                                .totalCompleted(repository.countTotalCompletedByCompany(
+                                                Base64Converter.base64ToNumber(companyId)))
+                                .totalCancelled(repository.countTotalCancelledByCompany(
+                                                Base64Converter.base64ToNumber(companyId)))
+                                .totalInProgress(repository.countTotalInProgressByCompany(
+                                                Base64Converter.base64ToNumber(companyId)))
+                                .totalOverdue(repository
+                                                .countTotalOverdueByCompany(Base64Converter.base64ToNumber(companyId)))
+                                .totalRequested(repository
+                                                .countTotalByCompany(Base64Converter.base64ToNumber(companyId)))
+                                .build();
+        }
+
+        public List<ServiceRequestResponse> getServiceRequestsCompanyIdByStatus(ServiceRequestStatus status,
+                        String companyId) {
+                return repository
+                                .findAllByCustomerCompanyIdAndStatusOrderByDataCriacaoDesc(
+                                                Base64Converter.base64ToNumber(companyId),
+                                                status)
+                                .stream()
+                                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
+        }
+
+        public List<ServiceRequestResponse> getServiceRequestsCompanyIdByDateInterval(LocalDate start, LocalDate end,
+                        String companyId) {
+                return repository
+                                .findAllByCustomerCompanyAndDateInterval(Base64Converter.base64ToNumber(companyId),
+                                                start, end)
+                                .stream()
+                                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
+        }
+
+        public List<ServiceRequestResponse> getServiceRequestsCompanyIdByStatusAndDateInterval(
+                        ServiceRequestStatus status, LocalDate start,
+                        LocalDate end, String companyId) {
+                return repository
+                                .findAllByCustomerCompanyAndStatusAndDateInterval(
+                                                Base64Converter.base64ToNumber(companyId), start, end,
+                                                status)
+                                .stream()
+                                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
+        }
+
 }

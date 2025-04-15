@@ -22,6 +22,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -42,17 +43,21 @@ public class Invoice extends BaseEntity {
     private String hashMsg;
     private String externalInvoiceNumber;
     private Boolean isExternal;
+    private Boolean retention;
 
     private int number;
     private int year;
 
     private LocalDateTime invoiceDate;
     private LocalDate dueDate;
+    private LocalDate paymentDate;
 
     private BigDecimal total;
     private BigDecimal totalAmount;
     private BigDecimal taxAmount;
     private BigDecimal discountAmount;
+    private BigDecimal retentionAmount;
+    private Double retentionPercentage;
     private Double discountPercentage;
 
     @Enumerated(EnumType.STRING)
@@ -82,5 +87,9 @@ public class Invoice extends BaseEntity {
 
     @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Moviment> moviments;
+
+    @ManyToOne
+    @JoinColumn(name = "parent_invoice_id")
+    private Invoice invoiceParent;
 
 }
