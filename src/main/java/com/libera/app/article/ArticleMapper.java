@@ -38,7 +38,7 @@ public class ArticleMapper {
             logoUrl = article.getLogoStatus().equals(LogoStatus.CUSTOM) ? b2Service
                     .generatePresignedUrl(article.getLogoFileName()).toString()
                     : b2Service
-                            .generatePresignedUrl("libera/default-article.jpeg").toString();
+                            .generatePresignedUrl("libera/default-article.jpg").toString();
         } catch (MalformedURLException | B2Exception e) {
             // TODO Auto-generated catch block
             e.printStackTrace();

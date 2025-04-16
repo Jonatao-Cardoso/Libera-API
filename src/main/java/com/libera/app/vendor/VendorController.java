@@ -1,5 +1,6 @@
 package com.libera.app.vendor;
 
+import java.io.IOException;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -15,7 +16,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
+import com.backblaze.b2.client.exceptions.B2Exception;
 import com.libera.app.user.User;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -41,6 +44,14 @@ public class VendorController {
     public void updateVendor(@PathVariable("vendorId") String vendorId,
             @RequestBody @Valid VendorRequest request) {
         service.updateVendor(vendorId, request);
+    }
+
+    @PostMapping("/update/picture/{vendorId}")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public void updateVendorPicture(@RequestParam("picture") MultipartFile file,
+            @PathVariable("vendorId") String vendorId, @AuthenticationPrincipal User user)
+            throws B2Exception, IOException {
+        service.updateVendorPicture(file, vendorId, user);
     }
 
     @GetMapping
