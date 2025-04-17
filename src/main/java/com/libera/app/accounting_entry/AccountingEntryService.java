@@ -15,6 +15,10 @@ import org.springframework.web.multipart.MultipartFile;
 import com.backblaze.b2.client.exceptions.B2Exception;
 import com.libera.app.accounting_entry.accountpayable.AccountPayableMapper;
 import com.libera.app.accounting_entry.accountpayable.AccountPayableRepository;
+import com.libera.app.accounting_entry.accountpayable.AccountPayableStatus;
+import com.libera.app.accounting_entry.accountpayable.history.AccountPayableHistory;
+import com.libera.app.accounting_entry.accountpayable.history.AccountPayableHistoryMapper;
+import com.libera.app.accounting_entry.accountpayable.history.AccountPayableHistoryRequest;
 import com.libera.app.accounting_entry.expense.ExpenseMapper;
 import com.libera.app.accounting_entry.expense.ExpenseRepository;
 import com.libera.app.accounting_entry.revenue.RevenueMapper;
@@ -29,7 +33,6 @@ import com.libera.app.exceptions.EntityNotFoundException;
 import com.libera.app.exceptions.OperationNotPermittedException;
 import com.libera.app.moviment.Moviment;
 import com.libera.app.moviment.MovimentNature;
-import com.libera.app.moviment.MovimentRepository;
 import com.libera.app.services.B2Service;
 import com.libera.app.tax.TaxRepository;
 import com.libera.app.user.User;
@@ -71,7 +74,7 @@ public class AccountingEntryService {
         private final ClasseRepository classeRepository;
         private final ContaRepository contaRepository;
         private final AccountingEntryMapper mapper;
-        private final MovimentRepository movimentRepository;
+        private final AccountPayableHistoryMapper historyMapper;
 
         @Transactional
         public String createAccountingEntry(AccountingEntryRequest request, User user) {
@@ -159,6 +162,14 @@ public class AccountingEntryService {
                                 subGroup);
 
                 accountPayable.setAccountingEntry(entry);
+
+                AccountPayableHistory history = new AccountPayableHistory();
+                history.setIssueDate(LocalDate.now());
+                history.setStatus(AccountPayableStatus.ABERTO);
+                history.setValue(request.getAccountPayable().getTotalValue());
+                history.setAccountPayable(accountPayable);
+
+                accountPayable.getHistory().add(history);
 
                 payableRepository.save(accountPayable);
 
@@ -306,14 +317,16 @@ public class AccountingEntryService {
         public List<AccountingEntryResponse> getAccountingEntries(User user) {
                 return repository.findByCustomerCompanyId(user.getCustomerCompany().getId()).stream()
                                 .map(entry -> mapper.toResponse(entry,
-                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper))
+                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper,
+                                                historyMapper))
                                 .toList();
         }
 
         public List<AccountingEntryResponse> getAccountingEntriesByType(User user, MovimentType type) {
                 return repository.findByCustomerCompanyIdAndType(user.getCustomerCompany().getId(), type)
                                 .stream().map(entry -> mapper.toResponse(entry,
-                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper))
+                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper,
+                                                historyMapper))
                                 .toList();
         }
 
@@ -321,7 +334,8 @@ public class AccountingEntryService {
                         User user) {
                 return repository.findAllByDateInterval(start, end, user.getCustomerCompany().getId()).stream()
                                 .map(entry -> mapper.toResponse(entry,
-                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper))
+                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper,
+                                                historyMapper))
                                 .toList();
         }
 
@@ -331,7 +345,8 @@ public class AccountingEntryService {
                 return repository.findAllByTypeAndDateInterval(type, start, end, user.getCustomerCompany().getId())
                                 .stream()
                                 .map(entry -> mapper.toResponse(entry,
-                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper))
+                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper,
+                                                historyMapper))
                                 .toList();
         }
 
@@ -340,7 +355,8 @@ public class AccountingEntryService {
                                 .findByIdAndCustomerCompanyId(Base64Converter.base64ToNumber(entryId),
                                                 user.getCustomerCompany().getId())
                                 .map(entry -> mapper.toResponse(entry,
-                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper))
+                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper,
+                                                historyMapper))
                                 .orElseThrow(() -> new EntityNotFoundException("Lançamento não encontrado"));
         }
 
@@ -513,7 +529,8 @@ public class AccountingEntryService {
         public List<AccountingEntryResponse> getAccountingEntriesByCompanyId(String companyId) {
                 return repository.findByCustomerCompanyId(Base64Converter.base64ToNumber(companyId)).stream()
                                 .map(entry -> mapper.toResponse(entry,
-                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper))
+                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper,
+                                                historyMapper))
                                 .toList();
         }
 
@@ -522,7 +539,8 @@ public class AccountingEntryService {
                 return repository.findByCustomerCompanyIdAndType(Base64Converter.base64ToNumber(companyId), type)
                                 .stream()
                                 .map(entry -> mapper.toResponse(entry,
-                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper))
+                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper,
+                                                historyMapper))
                                 .toList();
         }
 
@@ -530,7 +548,8 @@ public class AccountingEntryService {
                         LocalDate end, String companyId) {
                 return repository.findAllByDateInterval(start, end, Base64Converter.base64ToNumber(companyId)).stream()
                                 .map(entry -> mapper.toResponse(entry,
-                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper))
+                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper,
+                                                historyMapper))
                                 .toList();
         }
 
@@ -540,7 +559,61 @@ public class AccountingEntryService {
                 return repository.findAllByTypeAndDateInterval(type, start, end,
                                 Base64Converter.base64ToNumber(companyId)).stream()
                                 .map(entry -> mapper.toResponse(entry,
-                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper))
+                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper,
+                                                historyMapper))
+                                .toList();
+        }
+
+        @Transactional
+        public void createAccountPayableHistory(AccountPayableHistoryRequest request, String entryId,
+                        User user) {
+                var accountingEntry = repository.findById(Base64Converter.base64ToNumber(entryId))
+                                .orElseThrow(() -> new EntityNotFoundException("Lançamento não encontrado"));
+                var accountPayable = accountingEntry.getAccountPayable();
+                var history = historyMapper.toEntity(request);
+                history.setAccountPayable(accountPayable);
+
+                if (history.getStatus().equals(AccountPayableStatus.PARCELADO)) {
+                        accountPayable.getHistory().add(history);
+                        accountPayable.setStatus(request.getStatus());
+
+                        payableRepository.save(accountPayable);
+
+                        BigDecimal sum = BigDecimal.ZERO;
+
+                        for (AccountPayableHistory _history_ : accountPayable.getHistory()) {
+                                if (_history_.getStatus().equals(AccountPayableStatus.PARCELADO)) {
+                                        sum = sum.add(_history_.getValue());
+                                }
+                        }
+
+                        if (sum.compareTo(accountPayable.getTotalValue()) == 0) {
+                                AccountPayableHistory newHistory = new AccountPayableHistory();
+                                newHistory.setIssueDate(LocalDate.now());
+                                newHistory.setStatus(AccountPayableStatus.PAGO);
+                                newHistory.setValue(accountPayable.getTotalValue());
+                                newHistory.setAccountPayable(accountPayable);
+
+                                accountPayable.getHistory().add(newHistory);
+                                accountPayable.setStatus(AccountPayableStatus.PAGO);
+
+                                payableRepository.save(accountPayable);
+                        }
+                } else {
+                        accountPayable.getHistory().add(history);
+                        accountPayable.setStatus(request.getStatus());
+                        payableRepository.save(accountPayable);
+                }
+        }
+
+        public List<AccountingEntryResponse> getAccountingEntriesByTypeAndStatus(AccountPayableStatus status,
+                        MovimentType type,
+                        User user) {
+                return repository.findAllByTypeAndStatus(type, status,
+                                user.getCustomerCompany().getId()).stream()
+                                .map(entry -> mapper.toResponse(entry,
+                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper,
+                                                historyMapper))
                                 .toList();
         }
 

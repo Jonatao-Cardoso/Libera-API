@@ -1,15 +1,20 @@
 package com.libera.app.service.requests;
 
+import java.util.List;
+
 import com.libera.app.customer.company.CustomerCompany;
 import com.libera.app.service.SService;
+import com.libera.app.service.requests.comment.Comment;
 import com.libera.app.utils.BaseEntity;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -41,4 +46,7 @@ public class ServiceRequest extends BaseEntity {
     @ManyToOne
     @JoinColumn(name = "customer_company_id")
     private CustomerCompany customerCompany;
+
+    @OneToMany(mappedBy = "request", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Comment> commentList;
 }

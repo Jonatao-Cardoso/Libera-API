@@ -21,6 +21,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.backblaze.b2.client.exceptions.B2Exception;
+import com.libera.app.accounting_entry.accountpayable.AccountPayableStatus;
+import com.libera.app.accounting_entry.accountpayable.history.AccountPayableHistoryRequest;
 import com.libera.app.user.User;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -40,6 +42,14 @@ public class AccountingEntryController {
     public ResponseEntity<String> createAccountingEntry(@RequestBody @Valid AccountingEntryRequest request,
             @AuthenticationPrincipal User user) {
         return ResponseEntity.ok(service.createAccountingEntry(request, user));
+    }
+
+    @PostMapping("/{entryId}/account-payable/history")
+    @ResponseStatus(value = HttpStatus.OK)
+    public void createAccountPayableHistory(@RequestBody @Valid AccountPayableHistoryRequest request,
+            @PathVariable("entryId") String entryId,
+            @AuthenticationPrincipal User user) {
+        service.createAccountPayableHistory(request, entryId, user);
     }
 
     @PutMapping("/update/{entryId}")
@@ -87,6 +97,14 @@ public class AccountingEntryController {
             @RequestParam("start") LocalDate start, @RequestParam("end") LocalDate end,
             @AuthenticationPrincipal User user) {
         return ResponseEntity.ok(service.getAccountingEntriesByTypeAndDateInterval(start, end, type, user));
+    }
+
+    @GetMapping("/type/status")
+    public ResponseEntity<List<AccountingEntryResponse>> getAccountingEntriesByTypeAndStatus(
+            @RequestParam("type") MovimentType type,
+            @RequestParam("status") AccountPayableStatus status,
+            @AuthenticationPrincipal User user) {
+        return ResponseEntity.ok(service.getAccountingEntriesByTypeAndStatus(status, type, user));
     }
 
     @GetMapping("/company/{companyId}")

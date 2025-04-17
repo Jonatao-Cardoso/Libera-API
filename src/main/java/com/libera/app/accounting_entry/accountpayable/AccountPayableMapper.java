@@ -1,9 +1,11 @@
 package com.libera.app.accounting_entry.accountpayable;
 
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 
 import org.springframework.stereotype.Service;
 
+import com.libera.app.accounting_entry.accountpayable.history.AccountPayableHistoryMapper;
 import com.libera.app.classe.Classe;
 import com.libera.app.conta.Conta;
 import com.libera.app.tax.Tax;
@@ -28,14 +30,19 @@ public class AccountPayableMapper {
                                 .discount(request.getDiscount())
                                 .typeOfTax(tax)
                                 .documentType(request.getDocumentType())
+                                .history(new ArrayList<>())
+                                .status(AccountPayableStatus.ABERTO)
                                 .build();
         }
 
-        public AccountPayableResponse toResponse(AccountPayable accountPayable) {
+        public AccountPayableResponse toResponse(AccountPayable accountPayable,
+                        AccountPayableHistoryMapper historyMapper) {
                 return AccountPayableResponse.builder()
                                 .id(Base64Converter.numberToBase64(accountPayable.getId()))
                                 .groupId(Base64Converter.numberToBase64(accountPayable.getGroup().getId()))
-                                .subgroupId(accountPayable.getSubgroup() != null ? Base64Converter.numberToBase64(accountPayable.getSubgroup().getId()) : null)
+                                .subgroupId(accountPayable.getSubgroup() != null
+                                                ? Base64Converter.numberToBase64(accountPayable.getSubgroup().getId())
+                                                : null)
                                 .vendorId(Base64Converter.numberToBase64(accountPayable.getVendor().getId()))
                                 .typeOfTaxId(Base64Converter.numberToBase64(accountPayable.getTypeOfTax().getId()))
                                 .groupCode(accountPayable.getGroup()
@@ -50,7 +57,8 @@ public class AccountPayableMapper {
                                                 .getName())
                                 .typeOfTax(accountPayable.getTypeOfTax()
                                                 .getMencao())
-                                .issueDate(accountPayable.getIssueDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
+                                .issueDate(accountPayable.getIssueDate()
+                                                .format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
                                 .dueDate(accountPayable.getDueDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
                                 .retention(accountPayable.getRetention())
                                 .retentionValue(accountPayable.getRetentionValue())
@@ -58,6 +66,11 @@ public class AccountPayableMapper {
                                 .totalValue(accountPayable.getTotalValue())
                                 .discount(accountPayable.getDiscount())
                                 .documentType(accountPayable.getDocumentType())
+                                .status(accountPayable.getStatus())
+                                .history(accountPayable.getHistory()
+                                                .stream()
+                                                .map(historyMapper::toResponse)
+                                                .toList())
                                 .build();
         }
 

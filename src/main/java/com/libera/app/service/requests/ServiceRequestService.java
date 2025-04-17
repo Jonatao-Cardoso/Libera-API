@@ -13,6 +13,9 @@ import com.libera.app.exceptions.EntityNotFoundException;
 import com.libera.app.exceptions.OperationNotPermittedException;
 import com.libera.app.service.ServiceMapper;
 import com.libera.app.service.ServiceRepository;
+import com.libera.app.service.requests.comment.CommentMapper;
+import com.libera.app.service.requests.comment.CommentRepository;
+import com.libera.app.service.requests.comment.CommentRequest;
 import com.libera.app.services.B2Service;
 import com.libera.app.user.User;
 import com.libera.app.utils.Base64Converter;
@@ -28,6 +31,8 @@ public class ServiceRequestService {
         private final ServiceRequestMapper mapper;
         private final ServiceRepository serviceRepository;
         private final ServiceMapper serviceMapper;
+        private final CommentRepository commentRepository;
+        private final CommentMapper commentMapper;
         private final B2Service b2Service;
 
         @Transactional
@@ -219,6 +224,19 @@ public class ServiceRequestService {
                                                 status)
                                 .stream()
                                 .map(item -> mapper.toResponse(item, serviceMapper)).toList();
+        }
+
+        public String createRequestComment(CommentRequest request, String requestId) {
+                var serviceRequest = repository.findById(Base64Converter.base64ToNumber(requestId))
+                                .orElseThrow(() -> new EntityNotFoundException("Pedido de serviço não encontrado"));
+
+                var comment = commentMapper.toEntity(request, serviceRequest);
+                commentRepository.save(comment);
+
+                serviceRequest.getCommentList().add(comment);
+
+                repository.save(serviceRequest);
+                return Base64Converter.numberToBase64(comment.getId());
         }
 
 }

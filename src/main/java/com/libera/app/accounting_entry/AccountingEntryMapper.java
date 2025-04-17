@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import org.springframework.stereotype.Service;
 
 import com.libera.app.accounting_entry.accountpayable.AccountPayableMapper;
+import com.libera.app.accounting_entry.accountpayable.history.AccountPayableHistoryMapper;
 import com.libera.app.accounting_entry.expense.ExpenseMapper;
 import com.libera.app.accounting_entry.revenue.RevenueMapper;
 import com.libera.app.accounting_entry.transference.TransferenceMapper;
@@ -27,7 +28,7 @@ public class AccountingEntryMapper {
 
         public AccountingEntryResponse toResponse(AccountingEntry entity, AccountPayableMapper accountPayableMapper,
                         ExpenseMapper expenseMapper, RevenueMapper revenueMapper,
-                        TransferenceMapper transferenceMapper) {
+                        TransferenceMapper transferenceMapper, AccountPayableHistoryMapper historyMapper) {
                 return AccountingEntryResponse.builder()
                                 .id(Base64Converter.numberToBase64(entity.getId()))
                                 .idLong(entity.getId())
@@ -40,7 +41,8 @@ public class AccountingEntryMapper {
                                 .accountPayable(
                                                 entity.getAccountPayable() != null
                                                                 ? accountPayableMapper
-                                                                                .toResponse(entity.getAccountPayable())
+                                                                                .toResponse(entity.getAccountPayable(),
+                                                                                                historyMapper)
                                                                 : null)
                                 .expense(entity.getExpense() != null ? expenseMapper.toResponse(entity.getExpense())
                                                 : null)

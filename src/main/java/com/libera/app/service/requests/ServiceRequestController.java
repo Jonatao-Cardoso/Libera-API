@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.backblaze.b2.client.exceptions.B2Exception;
+import com.libera.app.service.requests.comment.CommentRequest;
 import com.libera.app.user.User;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -38,6 +39,12 @@ public class ServiceRequestController {
     public ResponseEntity<String> createServiceRequest(@RequestBody @Valid ServiceRequestRequest request,
             @AuthenticationPrincipal User user) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.createServiceRequest(request, user));
+    }
+
+    @PostMapping("/{requestId}/comment")
+    public ResponseEntity<String> createRequestComment(@RequestBody @Valid CommentRequest request,
+            @PathVariable("requestId") String requestId) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.createRequestComment(request, requestId));
     }
 
     @PostMapping("/upload")

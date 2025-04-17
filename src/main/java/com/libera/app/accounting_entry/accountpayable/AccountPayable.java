@@ -2,19 +2,23 @@ package com.libera.app.accounting_entry.accountpayable;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 import com.libera.app.accounting_entry.AccountingEntry;
+import com.libera.app.accounting_entry.accountpayable.history.AccountPayableHistory;
 import com.libera.app.classe.Classe;
 import com.libera.app.conta.Conta;
 import com.libera.app.tax.Tax;
 import com.libera.app.utils.BaseEntity;
 import com.libera.app.vendor.Vendor;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -53,9 +57,9 @@ public class AccountPayable extends BaseEntity {
 
     private LocalDate issueDate;
     private LocalDate dueDate;
-    
+
     private Boolean retention;
-    
+
     private BigDecimal retentionValue;
     private BigDecimal taxValue;
     private BigDecimal totalValue;
@@ -64,5 +68,10 @@ public class AccountPayable extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     private EntryDocumentType documentType;
+    @Enumerated(EnumType.STRING)
+    private AccountPayableStatus status;
+
+    @OneToMany(mappedBy = "accountPayable", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<AccountPayableHistory> history;
 
 }

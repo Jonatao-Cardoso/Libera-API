@@ -1,6 +1,9 @@
 package com.libera.app.accounting_entry.accountpayable;
 
 import java.math.BigDecimal;
+import java.util.List;
+
+import com.libera.app.accounting_entry.accountpayable.history.AccountPayableHistoryResponse;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -33,4 +36,6 @@ public class AccountPayableResponse {
     private BigDecimal totalValue;
     private Double discount;
     private EntryDocumentType documentType;
+    private AccountPayableStatus status;
+    private List<AccountPayableHistoryResponse> history;
 }

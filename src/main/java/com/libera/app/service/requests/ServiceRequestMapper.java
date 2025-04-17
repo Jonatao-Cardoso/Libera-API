@@ -1,6 +1,7 @@
 package com.libera.app.service.requests;
 
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 
 import org.springframework.stereotype.Service;
 
@@ -18,6 +19,7 @@ public class ServiceRequestMapper {
                 .customerCompany(customerCompany)
                 .status(ServiceRequestStatus.REQUESTED)
                 .comments(request.getComments())
+                .commentList(new ArrayList<>())
                 .build();
     }
 
