@@ -1,6 +1,9 @@
 package com.libera.app.service.requests;
 
+import java.util.List;
+
 import com.libera.app.service.ServiceResponse;
+import com.libera.app.service.requests.comment.CommentResponse;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -21,4 +24,6 @@ public class ServiceRequestResponse {
     private String comments;
     private ServiceRequestStatus status;
     private ServiceResponse service;
+    private List<CommentResponse> commentList;
+
 }

@@ -8,6 +8,8 @@ import org.springframework.stereotype.Service;
 import com.libera.app.customer.company.CustomerCompany;
 import com.libera.app.service.SService;
 import com.libera.app.service.ServiceMapper;
+import com.libera.app.service.requests.comment.CommentMapper;
+import com.libera.app.services.B2Service;
 import com.libera.app.utils.Base64Converter;
 
 @Service
@@ -23,7 +25,8 @@ public class ServiceRequestMapper {
                 .build();
     }
 
-    public ServiceRequestResponse toResponse(ServiceRequest serviceRequest, ServiceMapper serviceMapper) {
+    public ServiceRequestResponse toResponse(ServiceRequest serviceRequest, ServiceMapper serviceMapper,
+            CommentMapper commentMapper, B2Service b2Service) {
         return ServiceRequestResponse.builder()
                 .idLong(serviceRequest.getId())
                 .requestId(Base64Converter.numberToBase64(serviceRequest.getId()))
@@ -32,6 +35,9 @@ public class ServiceRequestMapper {
                 .status(serviceRequest.getStatus())
                 .createdAt(serviceRequest.getDataCriacao().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
                 .service(serviceMapper.toServiceResponse(serviceRequest.getService()))
+                .commentList(serviceRequest.getCommentList().stream()
+                        .map(comment -> commentMapper.toResponse(comment, b2Service))
+                        .toList())
                 .build();
     }
 }

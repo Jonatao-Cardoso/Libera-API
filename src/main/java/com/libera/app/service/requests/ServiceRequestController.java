@@ -47,6 +47,14 @@ public class ServiceRequestController {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.createRequestComment(request, requestId));
     }
 
+    @PostMapping("/{requestId}/comment/upload")
+    @ResponseStatus(value = HttpStatus.OK)
+    public void uploadCommentDocument(@RequestParam("documento") MultipartFile file,
+            @RequestParam("commentId") String commentId, @PathVariable("requestId") String requestId)
+            throws B2Exception, IOException {
+        service.uploadCommentDocument(requestId, file, commentId);
+    }
+
     @PostMapping("/upload")
     @ResponseStatus(value = HttpStatus.OK)
     public void uploadPaymentProve(@RequestParam("comprovativo") MultipartFile proveFile,

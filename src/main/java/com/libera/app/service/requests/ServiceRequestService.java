@@ -78,24 +78,25 @@ public class ServiceRequestService {
         }
 
         public List<ServiceRequestResponse> getServiceRequests() {
-                return repository.findAll().stream().map(item -> mapper.toResponse(item, serviceMapper)).toList();
+                return repository.findAll().stream()
+                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper, b2Service)).toList();
         }
 
         public List<ServiceRequestResponse> getServiceRequestsByStatus(ServiceRequestStatus status) {
                 return repository.findByStatusOrderByDataCriacaoDesc(status).stream()
-                                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
+                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper, b2Service)).toList();
         }
 
         public List<ServiceRequestResponse> getServiceRequestsByDateInterval(LocalDate start, LocalDate end) {
                 return repository.findAllByDateInterval(start, end).stream()
-                                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
+                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper, b2Service)).toList();
         }
 
         public List<ServiceRequestResponse> getServiceRequestsByStatusAndDateInterval(ServiceRequestStatus status,
                         LocalDate start,
                         LocalDate end) {
                 return repository.findAllByStatusAndDateInterval(status, start, end).stream()
-                                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
+                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper, b2Service)).toList();
         }
 
         public ServiceStatusResponse getStatus() {
@@ -120,7 +121,7 @@ public class ServiceRequestService {
 
         public List<ServiceRequestResponse> getServiceRequestsByCompany(CustomerCompany customerCompany) {
                 return repository.findAllByCustomerCompanyIdOrderByDataCriacaoDesc(customerCompany.getId()).stream()
-                                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
+                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper, b2Service)).toList();
         }
 
         public List<ServiceRequestResponse> getServiceRequestsCompanyByStatus(ServiceRequestStatus status,
@@ -129,13 +130,13 @@ public class ServiceRequestService {
                                 .findAllByCustomerCompanyIdAndStatusOrderByDataCriacaoDesc(customerCompany.getId(),
                                                 status)
                                 .stream()
-                                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
+                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper, b2Service)).toList();
         }
 
         public List<ServiceRequestResponse> getServiceRequestsCompanyByDateInterval(LocalDate start, LocalDate end,
                         CustomerCompany customerCompany) {
                 return repository.findAllByCustomerCompanyAndDateInterval(customerCompany.getId(), start, end).stream()
-                                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
+                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper, b2Service)).toList();
         }
 
         public List<ServiceRequestResponse> getServiceRequestsCompanyByStatusAndDateInterval(
@@ -146,12 +147,12 @@ public class ServiceRequestService {
                                 .findAllByCustomerCompanyAndStatusAndDateInterval(customerCompany.getId(), start, end,
                                                 status)
                                 .stream()
-                                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
+                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper, b2Service)).toList();
         }
 
         public ServiceRequestResponse getServiceRequest(String requestId) {
                 return repository.findById(Base64Converter.base64ToNumber(requestId))
-                                .map(item -> mapper.toResponse(item, serviceMapper))
+                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper, b2Service))
                                 .orElseThrow(() -> new EntityNotFoundException("Pedido de serviço não encontrado"));
         }
 
@@ -178,7 +179,7 @@ public class ServiceRequestService {
                                 .findAllByCustomerCompanyIdOrderByDataCriacaoDesc(
                                                 Base64Converter.base64ToNumber(companyId))
                                 .stream()
-                                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
+                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper, b2Service)).toList();
         }
 
         public ServiceStatusResponse getStatusCompanyId(String companyId) {
@@ -203,7 +204,7 @@ public class ServiceRequestService {
                                                 Base64Converter.base64ToNumber(companyId),
                                                 status)
                                 .stream()
-                                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
+                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper, b2Service)).toList();
         }
 
         public List<ServiceRequestResponse> getServiceRequestsCompanyIdByDateInterval(LocalDate start, LocalDate end,
@@ -212,7 +213,7 @@ public class ServiceRequestService {
                                 .findAllByCustomerCompanyAndDateInterval(Base64Converter.base64ToNumber(companyId),
                                                 start, end)
                                 .stream()
-                                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
+                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper, b2Service)).toList();
         }
 
         public List<ServiceRequestResponse> getServiceRequestsCompanyIdByStatusAndDateInterval(
@@ -223,7 +224,7 @@ public class ServiceRequestService {
                                                 Base64Converter.base64ToNumber(companyId), start, end,
                                                 status)
                                 .stream()
-                                .map(item -> mapper.toResponse(item, serviceMapper)).toList();
+                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper, b2Service)).toList();
         }
 
         public String createRequestComment(CommentRequest request, String requestId) {
@@ -237,6 +238,41 @@ public class ServiceRequestService {
 
                 repository.save(serviceRequest);
                 return Base64Converter.numberToBase64(comment.getId());
+        }
+
+        public void uploadCommentDocument(String requestId, MultipartFile file, String commentId) throws B2Exception, IOException {
+                if (file != null && !file.isEmpty()) {
+                        var serviceRequestToUpdated = repository.findById(Base64Converter.base64ToNumber(requestId))
+                                        .orElseThrow(() -> new EntityNotFoundException(
+                                                        "Pedido de serviço não encontrado"));
+
+                        var comment = commentRepository.findById(Base64Converter.base64ToNumber(commentId))
+                                        .orElseThrow(() -> new EntityNotFoundException(
+                                                        "Comentário não encontrado"));
+
+                        String fileName = file.getOriginalFilename();
+
+                        b2Service.createDirectory("libera/empresas/emp"
+                                        + (serviceRequestToUpdated.getCustomerCompany().getId() < 10 ? "0" + serviceRequestToUpdated.getCustomerCompany().getId() : serviceRequestToUpdated.getCustomerCompany().getId())
+                                        + "/servicos/pedidos/comentarios/");
+
+                        String fileKey = "libera/empresas/emp"
+                                        + (serviceRequestToUpdated.getCustomerCompany().getId() < 10 ? "0" + serviceRequestToUpdated.getCustomerCompany().getId() : serviceRequestToUpdated.getCustomerCompany().getId())
+                                        + "/servicos/pedidos/comentarios/"
+                                        + (comment.getId() < 10 ? "0" + comment.getId()
+                                                        : comment.getId())
+                                        + fileName.replaceAll("/", "_");
+
+                        b2Service.uploadFile(fileKey, file.getBytes(), file.getContentType());
+
+                        comment.setDocumentKey(fileKey);
+                        comment.setDocumentName(fileName);
+                        comment.setHasDocumentAttached(true);
+
+                        commentRepository.save(comment);
+                } else {
+                        throw new OperationNotPermittedException("Não foi selecionado nenhum documento para upload");
+                }
         }
 
 }

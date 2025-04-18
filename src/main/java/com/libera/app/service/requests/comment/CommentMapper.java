@@ -12,10 +12,16 @@ import com.libera.app.utils.Base64Converter;
 
 @Service
 public class CommentMapper {
-    public CommentResponse toResponse(Comment comment, B2Service b2Service) throws MalformedURLException, B2Exception {
+    public CommentResponse toResponse(Comment comment, B2Service b2Service) {
         String documentUrl = null;
-        if (comment.getDocumentKey() != null) {
-            documentUrl = b2Service.generatePresignedUrl(comment.getDocumentKey()).toString();
+
+        if (comment.getDocumentKey() != null && comment.getHasDocumentAttached()) {
+            try {
+                documentUrl = b2Service.generatePresignedUrl(comment.getDocumentKey()).toString();
+            } catch (MalformedURLException | B2Exception e) {
+                // TODO Auto-generated catch block
+                e.printStackTrace();
+            }
         }
 
         return CommentResponse.builder()
