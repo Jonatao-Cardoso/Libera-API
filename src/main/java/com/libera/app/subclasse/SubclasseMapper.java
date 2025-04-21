@@ -7,6 +7,7 @@ import com.libera.app.conta.ContaMapper;
 @Service
 public class SubclasseMapper {
     public static SubclasseResponse toSubclasseResponse(Subclasse subclasse) {
+        
         return SubclasseResponse.builder()
                 .id(subclasse.getId())
                 .codigo(subclasse.getCodigo())

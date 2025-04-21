@@ -15,6 +15,7 @@ public class ContaResponse {
     private String id;
     private String codigo;
     private String nome;
+    private Boolean defaultAccount;
     private String subClasseId;
     private String subClasseDescricao;
     private String subClasseCodigo;

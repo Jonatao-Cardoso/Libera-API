@@ -2,6 +2,7 @@ package com.libera.app.conta;
 
 import java.util.List;
 
+import com.libera.app.customer.company.CustomerCompany;
 import com.libera.app.subclasse.Subclasse;
 import com.libera.app.utils.BaseEntity;
 
@@ -36,19 +37,26 @@ public class Conta extends BaseEntity {
     @Column(nullable = false)
     private String nome;
 
+    
     // Relacionamento para subcontas
     @ManyToOne
     @JoinColumn(name = "conta_pai_id")
-    private Conta contaPai; // Será null para contas principais
-
+    private Conta contaPai; 
+    
     @OneToMany(mappedBy = "contaPai", cascade = CascadeType.ALL)
     @OrderBy("codigo ASC")
-    private List<Conta> subcontas; // Será null para contas principais
-
-
+    private List<Conta> subcontas; 
+    
+    
     @ManyToOne
     @JoinColumn(name = "subclasse_id")
     private Subclasse subclasse;
+    
+    private Boolean defaultAccount;
+
+    @ManyToOne
+    @JoinColumn(name = "customer_company_id")
+    private CustomerCompany customerCompany;
 
     public void setSubcontas(List<Conta> subcontas) {
         // Define a lista de subcontas e atualiza a contaPai de cada subconta

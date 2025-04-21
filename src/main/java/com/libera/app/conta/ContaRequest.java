@@ -20,7 +20,7 @@ public class ContaRequest {
     @NotBlank(message = "Informe o código da conta/subconta")
     @NotNull(message = "Informe o código da conta/subconta")
     private String codigo;
-    @NotEmpty(message = "Informe o nome da conta")
-    @NotBlank(message = "Informe o nome da conta")
+    @NotEmpty(message = "Informe o nome/descrição da conta")
+    @NotBlank(message = "Informe o nome/descrição da conta")
     private String nome;
 }

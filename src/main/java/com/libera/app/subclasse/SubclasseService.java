@@ -1,10 +1,19 @@
 package com.libera.app.subclasse;
 
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
-import com.libera.app.exceptions.EntityNotFoundException;
+import com.libera.app.conta.Conta;
+import com.libera.app.conta.ContaRepository;
+import com.libera.app.conta.ContaService;
+import com.libera.app.user.User;
+import com.libera.app.utils.Base64Converter;
 
 import lombok.RequiredArgsConstructor;
 
@@ -13,36 +22,108 @@ import lombok.RequiredArgsConstructor;
 public class SubclasseService {
 
         private final SubclasseRepository repository;
+        private final ContaRepository contaRepository;
 
-        public List<SubclasseResponse> buscarTodasSubclassesPelaClasseId(Long classeId) {
-                return repository.buscarTodasSubclassesPelaClasseId(classeId)
+        public List<SubclasseResponse> buscarTodasSubclasses(User user) {
+                List<Subclasse> listResponse = repository.buscarTodasSubclasses(user.getCustomerCompany().getId());
+
+                // Extrair os IDs das subclasses retornadas na página
+                List<Long> subclasseIds = listResponse
                                 .stream()
-                                .map((item) -> SubclasseMapper.toSubclasseResponse(item)).toList();
+                                .map(Subclasse::getId)
+                                .collect(Collectors.toList());
+
+                // Carregar as contas com os mesmos filtros aplicados
+                List<Conta> contas = contaRepository.findFilteredContasBySubclasseIds(subclasseIds,
+                                user.getCustomerCompany().getId());
+
+                // Mapear as contas para as respectivas subclasses
+                Map<Long, List<Conta>> contasMap = contas.stream()
+                                .sorted(Comparator.comparing(SubclasseService::convertToNumericList,
+                                                (list1, list2) -> {
+                                                        for (int i = 0; i < Math.min(list1.size(),
+                                                                        list2.size()); i++) {
+                                                                int comparison = list1.get(i)
+                                                                                .compareTo(list2.get(i));
+                                                                if (comparison != 0) {
+                                                                        return comparison;
+                                                                }
+                                                        }
+                                                        return Integer.compare(list1.size(), list2.size());
+                                                }))
+                                .collect(Collectors.groupingBy(c -> c.getSubclasse().getId()));
+
+                // Atribuir as contas às subclasses
+                listResponse.forEach(
+                                s -> s.setContas(contasMap.getOrDefault(s.getId(), Collections.emptyList())));
+
+                return listResponse.stream()
+                                .map(SubclasseMapper::toSubclasseResponse)
+                                .toList();
         }
 
-        public List<SubclasseResponse> buscarTodasSubclassesPelaClasseIdMaisNomeECodigoDeConta(Long classeId,
-                        String busca) {
+        private static List<Integer> convertToNumericList(Conta conta) {
+                return Arrays.stream(conta.getCodigo().trim().split("\\.")) // Divide pelo ponto "."
+                                .map(Integer::parseInt) // Converte cada parte para número
+                                .collect(Collectors.toList());
+        }
+
+        public List<SubclasseResponse> buscarTodasSubclassesMaisNomeECodigoDeConta(String busca,
+                        User user) {
+                List<Subclasse> listResponse = repository.buscarTodasSubclassesMaisNomeECodigoDeConta("%" + busca + "%",
+                                user.getCustomerCompany().getId());
+
+                // Extrair os IDs das subclasses retornadas na página
+                List<Long> subclasseIds = listResponse.stream()
+                                .map(Subclasse::getId)
+                                .collect(Collectors.toList());
+
+                // Carregar as contas com os mesmos filtros aplicados
+                List<Conta> contas = contaRepository.findFilteredContasBySubclasseIdsAndBusca(subclasseIds,
+                                user.getCustomerCompany().getId(),
+                                "%" + busca + "%");
+
+                // Mapear as contas para as respectivas subclasses
+                Map<Long, List<Conta>> contasMap = contas.stream()
+                                .sorted(Comparator.comparing(SubclasseService::convertToNumericList,
+                                                (list1, list2) -> {
+                                                        for (int i = 0; i < Math.min(list1.size(),
+                                                                        list2.size()); i++) {
+                                                                int comparison = list1.get(i)
+                                                                                .compareTo(list2.get(i));
+                                                                if (comparison != 0) {
+                                                                        return comparison;
+                                                                }
+                                                        }
+                                                        return Integer.compare(list1.size(), list2.size());
+                                                }))
+                                .collect(Collectors.groupingBy(c -> c.getSubclasse().getId()));
+
+                // Atribuir as contas às subclasses
+                listResponse.forEach(
+                                s -> s.setContas(contasMap.getOrDefault(s.getId(), Collections.emptyList())));
+
+                return listResponse.stream()
+                                .map(SubclasseMapper::toSubclasseResponse)
+                                .toList();
+        }
+
+        public List<SubclasseResponse> buscarTodasSubclassesPelaClasseId(String classeId, User user) {
                 return repository
-                                .buscarTodasSubclassesPelaClasseIdMaisNomeECodigoDeConta(classeId,
-                                                "%" + busca + "%")
-                                .stream().map((item) -> SubclasseMapper.toSubclasseResponse(item)).toList();
+                                .buscarTodasSubclassesPelaClasseId(Base64Converter.base64ToNumber(classeId),
+                                                user.getCustomerCompany().getId())
+                                .stream()
+                                .map(SubclasseMapper::toSubclasseResponse).toList();
         }
 
-        public List<SubclasseResponse> buscarTodasSubclasses() {
-                return repository.buscarTodasSubclasses().stream()
-                                .map((item) -> SubclasseMapper.toSubclasseResponse(item)).toList();
+        public List<SubclasseResponse> buscarTodasSubclassesPelaClasseIdMaisNomeECodigoDeConta(String classeId,
+                        String busca, User user) {
+                return repository
+                                .buscarTodasSubclassesPelaClasseIdMaisNomeECodigoDeConta(
+                                                Base64Converter.base64ToNumber(classeId),
+                                                "%" + busca + "%",
+                                                user.getCustomerCompany().getId())
+                                .stream().map(SubclasseMapper::toSubclasseResponse).toList();
         }
 
-        public List<SubclasseResponse> buscarTodasSubclassesMaisNomeECodigoDeConta(
-                        String busca) {
-                return repository.buscarTodasSubclassesMaisNomeECodigoDeConta("%" + busca + "%").stream()
-                                .map((item) -> SubclasseMapper.toSubclasseResponse(item)).toList();
-        }
-
-        public SubclasseResponse buscarTodasSubclassesPeloCodigo(String codigo) {
-                return repository.findSubclassePeloCodigo(codigo, codigo.length() + 2)
-                                .map((item) -> SubclasseMapper.toSubclasseResponse(item)).orElseThrow(
-                                                () -> new EntityNotFoundException("Subclasse com o código " + codigo
-                                                                + " não encontrada!"));
-        }
 }

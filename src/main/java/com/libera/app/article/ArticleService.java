@@ -8,6 +8,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.backblaze.b2.client.exceptions.B2Exception;
 import com.libera.app.category.CategoryRepository;
+import com.libera.app.conta.ContaRequest;
+import com.libera.app.conta.ContaService;
 import com.libera.app.customer.LogoStatus;
 import com.libera.app.customer.company.CustomerCompany;
 import com.libera.app.exceptions.OperationNotPermittedException;
@@ -29,6 +31,7 @@ public class ArticleService {
     private final CategoryRepository categoryRepository;
     private final TaxRepository taxRepository;
     private final B2Service b2Service;
+    private final ContaService conta;
 
     @Transactional
     public String createArticle(ArticleRequest request, User user) {
@@ -39,6 +42,19 @@ public class ArticleService {
                 .orElseThrow(() -> new EntityNotFoundException("Categoria não encontrada"));
 
         var article = mapper.mapToEntity(request, tax, user.getCustomerCompany(), category);
+
+        if(article.getType() == ArticleType.PRODUCT) {
+            ContaRequest contaRequest = new ContaRequest();
+            contaRequest.setCodigo("1.1");
+            contaRequest.setNome(article.getName());
+            conta.salvarConta(contaRequest, user);
+        }
+        else {
+            ContaRequest contaRequest = new ContaRequest();
+            contaRequest.setCodigo("1.2");
+            contaRequest.setNome(article.getName());
+            conta.salvarConta(contaRequest, user);
+        }
 
         return Base64Converter.numberToBase64(repository.save(article).getId());
     }

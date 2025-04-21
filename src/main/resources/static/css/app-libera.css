@@ -145,6 +145,10 @@ a {
   position: relative;
 }
 
+.container._2 {
+  padding-top: 25px;
+}
+
 .flex {
   display: flex;
 }
@@ -639,6 +643,11 @@ a {
   margin-top: 10px;
 }
 
+.form-text-field._5 {
+  height: auto;
+  padding-bottom: 151px;
+}
+
 .dropdown-field-wrapper {
   background-color: var(--white);
   position: relative;
@@ -1082,6 +1091,10 @@ a {
   padding-left: 44px;
 }
 
+.table-row.cell-label-wrapper._900 {
+  padding-right: 0;
+}
+
 .table-row.produtos {
   height: 80px;
 }
@@ -1222,6 +1235,26 @@ a {
   width: 15%;
 }
 
+.table-cell.h10 {
+  width: 13%;
+}
+
+.table-cell.h20, .table-cell.h30 {
+  width: 7%;
+}
+
+.table-cell.h40, .table-cell.h50, .table-cell.h60, .table-cell.h70 {
+  width: 10%;
+}
+
+.table-cell.h80 {
+  width: 7%;
+}
+
+.table-cell.h100 {
+  width: 10%;
+}
+
 .table-cell-text {
   text-transform: none;
   flex: 1;
@@ -1255,6 +1288,14 @@ a {
 
 .table-cell-text.me-10 {
   margin-left: 10px;
+}
+
+.table-cell-text.no-bold {
+  font-weight: 400;
+}
+
+.table-cell-text.bold-up {
+  font-weight: 600;
 }
 
 .table-image-wrapper {
@@ -1620,6 +1661,26 @@ a {
   width: 50%;
 }
 
+.cell-label.h1 {
+  width: 13%;
+}
+
+.cell-label.h2, .cell-label.h3 {
+  width: 7%;
+}
+
+.cell-label.h4, .cell-label.h5, .cell-label.h6, .cell-label.h7 {
+  width: 10%;
+}
+
+.cell-label.h8, .cell-label.h9 {
+  width: 7%;
+}
+
+.cell-label.h10, .cell-label.h11 {
+  width: 10%;
+}
+
 .filler {
   cursor: pointer;
   width: 43px;
@@ -1919,6 +1980,7 @@ a {
   border: 1px none var(--light-steel-blue);
   background-color: var(--white);
   border-radius: 4px;
+  max-height: 350px;
   padding: 40px;
 }
 
@@ -4683,6 +4745,10 @@ a {
   padding: 25px;
 }
 
+.div-block-161.insid {
+  width: 70%;
+}
+
 .grid-13 {
   grid-template-rows: auto;
 }
@@ -4718,7 +4784,7 @@ a {
   color: var(--medium-sea-green);
 }
 
-.text._4 {
+.text._4, .text._3 {
   color: var(--gold);
 }
 
@@ -4811,6 +4877,136 @@ a {
   color: var(--main);
   font-family: Dexa contas font, sans-serif;
   font-size: 26px;
+}
+
+.tabs-menu-5 {
+  display: flex;
+}
+
+.totais-wrapper {
+  border-style: none none solid;
+  border-width: 1px;
+  border-color: var(--border) var(--border) var(--light-steel-blue);
+  background-color: var(--light-steel-blue);
+  height: 64px;
+  font-weight: 700;
+  display: flex;
+  position: relative;
+}
+
+.totais-wrapper.invoice-item {
+  border-style: solid none none;
+  border-width: 1px;
+  border-color: var(--border);
+  border-radius: 0;
+  justify-content: space-between;
+  height: 56px;
+  display: flex;
+  position: relative;
+}
+
+.totais-wrapper.cell-label-wrapper {
+  background-color: #eef1f79e;
+  height: 44px;
+  padding-right: 60px;
+}
+
+.totais-wrapper.cell-label-wrapper.invoice-items-lable {
+  border-style: none;
+  border-top-left-radius: 4px;
+  border-top-right-radius: 4px;
+  padding-left: 48px;
+  padding-right: 0;
+}
+
+.totais-wrapper.cell-label-wrapper.invoice-items-lable._2 {
+  padding-left: 44px;
+}
+
+.totais-wrapper.produtos {
+  height: 80px;
+}
+
+.link-block-5 {
+  border-bottom: 1px solid var(--light-steel-blue);
+  height: 64px;
+  font-weight: 400;
+  display: flex;
+}
+
+.link-block-5.totais {
+  background-color: var(--highlight);
+}
+
+.div-block-169 {
+  width: 25%;
+}
+
+.text-block-141 {
+  color: var(--slate-grey);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.div-block-170 {
+  padding-top: 25px;
+}
+
+.text-block-142 {
+  color: var(--slate-grey);
+}
+
+.tabs-menu-6 {
+  display: flex;
+}
+
+.div-block-171 {
+  padding-top: 25px;
+}
+
+._3 {
+  margin-top: 25px;
+}
+
+.div-block-172 {
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  justify-content: flex-start;
+  align-items: center;
+  width: 40%;
+  padding: 15px;
+  display: flex;
+}
+
+.div-block-173 {
+  flex: 1;
+  padding-left: 25px;
+}
+
+.text-block-143 {
+  color: var(--slate-grey);
+  line-height: 120%;
+}
+
+.div-block-174 {
+  background-image: url('../images/icons8-file-144.png');
+  background-position: 50%;
+  background-repeat: no-repeat;
+  background-size: contain;
+  width: 50px;
+  height: 60px;
+}
+
+.text-block-143-copy {
+  color: var(--main);
+  margin-top: 5px;
+  text-decoration: underline;
+}
+
+.text-block-144 {
+  color: var(--slate-grey);
+  margin-bottom: 25px;
+  font-size: 18px;
 }
 
 @media screen and (max-width: 991px) {
@@ -5507,6 +5703,26 @@ a {
   .tabs-menu-4 {
     margin-bottom: 25px;
   }
+
+  .totais-wrapper {
+    border-top-color: var(--mobile-border);
+  }
+
+  .totais-wrapper.invoice-item {
+    background-color: #fff;
+    border-top-style: none;
+    border-radius: 4px;
+    height: auto;
+    margin-bottom: 12px;
+  }
+
+  .totais-wrapper.cell-label-wrapper {
+    border-top-color: var(--mobile-border);
+  }
+
+  .totais-wrapper.cell-label-wrapper.invoice-items-lable._2 {
+    display: none;
+  }
 }
 
 @media screen and (max-width: 767px) {
@@ -6180,6 +6396,26 @@ a {
 
   .cell-label-3._15, .cell-label-3._25, .cell-label-3._20, .cell-label-3._10 {
     width: 100%;
+  }
+
+  .totais-wrapper {
+    border-top-style: none;
+    border-bottom-style: solid;
+    border-right-style: solid;
+    width: 100%;
+    min-width: 100%;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .totais-wrapper.invoice-item {
+    border-top-style: none;
+    flex-direction: column;
+    height: auto;
+  }
+
+  .totais-wrapper.cell-label-wrapper {
+    display: none;
   }
 }
 
@@ -7008,6 +7244,27 @@ a {
 
   .form-section-copy {
     padding-top: 0;
+  }
+
+  .totais-wrapper {
+    box-shadow: none;
+    background-color: #fff;
+    border-style: none;
+    border-color: #000;
+    border-radius: 4px;
+    flex-direction: row;
+    width: 100%;
+    min-width: 100%;
+    max-width: 100%;
+    margin-bottom: 15px;
+  }
+
+  .totais-wrapper.invoice-item {
+    border-radius: 0;
+  }
+
+  .totais-wrapper.produtos {
+    height: auto;
   }
 }
 

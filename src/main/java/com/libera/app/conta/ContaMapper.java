@@ -11,6 +11,7 @@ public class ContaMapper {
                 .contaPaiCodigo(conta.getContaPai() == null ? null : conta.getContaPai().getCodigo())
                 .contaPaiNome(conta.getContaPai() == null ? null : conta.getContaPai().getNome())
                 .codigo(conta.getCodigo())
+                .defaultAccount(conta.getDefaultAccount() == null ? true : conta.getDefaultAccount())
                 .nome(conta.getNome())
                 .subClasseCodigo(conta.getSubclasse().getCodigo())
                 .subClasseDescricao(conta.getSubclasse().getDescricao())
@@ -21,7 +22,9 @@ public class ContaMapper {
     public static Conta toConta(ContaRequest contaRequest) {
         return Conta.builder()
                 .codigo(contaRequest.getCodigo())
+                .codigoPrimavera("???")
                 .nome(contaRequest.getNome())
+                .defaultAccount(false)
                 .build();
     }
 }
