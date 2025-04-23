@@ -22,7 +22,7 @@ import lombok.Setter;
 @Setter
 @Getter
 public class InvoiceRequest {
-    private Long id;
+    private String invoiceId;
     @NotNull(message = "Nenhum cliente foi selecionado")
     @NotEmpty(message = "Nenhum cliente foi selecionado")
     @NotBlank(message = "Nenhum cliente foi selecionado")
@@ -42,6 +42,13 @@ public class InvoiceRequest {
     private BigDecimal taxAmount;
     private String externalInvoiceNumber;
     private Boolean isExternal;
+
+    private InvoiceAnulationMotive anulationMotive;
+    private String anulationMotiveDescription;
+
+    private Boolean proformaTransformed;
+    private Boolean faturaTransformedToRecibo;
+    private Boolean faturaTransformedToNota;
 
     @Valid
     @Size(min = 1, message = "A fatura deve ter pelo menos uma linha")

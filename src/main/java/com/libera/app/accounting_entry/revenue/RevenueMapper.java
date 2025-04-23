@@ -7,12 +7,13 @@ import org.springframework.stereotype.Service;
 import com.libera.app.bank.Bank;
 import com.libera.app.classe.Classe;
 import com.libera.app.conta.Conta;
+import com.libera.app.subclasse.Subclasse;
 import com.libera.app.utils.Base64Converter;
 
 @Service
 public class RevenueMapper {
 
-    public Revenue toEntity(RevenueRequest request, Bank bank, Classe group, Conta subgroup) {
+    public Revenue toEntity(RevenueRequest request, Bank bank, Subclasse group, Conta subgroup) {
         return Revenue.builder()
                 .bank(bank)
                 .subgroup(subgroup)
@@ -29,7 +30,7 @@ public class RevenueMapper {
                 .groupId(Base64Converter.numberToBase64(revenue.getGroup().getId()))
                 .subgroupId(revenue.getSubgroup() != null ? Base64Converter.numberToBase64(revenue.getSubgroup().getId()) : null)
                 .groupCode(revenue.getGroup().getCodigo())
-                .groupDescription(revenue.getGroup().getNome())
+                .groupDescription(revenue.getGroup().getDescricao())
                 .subgroupCode(revenue.getSubgroup() != null ? revenue.getSubgroup().getCodigo() : null)
                 .subgroupDescription(revenue.getSubgroup() != null ? revenue.getSubgroup().getNome() : null)
                 .bankAcronym(revenue.getBank().getBankAcronym())
@@ -38,7 +39,7 @@ public class RevenueMapper {
                 .build();
     }
 
-    public void updateEntity(Revenue revenue, RevenueRequest request, Bank bank, Classe group, Conta subgroup) {
+    public void updateEntity(Revenue revenue, RevenueRequest request, Bank bank, Subclasse group, Conta subgroup) {
         revenue.setGroup(group);
         revenue.setSubgroup(subgroup);
         revenue.setDate(request.getDate());

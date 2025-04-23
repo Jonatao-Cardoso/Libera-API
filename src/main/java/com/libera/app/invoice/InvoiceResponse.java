@@ -27,6 +27,10 @@ public class InvoiceResponse {
     private String hashMsg;
     private String externalInvoiceNumber;
     private Boolean isExternal;
+    private Boolean proformaTransformed;
+    private Boolean faturaTransformedToRecibo;
+    private Boolean faturaTransformedToNota;
+    private Boolean faturaReciboTransformedToNota;
     private Boolean retention;
     private int number;
     private int year;
@@ -41,6 +45,9 @@ public class InvoiceResponse {
     private BigDecimal retentionAmount;
     private Double discountPercentage;
     private Double retentionPercentage;
+
+    private InvoiceAnulationMotive anulationMotive;
+    private String anulationMotiveDescription;
 
     private BankResponse bank;
     private CustomerResponse customer;

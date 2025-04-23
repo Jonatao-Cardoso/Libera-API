@@ -10,6 +10,7 @@ import com.libera.app.accounting_entry.accountpayable.history.AccountPayableHist
 import com.libera.app.accounting_entry.expense.ExpenseMapper;
 import com.libera.app.accounting_entry.revenue.RevenueMapper;
 import com.libera.app.accounting_entry.transference.TransferenceMapper;
+import com.libera.app.bank.BankMapper;
 import com.libera.app.customer.company.CustomerCompany;
 import com.libera.app.utils.Base64Converter;
 
@@ -28,7 +29,7 @@ public class AccountingEntryMapper {
 
         public AccountingEntryResponse toResponse(AccountingEntry entity, AccountPayableMapper accountPayableMapper,
                         ExpenseMapper expenseMapper, RevenueMapper revenueMapper,
-                        TransferenceMapper transferenceMapper, AccountPayableHistoryMapper historyMapper) {
+                        TransferenceMapper transferenceMapper, AccountPayableHistoryMapper historyMapper, BankMapper bankMapper) {
                 return AccountingEntryResponse.builder()
                                 .id(Base64Converter.numberToBase64(entity.getId()))
                                 .idLong(entity.getId())
@@ -42,7 +43,7 @@ public class AccountingEntryMapper {
                                                 entity.getAccountPayable() != null
                                                                 ? accountPayableMapper
                                                                                 .toResponse(entity.getAccountPayable(),
-                                                                                                historyMapper)
+                                                                                                historyMapper, bankMapper)
                                                                 : null)
                                 .expense(entity.getExpense() != null ? expenseMapper.toResponse(entity.getExpense())
                                                 : null)

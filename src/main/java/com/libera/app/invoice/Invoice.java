@@ -15,6 +15,7 @@ import com.libera.app.user.User;
 import com.libera.app.utils.BaseEntity;
 
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -44,6 +45,10 @@ public class Invoice extends BaseEntity {
     private String externalInvoiceNumber;
     private Boolean isExternal;
     private Boolean retention;
+    private Boolean proformaTransformed;
+    private Boolean faturaTransformedToRecibo;
+    private Boolean faturaTransformedToNota;
+    private Boolean faturaReciboTransformedToNota;
 
     private int number;
     private int year;
@@ -62,6 +67,12 @@ public class Invoice extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     private InvoiceType invoiceType;
+
+    @Enumerated(EnumType.STRING)
+    private InvoiceAnulationMotive anulationMotive;
+    
+    @Column(columnDefinition = "TEXT")
+    private String anulationMotiveDescription;
 
     @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<InvoiceLine> invoiceLines;

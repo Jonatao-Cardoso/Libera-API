@@ -5,8 +5,8 @@ import java.time.LocalDate;
 
 import com.libera.app.accounting_entry.AccountingEntry;
 import com.libera.app.bank.Bank;
-import com.libera.app.classe.Classe;
 import com.libera.app.conta.Conta;
+import com.libera.app.subclasse.Subclasse;
 import com.libera.app.utils.BaseEntity;
 
 import jakarta.persistence.Entity;
@@ -32,8 +32,8 @@ public class Revenue extends BaseEntity {
     private AccountingEntry accountingEntry;
 
     @ManyToOne
-    @JoinColumn(name = "classe_id", nullable = false)
-    private Classe group;
+    @JoinColumn(name = "subclasse_id", nullable = false)
+    private Subclasse group;
 
     @ManyToOne
     @JoinColumn(name = "conta_id")

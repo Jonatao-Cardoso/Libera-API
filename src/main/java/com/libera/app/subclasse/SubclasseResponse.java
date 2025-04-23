@@ -12,7 +12,7 @@ import lombok.Setter;
 @Getter
 @Builder
 public class SubclasseResponse {
-    private Long id;
+    private String id;
     private String codigo;
     private String nome;
     private Long classeId;

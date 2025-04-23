@@ -5,15 +5,15 @@ import java.time.format.DateTimeFormatter;
 import org.springframework.stereotype.Service;
 
 import com.libera.app.bank.Bank;
-import com.libera.app.classe.Classe;
 import com.libera.app.conta.Conta;
+import com.libera.app.subclasse.Subclasse;
 import com.libera.app.tax.Tax;
 import com.libera.app.utils.Base64Converter;
 
 @Service
 public class ExpenseMapper {
 
-    public Expense toEntity(ExpenseRequest request, Bank bank, Tax tax, Classe group, Conta subgroup) {
+    public Expense toEntity(ExpenseRequest request, Bank bank, Tax tax, Subclasse group, Conta subgroup) {
         return Expense.builder()
                 .bank(bank)
                 .group(group)
@@ -34,9 +34,9 @@ public class ExpenseMapper {
                 .groupId(Base64Converter.numberToBase64(expense.getGroup().getId()))
                 .subgroupId(expense.getSubgroup() != null ? Base64Converter.numberToBase64(expense.getSubgroup().getId()) : null)
                 .groupCode(expense.getGroup().getCodigo())
-                .groupDescription(expense.getGroup().getNome())
-                .subgroupCode(expense.getSubgroup().getCodigo())
-                .subgroupDescription(expense.getSubgroup().getNome())
+                .groupDescription(expense.getGroup().getDescricao())
+                .subgroupCode(expense.getSubgroup() != null ? expense.getSubgroup().getCodigo() : null)
+                .subgroupDescription(expense.getSubgroup() != null ? expense.getSubgroup().getNome() : null)
                 .typeOfTaxId(Base64Converter.numberToBase64(expense.getTypeOfTax().getId()))
                 .typeOfTax(expense.getTypeOfTax().getMencao())
                 .taxValue(expense.getTaxValue())
@@ -46,7 +46,7 @@ public class ExpenseMapper {
                 .build();
     }
 
-    public void updateEntity(Expense expense, ExpenseRequest request, Bank bank, Tax tax, Classe group, Conta subgroup) {
+    public void updateEntity(Expense expense, ExpenseRequest request, Bank bank, Tax tax, Subclasse group, Conta subgroup) {
         expense.setBank(bank);
         expense.setGroup(group);
         expense.setSubgroup(subgroup);

@@ -1,5 +1,9 @@
 package com.libera.app.classe;
 
+import java.util.List;
+
+import com.libera.app.subclasse.SubclasseResponse;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -15,4 +19,5 @@ public class ClasseResponse {
     private String id;
     private String codigo;
     private String nome;
+    private List<SubclasseResponse> subclasses;
 }

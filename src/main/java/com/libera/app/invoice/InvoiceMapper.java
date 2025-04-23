@@ -33,6 +33,21 @@ public class InvoiceMapper {
                                 .total(request.getTotal())
                                 .totalAmount(request.getTotalAmount())
                                 .taxAmount(request.getTaxAmount())
+                                .anulationMotive(request.getAnulationMotive() != null
+                                                ? request.getAnulationMotive()
+                                                : InvoiceAnulationMotive.UNDEFINED)
+                                .anulationMotiveDescription(request.getAnulationMotiveDescription() != null
+                                                ? request.getAnulationMotiveDescription()
+                                                : "")
+                                .proformaTransformed(request.getProformaTransformed() != null
+                                                ? request.getProformaTransformed()
+                                                : false)
+                                .faturaTransformedToRecibo(request.getFaturaTransformedToRecibo() != null
+                                                ? request.getFaturaTransformedToRecibo()
+                                                : false)
+                                .faturaTransformedToNota(request.getFaturaTransformedToNota() != null
+                                                ? request.getFaturaTransformedToNota()
+                                                : false)
                                 .moviments(new ArrayList<>())
                                 .build();
 
@@ -64,6 +79,11 @@ public class InvoiceMapper {
                                 .retentionAmount(invoice.getRetentionAmount())
                                 .retentionPercentage(invoice.getRetentionPercentage())
                                 .number(invoice.getNumber())
+                                .anulationMotive(invoice.getAnulationMotive())
+                                .anulationMotiveDescription(invoice.getAnulationMotiveDescription())
+                                .proformaTransformed(invoice.getProformaTransformed())
+                                .faturaTransformedToRecibo(invoice.getFaturaTransformedToRecibo())
+                                .faturaTransformedToNota(invoice.getFaturaTransformedToNota())
                                 .year(invoice.getYear())
                                 .invoiceDate(invoice.getInvoiceDate().toLocalDate())
                                 .dueDate(invoice.getDueDate())

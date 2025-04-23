@@ -22,4 +22,5 @@ public class AccountPayableHistoryRequest {
     private LocalDate issueDate;
     @NotNull(message = "Informe o valor a ser pago")
     private BigDecimal value;
+    private String bankId;
 }

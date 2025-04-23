@@ -5,6 +5,7 @@ import java.time.LocalDate;
 
 import com.libera.app.accounting_entry.accountpayable.AccountPayable;
 import com.libera.app.accounting_entry.accountpayable.AccountPayableStatus;
+import com.libera.app.bank.Bank;
 import com.libera.app.utils.BaseEntity;
 
 import jakarta.persistence.Entity;
@@ -31,6 +32,10 @@ public class AccountPayableHistory extends BaseEntity {
     private AccountPayableStatus status;
     private LocalDate issueDate;
     private BigDecimal value;
+
+    @ManyToOne
+    @JoinColumn(name = "bank_id")
+    private Bank bank;
 
     @ManyToOne
     @JoinColumn(name = "account_payable_id", nullable = false)

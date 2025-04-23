@@ -25,15 +25,17 @@ import com.libera.app.accounting_entry.revenue.RevenueMapper;
 import com.libera.app.accounting_entry.revenue.RevenueRepository;
 import com.libera.app.accounting_entry.transference.TransferenceMapper;
 import com.libera.app.accounting_entry.transference.TransferenceRepository;
+import com.libera.app.bank.BankMapper;
 import com.libera.app.bank.BankRepository;
-import com.libera.app.classe.ClasseRepository;
 import com.libera.app.conta.ContaRepository;
 import com.libera.app.customer.company.CustomerCompanyRepository;
 import com.libera.app.exceptions.EntityNotFoundException;
 import com.libera.app.exceptions.OperationNotPermittedException;
+import com.libera.app.moviment.DocumentType;
 import com.libera.app.moviment.Moviment;
 import com.libera.app.moviment.MovimentNature;
 import com.libera.app.services.B2Service;
+import com.libera.app.subclasse.SubclasseRepository;
 import com.libera.app.tax.TaxRepository;
 import com.libera.app.user.User;
 import com.libera.app.utils.Base64Converter;
@@ -71,10 +73,11 @@ public class AccountingEntryService {
         private final B2Service b2Service;
         private final ExpenseMapper expenseMapper;
         private final RevenueRepository revenueRepository;
-        private final ClasseRepository classeRepository;
+        private final SubclasseRepository subclasseRepository;
         private final ContaRepository contaRepository;
         private final AccountingEntryMapper mapper;
         private final AccountPayableHistoryMapper historyMapper;
+        private final BankMapper bankMapper;
 
         @Transactional
         public String createAccountingEntry(AccountingEntryRequest request, User user) {
@@ -147,7 +150,7 @@ public class AccountingEntryService {
                                 .findById(Base64Converter.base64ToNumber(request.getAccountPayable().getTypeOfTax()))
                                 .orElseThrow(() -> new EntityNotFoundException("Tipo de imposto não encontrado"));
 
-                var group = classeRepository
+                var group = subclasseRepository
                                 .findById(Base64Converter.base64ToNumber(request.getAccountPayable().getGroupId()))
                                 .orElseThrow(() -> new EntityNotFoundException("Grupo de conta não encontrado"));
 
@@ -188,7 +191,7 @@ public class AccountingEntryService {
                 var tax = taxRepository.findById(Base64Converter.base64ToNumber(request.getExpense().getTaxId()))
                                 .orElseThrow(() -> new EntityNotFoundException("Tipo de imposto não encontrado"));
 
-                var group = classeRepository
+                var group = subclasseRepository
                                 .findById(Base64Converter.base64ToNumber(request.getExpense().getGroupId()))
                                 .orElseThrow(() -> new EntityNotFoundException("Grupo de conta não encontrado"));
 
@@ -240,7 +243,7 @@ public class AccountingEntryService {
                                 .findById(Base64Converter.base64ToNumber(request.getRevenue().getBankId()))
                                 .orElseThrow(() -> new EntityNotFoundException("Banco não encontrado"));
 
-                var group = classeRepository
+                var group = subclasseRepository
                                 .findById(Base64Converter.base64ToNumber(request.getRevenue().getGroupId()))
                                 .orElseThrow(() -> new EntityNotFoundException("Grupo de conta não encontrado"));
 
@@ -318,7 +321,7 @@ public class AccountingEntryService {
                 return repository.findByCustomerCompanyId(user.getCustomerCompany().getId()).stream()
                                 .map(entry -> mapper.toResponse(entry,
                                                 accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper,
-                                                historyMapper))
+                                                historyMapper, bankMapper))
                                 .toList();
         }
 
@@ -326,7 +329,7 @@ public class AccountingEntryService {
                 return repository.findByCustomerCompanyIdAndType(user.getCustomerCompany().getId(), type)
                                 .stream().map(entry -> mapper.toResponse(entry,
                                                 accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper,
-                                                historyMapper))
+                                                historyMapper, bankMapper))
                                 .toList();
         }
 
@@ -335,7 +338,7 @@ public class AccountingEntryService {
                 return repository.findAllByDateInterval(start, end, user.getCustomerCompany().getId()).stream()
                                 .map(entry -> mapper.toResponse(entry,
                                                 accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper,
-                                                historyMapper))
+                                                historyMapper, bankMapper))
                                 .toList();
         }
 
@@ -346,7 +349,7 @@ public class AccountingEntryService {
                                 .stream()
                                 .map(entry -> mapper.toResponse(entry,
                                                 accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper,
-                                                historyMapper))
+                                                historyMapper, bankMapper))
                                 .toList();
         }
 
@@ -356,7 +359,7 @@ public class AccountingEntryService {
                                                 user.getCustomerCompany().getId())
                                 .map(entry -> mapper.toResponse(entry,
                                                 accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper,
-                                                historyMapper))
+                                                historyMapper, bankMapper))
                                 .orElseThrow(() -> new EntityNotFoundException("Lançamento não encontrado"));
         }
 
@@ -428,7 +431,7 @@ public class AccountingEntryService {
                 var tax = taxRepository.findById(Base64Converter.base64ToNumber(request.getExpense().getTaxId()))
                                 .orElseThrow(() -> new EntityNotFoundException("Tipo de imposto não encontrado"));
 
-                var group = classeRepository
+                var group = subclasseRepository
                                 .findById(Base64Converter.base64ToNumber(request.getExpense().getGroupId()))
                                 .orElseThrow(() -> new EntityNotFoundException("Grupo de conta não encontrado"));
 
@@ -455,7 +458,7 @@ public class AccountingEntryService {
                                 .findById(Base64Converter.base64ToNumber(request.getRevenue().getBankId()))
                                 .orElseThrow(() -> new EntityNotFoundException("Banco não encontrado"));
 
-                var group = classeRepository
+                var group = subclasseRepository
                                 .findById(Base64Converter.base64ToNumber(request.getRevenue().getGroupId()))
                                 .orElseThrow(() -> new EntityNotFoundException("Grupo de conta não encontrado"));
 
@@ -485,7 +488,7 @@ public class AccountingEntryService {
                                 .findById(Base64Converter.base64ToNumber(request.getAccountPayable().getTypeOfTax()))
                                 .orElseThrow(() -> new EntityNotFoundException("Tipo de imposto não encontrado"));
 
-                var group = classeRepository
+                var group = subclasseRepository
                                 .findById(Base64Converter.base64ToNumber(request.getAccountPayable().getGroupId()))
                                 .orElseThrow(() -> new EntityNotFoundException("Grupo de conta não encontrado"));
 
@@ -530,7 +533,7 @@ public class AccountingEntryService {
                 return repository.findByCustomerCompanyId(Base64Converter.base64ToNumber(companyId)).stream()
                                 .map(entry -> mapper.toResponse(entry,
                                                 accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper,
-                                                historyMapper))
+                                                historyMapper, bankMapper))
                                 .toList();
         }
 
@@ -540,7 +543,7 @@ public class AccountingEntryService {
                                 .stream()
                                 .map(entry -> mapper.toResponse(entry,
                                                 accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper,
-                                                historyMapper))
+                                                historyMapper, bankMapper))
                                 .toList();
         }
 
@@ -549,7 +552,7 @@ public class AccountingEntryService {
                 return repository.findAllByDateInterval(start, end, Base64Converter.base64ToNumber(companyId)).stream()
                                 .map(entry -> mapper.toResponse(entry,
                                                 accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper,
-                                                historyMapper))
+                                                historyMapper, bankMapper))
                                 .toList();
         }
 
@@ -560,7 +563,7 @@ public class AccountingEntryService {
                                 Base64Converter.base64ToNumber(companyId)).stream()
                                 .map(entry -> mapper.toResponse(entry,
                                                 accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper,
-                                                historyMapper))
+                                                historyMapper, bankMapper))
                                 .toList();
         }
 
@@ -569,8 +572,18 @@ public class AccountingEntryService {
                         User user) {
                 var accountingEntry = repository.findById(Base64Converter.base64ToNumber(entryId))
                                 .orElseThrow(() -> new EntityNotFoundException("Lançamento não encontrado"));
+                var bank = bankRepository
+                                .findById(Base64Converter.base64ToNumber(request.getBankId())).orElse(null);
+
+                if (!request.getStatus().equals(AccountPayableStatus.PARCELADO)
+                                && !request.getStatus().equals(AccountPayableStatus.PAGO)) {
+                        if (request.getBankId() == null || request.getBankId().isEmpty()) {
+                                throw new OperationNotPermittedException("Selecione a saída do dinheiro");
+                        }
+                }
+
                 var accountPayable = accountingEntry.getAccountPayable();
-                var history = historyMapper.toEntity(request);
+                var history = historyMapper.toEntity(request, bank);
                 history.setAccountPayable(accountPayable);
 
                 if (history.getStatus().equals(AccountPayableStatus.PARCELADO)) {
@@ -599,11 +612,46 @@ public class AccountingEntryService {
 
                                 payableRepository.save(accountPayable);
                         }
+                        else  if (sum.compareTo(accountPayable.getTotalValue()) == 1) {
+                                throw new OperationNotPermittedException("O total das parcelas não pode ser maior que o total da conta a pagar");
+                        }
+
+                        Moviment moviment = new Moviment();
+                        moviment.setDescription(accountingEntry.getDescription());
+                        moviment.setDocumentType(DocumentType.EXPENSE);
+                        moviment.setCustomerCompany(accountingEntry.getCustomerCompany());
+                        moviment.setSaida(history.getValue());
+                        moviment.setEntrada(BigDecimal.ZERO);
+                        moviment.setNature(MovimentNature.OUT);
+                        moviment.setBank(bank);
+                        moviment.setAccountingEntry(accountingEntry);
+
+                        accountingEntry.getMoviments().add(moviment);
+
+                        repository.save(accountingEntry);
+
                 } else {
                         accountPayable.getHistory().add(history);
                         accountPayable.setStatus(request.getStatus());
                         payableRepository.save(accountPayable);
+
+                        if (history.getStatus().equals(AccountPayableStatus.PAGO)) {
+                                Moviment moviment = new Moviment();
+                                moviment.setDescription(accountingEntry.getDescription());
+                                moviment.setDocumentType(DocumentType.EXPENSE);
+                                moviment.setCustomerCompany(accountingEntry.getCustomerCompany());
+                                moviment.setSaida(history.getValue());
+                                moviment.setEntrada(BigDecimal.ZERO);
+                                moviment.setNature(MovimentNature.OUT);
+                                moviment.setBank(bank);
+                                moviment.setAccountingEntry(accountingEntry);
+
+                                accountingEntry.getMoviments().add(moviment);
+
+                                repository.save(accountingEntry);
+                        }
                 }
+
         }
 
         public List<AccountingEntryResponse> getAccountingEntriesByTypeAndStatus(AccountPayableStatus status,
@@ -613,7 +661,7 @@ public class AccountingEntryService {
                                 user.getCustomerCompany().getId()).stream()
                                 .map(entry -> mapper.toResponse(entry,
                                                 accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper,
-                                                historyMapper))
+                                                historyMapper, bankMapper))
                                 .toList();
         }
 

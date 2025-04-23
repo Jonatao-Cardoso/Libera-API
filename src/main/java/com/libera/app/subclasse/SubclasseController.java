@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -26,6 +27,12 @@ public class SubclasseController {
     public ResponseEntity<List<SubclasseResponse>> buscarTodasSubclasses(
             @AuthenticationPrincipal User user) {
         return ResponseEntity.ok(service.buscarTodasSubclasses(user));
+    }
+
+    @GetMapping("/one/{subclasseId}")
+    public ResponseEntity<SubclasseResponse> buscarSubclasse( @PathVariable("subclasseId") String subclasseId,
+            @AuthenticationPrincipal User user) {
+        return ResponseEntity.ok(service.buscarSubclasse(subclasseId, user));
     }
 
     @GetMapping("/busca")

@@ -19,13 +19,11 @@ public interface SubclasseRepository extends JpaRepository<Subclasse, Long> {
         Optional<Subclasse> findSubclassePeloCodigo(@Param("codigo") String codigo);
 
         @Query("""
-                        SELECT s FROM Subclasse s
-                        WHERE s.id IN (
-                        SELECT DISTINCT s.id FROM Subclasse s
-                        JOIN s.contas c
-                        WHERE (c.customerCompany IS NULL OR c.customerCompany.id = :companyId))
-                        ORDER BY s.codigo ASC
-                                """)
+                            SELECT DISTINCT s FROM Subclasse s
+                            LEFT JOIN s.contas c
+                            WHERE (c IS NULL OR c.customerCompany IS NULL OR c.customerCompany.id = :companyId)
+                            ORDER BY s.codigo ASC
+                        """)
 
         List<Subclasse> buscarTodasSubclasses(
                         @Param("companyId") Long companyId);
@@ -67,5 +65,13 @@ public interface SubclasseRepository extends JpaRepository<Subclasse, Long> {
                                                 """)
         List<Subclasse> buscarTodasSubclassesPelaClasseIdMaisNomeECodigoDeConta(@Param("classeId") Long classeId,
                         @Param("busca") String busca, @Param("companyId") Long companyId);
+
+        @Query("""
+                            SELECT DISTINCT s FROM Subclasse s
+                            LEFT JOIN s.contas c
+                            WHERE s.id = :subclasseId AND (c IS NULL OR c.customerCompany IS NULL OR c.customerCompany.id = :companyId)
+                            ORDER BY s.codigo ASC
+                        """)
+        Subclasse buscarSubclasse(@Param("subclasseId") Long subclasseId, @Param("companyId") Long companyId);
 
 }

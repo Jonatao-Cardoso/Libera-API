@@ -44,6 +44,13 @@ public class InvoiceController {
         return ResponseEntity.ok(service.createReceipt(request, user));
     }
 
+    @PostMapping("/credit-note")
+    public ResponseEntity<String> createCreditNote(@RequestBody @Valid InvoiceRequest request,
+            @AuthenticationPrincipal User user) {
+        return ResponseEntity.ok(service.createCreditNote(request, user));
+    }
+
+
     @GetMapping("/{invoiceId}")
     public ResponseEntity<InvoiceResponse> getInvoice(@PathVariable("invoiceId") String invoiceId,
             @AuthenticationPrincipal User user) {

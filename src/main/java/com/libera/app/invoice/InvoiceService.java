@@ -33,6 +33,7 @@ import com.libera.app.utils.Base64Converter;
 import com.libera.app.utils.Util;
 
 import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import net.sf.jasperreports.engine.JREmptyDataSource;
 import net.sf.jasperreports.engine.JasperCompileManager;
@@ -302,6 +303,7 @@ public class InvoiceService {
                 .findByIdAndCustomerCompanyId(Base64Converter.base64ToNumber(request.getInvoiceId()),
                         user.getCustomerCompany().getId())
                 .orElseThrow(() -> new EntityNotFoundException("Documento não encontrado"));
+        parentInvoice.setFaturaTransformedToRecibo(true);
 
         var sequence = getSequence(user.getCustomerCompany(), LocalDate.now().getYear(), InvoiceType.RECIBO,
                 true);
@@ -355,11 +357,69 @@ public class InvoiceService {
         receipt.getMoviments().add(moviment);
 
         repository.save(receipt);
+        repository.save(parentInvoice);
 
         sequence.setNextNumber(nextNumber + 1);
         sequenceRepository.save(sequence);
 
         return Base64Converter.numberToBase64(receipt.getId());
+    }
+
+    @Transactional
+    public String createCreditNote(InvoiceRequest request, User user) {
+        if (request.getInvoiceType() == InvoiceType.NOTA_CREDITO
+                && request.getAnulationMotive().equals(InvoiceAnulationMotive.UNDEFINED)) {
+            throw new EntityNotFoundException("É necessário selecionar um motivo");
+        }
+
+        var parentInvoice = repository
+                .findByIdAndCustomerCompanyId(Base64Converter.base64ToNumber(request.getInvoiceId()),
+                        user.getCustomerCompany().getId())
+                .orElseThrow(() -> new EntityNotFoundException("Documento não encontrado"));
+
+        if (parentInvoice.getInvoiceType().equals(InvoiceType.FATURA)) {
+            parentInvoice.setFaturaTransformedToNota(true);
+        } else if (parentInvoice.getInvoiceType().equals(InvoiceType.FATURA_RECIBO)) {
+            parentInvoice.setFaturaReciboTransformedToNota(true);
+        }
+
+        var sequence = getSequence(user.getCustomerCompany(), LocalDate.now().getYear(), InvoiceType.NOTA_CREDITO,
+                true);
+
+        int nextNumber = sequence.getNextNumber();
+
+        String invoiceNumber = getInvoiceNumber(InvoiceType.NOTA_CREDITO, nextNumber, LocalDate.now().getYear());
+
+        var invoice = mapper.toEntity(request, nextNumber, invoiceNumber, lineMapper, invoiceResumeMapper);
+
+        invoice.setInvoiceParent(parentInvoice);
+        invoice.setCreatedBy(user);
+        invoice.setCustomerCompany(parentInvoice.getCustomerCompany());
+        invoice.setCustomer(parentInvoice.getCustomer());
+        invoice.setBank(parentInvoice.getBank());
+        invoice.setInvoiceDate(LocalDateTime.now());
+        invoice.setDueDate(request.getDueDate());
+
+        Moviment moviment = new Moviment();
+        moviment.setDescription(invoice.getInvoiceNumber());
+        moviment.setDocumentType(getDocumentType(invoice.getInvoiceType().name()));
+        moviment.setCustomerCompany(invoice.getCustomerCompany());
+        moviment.setSaida(invoice.getTotalAmount());
+        moviment.setEntrada(BigDecimal.ZERO);
+        moviment.setNature(MovimentNature.OUT);
+        moviment.setBank(invoice.getBank());
+        moviment.setAccountingEntry(null);
+        moviment.setInvoice(invoice);
+
+        invoice.getMoviments().add(moviment);
+
+        repository.save(invoice);
+        repository.save(parentInvoice);
+
+        sequence.setNextNumber(nextNumber + 1);
+        sequenceRepository.save(sequence);
+
+        return Base64Converter.numberToBase64(invoice.getId());
     }
 
 }

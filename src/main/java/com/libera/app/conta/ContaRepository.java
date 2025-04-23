@@ -29,6 +29,14 @@ public interface ContaRepository extends JpaRepository<Conta, Long> {
 
         @Query("""
                         SELECT c FROM Conta c
+                        WHERE c.subclasse.id = :subclasseId
+                        AND (c.customerCompany IS NULL OR c.customerCompany.id = :companyId) ORDER BY c.codigo ASC
+                        """)
+        List<Conta> findFilteredContasBySubclasseId(@Param("subclasseId") Long subclasseId,
+                        @Param("companyId") Long companyId);
+
+        @Query("""
+                        SELECT c FROM Conta c
                         WHERE c.subclasse.id IN :subclasseIds
                         AND (c.customerCompany IS NULL OR c.customerCompany.id = :companyId)
                         AND (c.codigo LIKE :busca OR c.nome LIKE :busca ) ORDER BY c.codigo ASC
@@ -36,7 +44,5 @@ public interface ContaRepository extends JpaRepository<Conta, Long> {
         List<Conta> findFilteredContasBySubclasseIdsAndBusca(@Param("subclasseIds") List<Long> subclasseIds,
                         @Param("companyId") Long companyId,
                         @Param("busca") String busca);
-
-        
 
 }

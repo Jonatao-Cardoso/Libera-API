@@ -6,8 +6,9 @@ import java.util.ArrayList;
 import org.springframework.stereotype.Service;
 
 import com.libera.app.accounting_entry.accountpayable.history.AccountPayableHistoryMapper;
-import com.libera.app.classe.Classe;
+import com.libera.app.bank.BankMapper;
 import com.libera.app.conta.Conta;
+import com.libera.app.subclasse.Subclasse;
 import com.libera.app.tax.Tax;
 import com.libera.app.utils.Base64Converter;
 import com.libera.app.vendor.Vendor;
@@ -15,7 +16,7 @@ import com.libera.app.vendor.Vendor;
 @Service
 public class AccountPayableMapper {
 
-        public AccountPayable toEntity(AccountPayableRequest request, Vendor vendor, Tax tax, Classe group,
+        public AccountPayable toEntity(AccountPayableRequest request, Vendor vendor, Tax tax, Subclasse group,
                         Conta subgroup) {
                 return AccountPayable.builder()
                                 .vendor(vendor)
@@ -36,7 +37,7 @@ public class AccountPayableMapper {
         }
 
         public AccountPayableResponse toResponse(AccountPayable accountPayable,
-                        AccountPayableHistoryMapper historyMapper) {
+                        AccountPayableHistoryMapper historyMapper, BankMapper bankMapper) {
                 return AccountPayableResponse.builder()
                                 .id(Base64Converter.numberToBase64(accountPayable.getId()))
                                 .groupId(Base64Converter.numberToBase64(accountPayable.getGroup().getId()))
@@ -48,10 +49,10 @@ public class AccountPayableMapper {
                                 .groupCode(accountPayable.getGroup()
                                                 .getCodigo())
                                 .groupDescription(accountPayable.getGroup()
-                                                .getNome())
-                                .subgroupCode(accountPayable.getSubgroup()
+                                                .getDescricao())
+                                .subgroupCode(accountPayable.getSubgroup() == null ? null : accountPayable.getSubgroup()
                                                 .getCodigo())
-                                .subgroupDescription(accountPayable.getSubgroup()
+                                .subgroupDescription(accountPayable.getSubgroup() == null ? null : accountPayable.getSubgroup()
                                                 .getNome())
                                 .vendorName(accountPayable.getVendor()
                                                 .getName())
@@ -69,13 +70,13 @@ public class AccountPayableMapper {
                                 .status(accountPayable.getStatus())
                                 .history(accountPayable.getHistory()
                                                 .stream()
-                                                .map(historyMapper::toResponse)
+                                                .map((history) -> historyMapper.toResponse(history, bankMapper))
                                                 .toList())
                                 .build();
         }
 
         public void updateEntity(AccountPayable accountPayable, AccountPayableRequest request, Vendor vendor, Tax tax,
-                        Classe group, Conta subgroup) {
+                        Subclasse group, Conta subgroup) {
                 accountPayable.setVendor(vendor);
                 accountPayable.setSubgroup(subgroup);
                 accountPayable.setGroup(group);

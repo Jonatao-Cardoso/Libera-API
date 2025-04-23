@@ -2,6 +2,7 @@ package com.libera.app.classe;
 
 import org.springframework.stereotype.Service;
 
+import com.libera.app.subclasse.SubclasseMapper;
 import com.libera.app.utils.Base64Converter;
 
 import lombok.RequiredArgsConstructor;
@@ -15,6 +16,11 @@ public class ClasseMapper {
                 .id(Base64Converter.numberToBase64(classe.getId()))
                 .codigo(classe.getCodigo())
                 .nome(classe.getNome())
+                .subclasses( classe.getSubclasses()
+                        .stream()
+                        .map(SubclasseMapper::toSubclasseResponse)
+                        .toList())
                 .build();
     }
+
 }
