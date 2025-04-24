@@ -5,10 +5,10 @@ import java.time.format.DateTimeFormatter;
 import org.springframework.stereotype.Service;
 
 import com.libera.app.bank.Bank;
-import com.libera.app.classe.Classe;
 import com.libera.app.conta.Conta;
 import com.libera.app.subclasse.Subclasse;
 import com.libera.app.utils.Base64Converter;
+import com.libera.app.utils.Util;
 
 @Service
 public class RevenueMapper {
@@ -34,6 +34,10 @@ public class RevenueMapper {
                 .subgroupCode(revenue.getSubgroup() != null ? revenue.getSubgroup().getCodigo() : null)
                 .subgroupDescription(revenue.getSubgroup() != null ? revenue.getSubgroup().getNome() : null)
                 .bankAcronym(revenue.getBank().getBankAcronym())
+                .bankNameAndNumber(revenue.getBank().getBankAcronym().equals("CASH") ? Util.getBancoNome("CASH")
+                        : Util.getBancoNome(revenue.getBank().getBankAcronym()) + " - " + revenue.getBank().getNumber())
+                .groupName(revenue.getGroup().getCodigo() + " " + revenue.getGroup().getDescricao())
+                .subgroupName(revenue.getSubgroup() != null ? revenue.getSubgroup().getCodigo() + " " + revenue.getSubgroup().getNome() : "Não informado")
                 .value(revenue.getValue())
                 .date(revenue.getDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
                 .build();

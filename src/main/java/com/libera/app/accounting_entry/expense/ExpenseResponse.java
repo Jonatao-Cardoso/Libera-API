@@ -21,6 +21,10 @@ public class ExpenseResponse {
     private String subgroupId;
     private String subgroupCode;
     private String subgroupDescription;
+    private String groupName;
+    private String subgroupName;
+
+    private String bankNameAndNumber;
 
     private String bankId;
     private String bankAcronym;

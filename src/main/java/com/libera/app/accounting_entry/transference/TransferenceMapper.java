@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import com.libera.app.bank.Bank;
 import com.libera.app.utils.Base64Converter;
+import com.libera.app.utils.Util;
 
 @Service
 public class TransferenceMapper {
@@ -24,8 +25,12 @@ public class TransferenceMapper {
                 .id(Base64Converter.numberToBase64(transference.getId()))
                 .originBankAcronym(transference.getOriginBank()
                         .getBankAcronym())
+                .originBankNameAndNumber(transference.getOriginBank().getBankAcronym().equals("CASH") ? Util.getBancoNome("CASH")
+                        : Util.getBancoNome(transference.getOriginBank().getBankAcronym()) + " - " + transference.getOriginBank().getNumber())
                 .destinationBankAcronym(transference.getDestinationBank()
                         .getBankAcronym())
+                .destinationBankNameAndNumber(transference.getDestinationBank().getBankAcronym().equals("CASH") ? Util.getBancoNome("CASH")
+                        : Util.getBancoNome(transference.getDestinationBank().getBankAcronym()) + " - " + transference.getDestinationBank().getNumber())
                 .transferDate(transference.getTransferDate()
                         .format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
                 .value(transference.getValue())

@@ -372,13 +372,13 @@ public class AccountingEntryService {
                 return b2Service.downloadFile(attachmentFileKey);
         }
 
-        public byte[] exportAccountingEntries(List<AccountingEntryResponse> entriesResponse) throws JRException {
+        public byte[] exportAccountingEntries(List<AccountingEntryResponse> entriesResponse, MovimentType type) throws JRException {
                 JRBeanCollectionDataSource dataSource = new JRBeanCollectionDataSource(entriesResponse);
 
                 Map<String, Object> parameters = new HashMap<>();
                 parameters.put("listData", dataSource);
 
-                InputStream reportStream = getClass().getResourceAsStream("/jrxml/lancamentos.jrxml");
+                InputStream reportStream = getClass().getResourceAsStream(getJrxmlPath(type));
 
                 JasperReport report = JasperCompileManager.compileReport(reportStream);
                 JasperPrint jasperPrint = JasperFillManager.fillReport(
@@ -401,6 +401,16 @@ public class AccountingEntryService {
 
                 return outputStream.toByteArray();
 
+        }
+
+        private String getJrxmlPath(MovimentType type) {
+                return switch (type) {
+                        case ACCOUNT_PAYABLE -> "/jrxml/accountPayable.jrxml";
+                        case EXPENSE -> "/jrxml/expense.jrxml";
+                        case REVENUE -> "/jrxml/revenue.jrxml";
+                        case TRANSFERENCE -> "/jrxml/transference.jrxml";
+                        default -> throw new IllegalArgumentException("Tipo de lançamento inválido: " + type);
+                };
         }
 
         public void updateAccountingEntry(AccountingEntryRequest request, String entryId, User user) {

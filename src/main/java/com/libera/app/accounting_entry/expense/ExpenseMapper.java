@@ -9,6 +9,7 @@ import com.libera.app.conta.Conta;
 import com.libera.app.subclasse.Subclasse;
 import com.libera.app.tax.Tax;
 import com.libera.app.utils.Base64Converter;
+import com.libera.app.utils.Util;
 
 @Service
 public class ExpenseMapper {
@@ -37,6 +38,10 @@ public class ExpenseMapper {
                 .groupDescription(expense.getGroup().getDescricao())
                 .subgroupCode(expense.getSubgroup() != null ? expense.getSubgroup().getCodigo() : null)
                 .subgroupDescription(expense.getSubgroup() != null ? expense.getSubgroup().getNome() : null)
+                .bankNameAndNumber(expense.getBank().getBankAcronym().equals("CASH") ? Util.getBancoNome("CASH")
+                        : Util.getBancoNome(expense.getBank().getBankAcronym()) + " - " + expense.getBank().getNumber())
+                .groupName(expense.getGroup().getCodigo() + " " + expense.getGroup().getDescricao())
+                .subgroupName(expense.getSubgroup() != null ? expense.getSubgroup().getCodigo() + " " + expense.getSubgroup().getNome() : "Não informado")
                 .typeOfTaxId(Base64Converter.numberToBase64(expense.getTypeOfTax().getId()))
                 .typeOfTax(expense.getTypeOfTax().getMencao())
                 .taxValue(expense.getTaxValue())

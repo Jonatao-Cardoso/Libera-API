@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -79,8 +80,26 @@ public class AccountingEntryController {
     }
 
     @GetMapping("/type")
-    public ResponseEntity<List<AccountingEntryResponse>> getAccountingEntriesByType(@AuthenticationPrincipal User user,
-            @RequestParam("type") MovimentType type) {
+    public ResponseEntity<?> getAccountingEntriesByType(@AuthenticationPrincipal User user,
+            @RequestParam("type") MovimentType type,
+            @RequestParam(required = true, defaultValue = "false", value = "export") Boolean export)
+            throws JRException {
+        if (export) {
+            var entriesResponse = service.getAccountingEntriesByType(user, type);
+            byte[] exportData = service.exportAccountingEntries(entriesResponse, type);
+
+            // Configurar os headers da resposta HTTP
+            HttpHeaders headers = new HttpHeaders();
+            headers.add("Content-Disposition",
+                    "inline; filename=Lançamentos.xlsx");
+            headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .headers(headers)
+                    .body(exportData);
+        }
+        // Se não for para exportar, retorna a lista normalmente
         return ResponseEntity.ok(service.getAccountingEntriesByType(user, type));
     }
 
@@ -92,18 +111,52 @@ public class AccountingEntryController {
     }
 
     @GetMapping("/type/date-interval")
-    public ResponseEntity<List<AccountingEntryResponse>> getAccountingEntriesByTypeAndDateInterval(
+    public ResponseEntity<?> getAccountingEntriesByTypeAndDateInterval(
             @RequestParam("type") MovimentType type,
             @RequestParam("start") LocalDate start, @RequestParam("end") LocalDate end,
-            @AuthenticationPrincipal User user) {
+            @RequestParam(required = true, defaultValue = "false", value = "export") Boolean export,
+            @AuthenticationPrincipal User user) throws JRException {
+        if (export) {
+            var entriesResponse = service.getAccountingEntriesByTypeAndDateInterval(start, end, type, user);
+            byte[] exportData = service.exportAccountingEntries(entriesResponse, type);
+
+            // Configurar os headers da resposta HTTP
+            HttpHeaders headers = new HttpHeaders();
+            headers.add("Content-Disposition",
+                    "inline; filename=Lançamentos.xlsx");
+            headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .headers(headers)
+                    .body(exportData);
+        }
+        // Se não for para exportar, retorna a lista normalmente
         return ResponseEntity.ok(service.getAccountingEntriesByTypeAndDateInterval(start, end, type, user));
     }
 
     @GetMapping("/type/status")
-    public ResponseEntity<List<AccountingEntryResponse>> getAccountingEntriesByTypeAndStatus(
+    public ResponseEntity<?> getAccountingEntriesByTypeAndStatus(
             @RequestParam("type") MovimentType type,
             @RequestParam("status") AccountPayableStatus status,
-            @AuthenticationPrincipal User user) {
+            @RequestParam(required = true, defaultValue = "false", value = "export") Boolean export,
+            @AuthenticationPrincipal User user) throws JRException {
+        if (export) {
+            var entriesResponse = service.getAccountingEntriesByTypeAndStatus(status, type, user);
+            byte[] exportData = service.exportAccountingEntries(entriesResponse, type);
+
+            // Configurar os headers da resposta HTTP
+            HttpHeaders headers = new HttpHeaders();
+            headers.add("Content-Disposition",
+                    "inline; filename=Lançamentos.xlsx");
+            headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .headers(headers)
+                    .body(exportData);
+        }
+        // Se não for para exportar, retorna a lista normalmente
         return ResponseEntity.ok(service.getAccountingEntriesByTypeAndStatus(status, type, user));
     }
 
@@ -114,9 +167,26 @@ public class AccountingEntryController {
     }
 
     @GetMapping("/company/{companyId}/type")
-    public ResponseEntity<List<AccountingEntryResponse>> getAccountingEntriesByCompanyIdByType(
+    public ResponseEntity<?> getAccountingEntriesByCompanyIdByType(
             @PathVariable("companyId") String companyId,
-            @RequestParam("type") MovimentType type) {
+            @RequestParam(required = true, defaultValue = "false", value = "export") Boolean export,
+            @RequestParam("type") MovimentType type) throws JRException {
+        if (export) {
+            var entriesResponse = service.getAccountingEntriesByCompanyIdByType(companyId, type);
+            byte[] exportData = service.exportAccountingEntries(entriesResponse, type);
+
+            // Configurar os headers da resposta HTTP
+            HttpHeaders headers = new HttpHeaders();
+            headers.add("Content-Disposition",
+                    "inline; filename=Lançamentos.xlsx");
+            headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .headers(headers)
+                    .body(exportData);
+        }
+        // Se não for para exportar, retorna a lista normalmente
         return ResponseEntity.ok(service.getAccountingEntriesByCompanyIdByType(companyId, type));
     }
 
@@ -128,10 +198,26 @@ public class AccountingEntryController {
     }
 
     @GetMapping("/company/{companyId}/type/date-interval")
-    public ResponseEntity<List<AccountingEntryResponse>> getAccountingEntriesByCompanyIdByTypeAndDateInterval(
+    public ResponseEntity<?> getAccountingEntriesByCompanyIdByTypeAndDateInterval(
             @RequestParam("type") MovimentType type,
             @RequestParam("start") LocalDate start, @RequestParam("end") LocalDate end,
-            @PathVariable("companyId") String companyId) {
+            @RequestParam(required = true, defaultValue = "false", value = "export") Boolean export,
+            @PathVariable("companyId") String companyId) throws JRException {
+                if (export) {
+                    var entriesResponse = service.getAccountingEntriesByCompanyIdByTypeAndDateInterval(start, end, type, companyId);
+                    byte[] exportData = service.exportAccountingEntries(entriesResponse, type);
+        
+                    // Configurar os headers da resposta HTTP
+                    HttpHeaders headers = new HttpHeaders();
+                    headers.add("Content-Disposition",
+                            "inline; filename=Lançamentos.xlsx");
+                    headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+        
+                    return ResponseEntity
+                            .status(HttpStatus.OK)
+                            .headers(headers)
+                            .body(exportData);
+                }
         return ResponseEntity
                 .ok(service.getAccountingEntriesByCompanyIdByTypeAndDateInterval(start, end, type, companyId));
     }
@@ -146,24 +232,6 @@ public class AccountingEntryController {
                 .header(HttpHeaders.CONTENT_DISPOSITION,
                         "inline; filename=" + entry.getFileName())
                 .body(attachment);
-
-    }
-
-    @GetMapping("/export")
-    public ResponseEntity<byte[]> exportAccountingEntries(@AuthenticationPrincipal User user) throws JRException {
-        var entriesResponse = service.getAccountingEntries(user);
-        byte[] export = service.exportAccountingEntries(entriesResponse);
-
-        // Configurar os headers da resposta HTTP
-        HttpHeaders headers = new HttpHeaders();
-        headers.add("Content-Disposition",
-                "inline; filename=Lançamentos.xlsx");
-        headers.setContentType(org.springframework.http.MediaType.APPLICATION_OCTET_STREAM);
-
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .headers(headers)
-                .body(export);
 
     }
 

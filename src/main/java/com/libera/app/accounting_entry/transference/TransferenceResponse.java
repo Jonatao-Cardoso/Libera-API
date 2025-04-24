@@ -16,7 +16,9 @@ import lombok.Setter;
 public class TransferenceResponse {
     private String id;
     private String originBankAcronym;
+    private String originBankNameAndNumber;
     private String destinationBankAcronym;
+    private String destinationBankNameAndNumber;
     private String transferDate;
     private BigDecimal value;
 }
