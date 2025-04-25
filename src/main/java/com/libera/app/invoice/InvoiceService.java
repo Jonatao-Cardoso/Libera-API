@@ -430,4 +430,12 @@ public class InvoiceService {
         return moviment;
     }
 
+    public BigDecimal getTotalInvoices(User user) {
+        return repository.getTotalInvoicesByType(user.getCustomerCompany().getId());
+    }
+
+    public BigDecimal getTotalTaxes(User user) {
+        return repository.getTotalTaxesToPay(user.getCustomerCompany().getId());
+    }
+
 }

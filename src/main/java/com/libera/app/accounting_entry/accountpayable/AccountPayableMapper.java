@@ -50,10 +50,15 @@ public class AccountPayableMapper {
                                                 .getCodigo())
                                 .groupDescription(accountPayable.getGroup()
                                                 .getDescricao())
-                                .subgroupCode(accountPayable.getSubgroup() == null ? null : accountPayable.getSubgroup()
-                                                .getCodigo())
-                                .subgroupDescription(accountPayable.getSubgroup() == null ? null : accountPayable.getSubgroup()
-                                                .getNome())
+                                .subgroupCode(accountPayable.getSubgroup() == null ? null
+                                                : accountPayable.getSubgroup()
+                                                                .getCodigo())
+                                .subgroupDescription(accountPayable.getSubgroup() == null ? null
+                                                : accountPayable.getSubgroup()
+                                                                .getNome())
+                                .groupName(accountPayable.getGroup().getCodigo() + " " + accountPayable.getGroup().getDescricao())
+                                .subgroupName(accountPayable.getSubgroup() != null ? accountPayable.getSubgroup().getCodigo() + " "
+                                                + accountPayable.getSubgroup().getNome() : "Não informado")
                                 .vendorName(accountPayable.getVendor()
                                                 .getName())
                                 .typeOfTax(accountPayable.getTypeOfTax()
@@ -68,6 +73,10 @@ public class AccountPayableMapper {
                                 .discount(accountPayable.getDiscount())
                                 .documentType(accountPayable.getDocumentType())
                                 .status(accountPayable.getStatus())
+                                .statusText(accountPayable.getStatus().equals(AccountPayableStatus.ABERTO) ? "Aberto"
+                                                : accountPayable.getStatus().equals(AccountPayableStatus.PAGO) ? "Pago"
+                                                                : accountPayable.getStatus().equals(AccountPayableStatus.ANULADO) ? "Anulado"
+                                                                                : "Parcelado")
                                 .history(accountPayable.getHistory()
                                                 .stream()
                                                 .map((history) -> historyMapper.toResponse(history, bankMapper))

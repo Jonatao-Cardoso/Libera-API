@@ -38,4 +38,8 @@ public class AccountPayableResponse {
     private EntryDocumentType documentType;
     private AccountPayableStatus status;
     private List<AccountPayableHistoryResponse> history;
+
+    private String groupName;
+    private String subgroupName;
+    private String statusText;
 }

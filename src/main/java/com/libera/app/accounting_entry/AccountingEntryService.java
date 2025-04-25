@@ -372,7 +372,8 @@ public class AccountingEntryService {
                 return b2Service.downloadFile(attachmentFileKey);
         }
 
-        public byte[] exportAccountingEntries(List<AccountingEntryResponse> entriesResponse, MovimentType type) throws JRException {
+        public byte[] exportAccountingEntries(List<AccountingEntryResponse> entriesResponse, MovimentType type)
+                        throws JRException {
                 JRBeanCollectionDataSource dataSource = new JRBeanCollectionDataSource(entriesResponse);
 
                 Map<String, Object> parameters = new HashMap<>();
@@ -621,9 +622,9 @@ public class AccountingEntryService {
                                 accountPayable.setStatus(AccountPayableStatus.PAGO);
 
                                 payableRepository.save(accountPayable);
-                        }
-                        else  if (sum.compareTo(accountPayable.getTotalValue()) == 1) {
-                                throw new OperationNotPermittedException("O total das parcelas não pode ser maior que o total da conta a pagar");
+                        } else if (sum.compareTo(accountPayable.getTotalValue()) == 1) {
+                                throw new OperationNotPermittedException(
+                                                "O total das parcelas não pode ser maior que o total da conta a pagar");
                         }
 
                         Moviment moviment = new Moviment();
@@ -673,6 +674,20 @@ public class AccountingEntryService {
                                                 accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper,
                                                 historyMapper, bankMapper))
                                 .toList();
+        }
+
+        public BigDecimal getTotalReceita(User user) {
+                return repository.getTotalReceita(user.getCustomerCompany().getId());
+        }
+
+        public BigDecimal getTotalRetention(User user) {
+                return repository.getTotalRetention(user.getCustomerCompany().getId());
+        }
+
+        public BigDecimal getTotalDespesa(User user) {
+                var totalExpense = repository.getTotalDespesa(user.getCustomerCompany().getId())
+                                .add(repository.sumPaidAndInstallmentByCompany(user.getCustomerCompany().getId()));
+                return totalExpense;
         }
 
 }
