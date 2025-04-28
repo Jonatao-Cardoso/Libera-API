@@ -28,7 +28,7 @@ public class UserService {
     }
 
     @Transactional
-    public void createUserRoot(UserRequest request) {
+    public void createUserRoot(AdminUserRequest request) {
         var role = userRoleRepository.findByName("ROOT")
                 .orElseThrow(() -> new EntityNotFoundException("Role não encontrada"));
         User user = mapper.toUserRoot(request, role, passwordEncoder);
@@ -36,7 +36,7 @@ public class UserService {
     }
 
     @Transactional
-    public void createUser(UserRequest request, CustomerCompany company) {
+    public void createUser(AdminUserRequest request, CustomerCompany company) {
         var role = userRoleRepository.findByName("USER")
                 .orElseThrow(() -> new EntityNotFoundException("Role não encontrada"));
         User user = mapper.toEntity(request, role, passwordEncoder, company);
@@ -49,9 +49,23 @@ public class UserService {
                 .map(user -> mapper.toUserListResponse(user, b2Service))
                 .toList();
     }
+    
+    public List<UserListResponse> listAllUsersRootByName(String name) {
+        return repository.listAllUsersRootByName(name)
+                .stream()
+                .map(user -> mapper.toUserListResponse(user, b2Service))
+                .toList();
+    }
 
     public List<UserListResponse> listAllUsers(CustomerCompany company) {
         return repository.findAllUsersByCompanyId(company.getId())
+                .stream()
+                .map(user -> mapper.toUserListResponse(user, b2Service))
+                .toList();
+    }
+
+    public List<UserListResponse> listAllUsersByName(CustomerCompany customerCompany, String name) {
+        return repository.findAllUsersByCompanyIdAndName(customerCompany.getId(), name)
                 .stream()
                 .map(user -> mapper.toUserListResponse(user, b2Service))
                 .toList();

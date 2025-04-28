@@ -7,7 +7,7 @@ import java.util.List;
 import org.springframework.validation.annotation.Validated;
 
 import com.libera.app.customer.LogoStatus;
-import com.libera.app.user.UserRequest;
+import com.libera.app.user.AdminUserRequest;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -42,6 +42,6 @@ public class CustomerCompanyRequest {
     @NotNull(message = "Selecione o regime da empresa cliente")
     private TaxRegime taxRegime;
 
-    private UserRequest user;
+    private AdminUserRequest user;
     private List<String> allowedDocumentIds;
 }

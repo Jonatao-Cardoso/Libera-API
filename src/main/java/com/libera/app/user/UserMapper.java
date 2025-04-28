@@ -16,7 +16,7 @@ import com.libera.app.utils.Base64Converter;
 @Service
 public class UserMapper {
 
-    public User toEntity(UserRequest request, UserRole role, PasswordEncoder passwordEncoder,
+    public User toEntity(AdminUserRequest request, UserRole role, PasswordEncoder passwordEncoder,
             CustomerCompany customerCompany) {
         return User.builder()
                 .fullname(request.getUserFullname())
@@ -28,7 +28,7 @@ public class UserMapper {
                 .build();
     }
 
-    public User toUserRoot(UserRequest request, UserRole role, PasswordEncoder passwordEncoder) {
+    public User toUserRoot(AdminUserRequest request, UserRole role, PasswordEncoder passwordEncoder) {
         return User.builder()
                 .fullname(request.getUserFullname())
                 .email(request.getUserEmail())
@@ -38,7 +38,7 @@ public class UserMapper {
                 .build();
     }
 
-    public void updateUser(User user, UserRequest request, PasswordEncoder passwordEncoder) {
+    public void updateUser(User user, AdminUserRequest request, PasswordEncoder passwordEncoder) {
         user.setFullname(request.getUserFullname());
         user.setEmail(request.getUserEmail());
         user.setPhone(request.getUserPhone());
@@ -50,27 +50,28 @@ public class UserMapper {
 
     public UserListResponse toUserListResponse(User user, B2Service b2Service) {
         String logoUrl = "";
-        try {
-            logoUrl = user.getCustomerCompany().getLogoStatus().equals(LogoStatus.CUSTOM) ? b2Service
-                    .generatePresignedUrl(user.getCustomerCompany().getLogoFileName()).toString()
-                    : b2Service
-                            .generatePresignedUrl("libera/default-logo.png").toString();
-        } catch (MalformedURLException | B2Exception e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
+        if (user.getCustomerCompany() != null) {
+            try {
+                logoUrl = user.getCustomerCompany().getLogoStatus().equals(LogoStatus.CUSTOM) ? b2Service
+                        .generatePresignedUrl(user.getCustomerCompany().getLogoFileName()).toString()
+                        : b2Service
+                                .generatePresignedUrl("libera/default-logo.png").toString();
+            } catch (MalformedURLException | B2Exception e) {
+                // TODO Auto-generated catch block
+                e.printStackTrace();
+            }
         }
-
         return UserListResponse.builder()
                 .userId(Base64Converter.numberToBase64(user.getId()))
                 .userFullname(user.getFullname())
                 .userEmail(user.getEmail())
                 .userPhone(user.getPhone())
-                .companyId(Base64Converter.numberToBase64(user.getCustomerCompany().getId()))
-                .companyName(user.getCustomerCompany().getCompanyName())
+                .companyId(user.getCustomerCompany() != null ? Base64Converter.numberToBase64(user.getCustomerCompany().getId()) : null)
+                .companyName(user.getCustomerCompany() != null ? user.getCustomerCompany().getCompanyName() : null)
                 .userRole(user.getRoles().get(0).getName())
-                .logoStatus(user.getCustomerCompany().getLogoStatus())
+                .logoStatus(user.getCustomerCompany() != null ? user.getCustomerCompany().getLogoStatus() : LogoStatus.DEFAULT)
                 .logoUrl(logoUrl)
-                .logoExtension(user.getCustomerCompany().getLogoExtension())
+                .logoExtension(user.getCustomerCompany() != null ? user.getCustomerCompany().getLogoExtension() : null)
                 .build();
     }
 

@@ -1,5 +1,7 @@
 package com.libera.app.dashboard;
 
+import java.util.List;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -8,6 +10,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.libera.app.accounting_entry.AccountingEntryService;
 import com.libera.app.invoice.InvoiceService;
+import com.libera.app.moviment.MonthlyMovimentSummary;
+import com.libera.app.moviment.MovimentService;
 import com.libera.app.user.User;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -20,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 public class DashboardController {
 
     private final AccountingEntryService accountingEntryService;
+    private final MovimentService movimentService;
     private final InvoiceService invoiceService;
 
     @GetMapping("/stats")
@@ -33,6 +38,11 @@ public class DashboardController {
                 .totalPayables(totalExpenses)
                 .taxesToPay(totalTaxesToPay)
                 .build());
+    }
+
+    @GetMapping("/moviments")
+    public ResponseEntity<List<MonthlyMovimentSummary>> getDashboardMovimentData(@AuthenticationPrincipal User user) {
+       return ResponseEntity.ok(movimentService.getMonthlyMovimentSummary(user));
     }
 
 }

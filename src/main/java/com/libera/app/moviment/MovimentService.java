@@ -214,4 +214,8 @@ public class MovimentService {
                                 .build();
         }
 
+        public List<MonthlyMovimentSummary> getMonthlyMovimentSummary(User user) {
+                return movimentRepository.findMonthlyTotalsByCompany(user.getCustomerCompany().getId());
+        }
+
 }
