@@ -1,5 +1,6 @@
 package com.libera.app.dashboard;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
@@ -23,15 +24,28 @@ import lombok.RequiredArgsConstructor;
 @Tag(name = "Dashboard")
 public class DashboardController {
 
-    private final AccountingEntryService accountingEntryService;
-    private final MovimentService movimentService;
-    private final InvoiceService invoiceService;
+        private final AccountingEntryService accountingEntryService;
+        private final MovimentService movimentService;
+        private final InvoiceService invoiceService;
 
     @GetMapping("/stats")
     public ResponseEntity<DashboardResponse> getDashboardData(@AuthenticationPrincipal User user) {
-        var totalReceivables = accountingEntryService.getTotalReceita(user).add(invoiceService.getTotalInvoices(user));
-        var totalExpenses = accountingEntryService.getTotalDespesa(user);
-        var totalTaxesToPay = invoiceService.getTotalTaxes(user).add(accountingEntryService.getTotalRetention(user));
+        BigDecimal totalReceita = accountingEntryService.getTotalReceita(user) != null
+                ? accountingEntryService.getTotalReceita(user)
+                : BigDecimal.ZERO;
+        BigDecimal totalInvoices = invoiceService.getTotalInvoices(user) != null ? invoiceService.getTotalInvoices(user)
+        : BigDecimal.ZERO;
+        var totalReceivables = totalReceita.add(totalInvoices);
+
+        var totalExpenses = accountingEntryService.getTotalDespesa(user) != null
+                ? accountingEntryService.getTotalDespesa(user)
+                : BigDecimal.ZERO;
+                
+        var totalTaxesToPay = (invoiceService.getTotalTaxes(user) != null ? invoiceService.getTotalTaxes(user)
+                : BigDecimal.ZERO)
+                .add(accountingEntryService.getTotalRetention(user) != null
+                        ? accountingEntryService.getTotalRetention(user)
+                        : BigDecimal.ZERO);
 
         return ResponseEntity.ok(DashboardResponse.builder()
                 .totalReceivables(totalReceivables)
@@ -40,9 +54,10 @@ public class DashboardController {
                 .build());
     }
 
-    @GetMapping("/moviments")
-    public ResponseEntity<List<MonthlyMovimentSummary>> getDashboardMovimentData(@AuthenticationPrincipal User user) {
-       return ResponseEntity.ok(movimentService.getMonthlyMovimentSummary(user));
-    }
+        @GetMapping("/moviments")
+        public ResponseEntity<List<MonthlyMovimentSummary>> getDashboardMovimentData(
+                        @AuthenticationPrincipal User user) {
+                return ResponseEntity.ok(movimentService.getMonthlyMovimentSummary(user));
+        }
 
 }

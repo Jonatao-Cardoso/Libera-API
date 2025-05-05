@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Serviço Cancelado</title>
+</head>
+<body style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 20px;">
+    <div style="max-width: 600px; margin: auto; background-color: #ffffff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+        <h2 style="color: #c82333;">❌ Serviço Cancelado</h2>
+        
+        <p>Olá <strong th:text="${fullname}"></strong>,</p>
+        
+        <p>
+            O serviço que você havia solicitado foi <strong>cancelado</strong>.
+        </p>
+
+        <p>
+            <strong>Serviço:</strong><br>
+            <span th:text="${serviceName}">Elaboração de Relatório</span>
+        </p>
+
+        <p>
+            Se desejar reagendar ou tirar dúvidas, aceda à plataforma ou entre em contato com a nossa equipa.
+        </p>
+
+        <p style="margin-top: 40px; font-size: 0.9em; color: #888;">
+            — Equipe Libera
+        </p>
+    </div>
+</body>
+</html>

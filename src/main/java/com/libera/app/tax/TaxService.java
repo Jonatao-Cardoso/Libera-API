@@ -22,6 +22,10 @@ public class TaxService {
                         repository.saveAll(Arrays.asList(
                                         Tax.builder().codigo("---").descricao(null).mencao("IVA - 14%").free(false)
                                                         .rate(14.0).norma(null).build(),
+                                        Tax.builder().codigo("---").descricao(null).mencao("IVA - 7%").norma(null)
+                                                        .free(false).rate(7.0).build(),
+                                        Tax.builder().codigo("---").descricao(null).mencao("IVA - 5%").norma(null)
+                                                        .free(false).rate(5.0).build(),
                                         Tax.builder().codigo("M00").descricao(null).mencao("Regime Simplificado")
                                                         .free(true).rate(null).norma(null).build(),
                                         Tax.builder().codigo("M02").descricao(null)
@@ -172,12 +176,7 @@ public class TaxService {
                                         Tax.builder().codigo("M94").descricao(
                                                         "As transmissões de bens que se efectuem nos regimes a que se refere a alínea a), assim como as prestações de serviços directamente conexas com tais transmissões, enquanto os bens permanecerem naquelas situações")
                                                         .mencao("Isento nos termos da alinea c) do nº1 do artigo 16.º")
-                                                        .norma("Artigo 16.º do CIVA").free(true).rate(null)
-                                                        .build(),
-                                        Tax.builder().codigo("---").descricao(null).mencao("IVA - 7%").norma(null)
-                                                        .free(false).rate(7.0).build(),
-                                        Tax.builder().codigo("---").descricao(null).mencao("IVA - 5%").norma(null)
-                                                        .free(false).rate(5.0).build()));
+                                                        .norma("Artigo 16.º do CIVA").free(true).rate(null).build()));
                 }
         }
 

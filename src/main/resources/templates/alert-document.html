@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Novo Documento Disponível</title>
+</head>
+<body style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 20px;">
+    <div style="max-width: 600px; margin: auto; background-color: #ffffff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+        <h2 style="color: #2b2b2b;">Novo Documento Recebido</h2>
+        
+        <p>Olá <strong th:text="${fullname}"></strong>,</p>
+        
+        <p>
+            Um novo documento foi enviado pelo seu contabilista para a vossa empresa 
+            <strong th:text="${companyName}">Empresa XYZ</strong> na plataforma <strong>Libera</strong>.
+        </p>
+
+        <p>
+            <strong>Nome do documento:</strong><br>
+            <span th:text="${documentName}">Fatura_Janeiro_2025.pdf</span>
+        </p>
+
+        <p>
+            Para visualizar os detalhes e fazer o download, aceda à plataforma através do link abaixo:
+        </p>
+
+        <p style="margin: 20px 0;">
+            <a th:href="${documentsUrl}" style="background-color: #1a73e8; color: white; padding: 10px 20px; border-radius: 5px; text-decoration: none;">
+                Acessar Documentos
+            </a>
+        </p>
+
+        <p>
+            Caso tenha alguma dúvida, entre em contacto com o seu contabilista ou com a nossa equipa de suporte.
+        </p>
+
+        <p style="margin-top: 40px; font-size: 0.9em; color: #888;">
+            — Equipe Libera
+        </p>
+    </div>
+</body>
+</html>

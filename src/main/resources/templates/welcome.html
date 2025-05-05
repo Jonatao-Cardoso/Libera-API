@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Bem-vindo ao Libera</title>
+</head>
+<body style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 20px;">
+    <div style="max-width: 600px; margin: auto; background-color: #ffffff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+        <h2 style="color: #2b2b2b;">Bem-vindo ao Libera!</h2>
+        <p>Olá <strong th:text="${fullname}"></strong>,</p>
+
+        <p>
+            Sua empresa <strong th:text="${companyName}"></strong> foi inscrita com sucesso na nossa plataforma <strong>Libera</strong>.
+        </p>
+
+        <p>
+            Aqui estão os seus dados de acesso:
+        </p>
+
+        <ul style="background-color: #f9f9f9; padding: 15px; border-radius: 5px; list-style-type: none;">
+            <li><strong>Usuário:</strong> <span th:text="${username}"></span></li>
+            <li><strong>Palavra-passe:</strong> <span th:text="${password}"></span></li>
+        </ul>
+
+        <p>
+            Acesse a plataforma pelo seguinte link:<br>
+            <a th:href="${loginUrl}" style="color: #1a73e8;" th:text="${loginUrl}"></a>
+        </p>
+
+        <p>
+            Estamos felizes em tê-lo conosco!<br>
+            Qualquer dúvida, entre em contato com nosso suporte.
+        </p>
+
+        <p style="margin-top: 40px; font-size: 0.9em; color: #888;">
+            — Equipe Libera
+        </p>
+    </div>
+</body>
+</html>

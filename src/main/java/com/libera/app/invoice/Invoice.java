@@ -40,6 +40,7 @@ public class Invoice extends BaseEntity {
 
     private String invoiceNumber;
     private String observation;
+    @Column(columnDefinition = "TEXT")
     private String hashMsg;
     private String externalInvoiceNumber;
     private Boolean isExternal;

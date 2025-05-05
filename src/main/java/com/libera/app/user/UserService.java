@@ -37,7 +37,7 @@ public class UserService {
 
     @Transactional
     public void createUser(AdminUserRequest request, CustomerCompany company) {
-        var role = userRoleRepository.findByName("USER")
+        var role = userRoleRepository.findByName(request.getRole())
                 .orElseThrow(() -> new EntityNotFoundException("Role não encontrada"));
         User user = mapper.toEntity(request, role, passwordEncoder, company);
         repository.save(user);

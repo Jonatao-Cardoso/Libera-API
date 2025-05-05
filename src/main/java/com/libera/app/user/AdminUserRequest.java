@@ -31,4 +31,8 @@ public class AdminUserRequest {
     @NotEmpty(message = "Informe a palavra-passe do administrador")
     @NotBlank(message = "Informe a palavra-passe do administrador")
 	private String userPassword;
+    @NotNull(message = "Selecione um privílegio de acesso")
+    @NotEmpty(message = "Selecione um privílegio de acesso")
+    @NotBlank(message = "Selecione um privílegio de acesso")
+    private String role;
 }

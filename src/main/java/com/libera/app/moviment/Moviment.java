@@ -12,6 +12,7 @@ import com.libera.app.utils.BaseEntity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -38,12 +39,12 @@ public class Moviment extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private DocumentType documentType;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "accounting_entry_id")
     @JsonIgnore
     private AccountingEntry accountingEntry;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "invoice_id")
     @JsonIgnore
     private Invoice invoice;

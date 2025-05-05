@@ -2,11 +2,13 @@ package com.libera.app.notification;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 
 import com.libera.app.customer.company.CustomerCompany;
 import com.libera.app.customer.company.CustomerCompanyRepository;
+import com.libera.app.email.EmailService;
 import com.libera.app.exceptions.EntityNotFoundException;
 import com.libera.app.exceptions.OperationNotPermittedException;
 import com.libera.app.notification.admin.NotificationAdmin;
@@ -28,6 +30,7 @@ public class NotificationService {
     private final NotificationCustomerRepository notificationCustomerRepository;
     private final CustomerCompanyRepository customerCompanyRepository;
     private final NotificationMapper mapper;
+    private final EmailService emailService;
 
     @Transactional
     public String createNotification(NotificationRequest request, User user) {
@@ -40,6 +43,15 @@ public class NotificationService {
                         .findById(Base64Converter.base64ToNumber(request.getCustomerCompanyId()))
                         .orElseThrow(() -> new EntityNotFoundException("Empresa cliente não encontrada"));
 
+                var adminUser = company.getUsers()
+                        .stream()
+                        .filter(user_ -> user_.getRoles()
+                                .stream()
+                                .anyMatch(role -> role.getName().equals("ADMIN")))
+                        .findFirst()
+                        .orElseThrow(() -> new EntityNotFoundException(
+                                "Usuário administrador não encontrado"));
+
                 notificationAdmin.setCustomerCompany(company);
                 notificationAdminRepository.save(notificationAdmin);
 
@@ -47,6 +59,9 @@ public class NotificationService {
                 notificationCustomer.setCustomerCompany(company);
                 notificationCustomer.setNotificationAdmin(notificationAdmin);
                 notificationCustomerRepository.save(notificationCustomer);
+
+                emailService.sendEmail(adminUser.getEmail(), "Nova Notificação", "notification",
+                        Map.of("fullname", adminUser.getFullname(), "companyName", company.getCompanyName()));
             } else {
                 throw new OperationNotPermittedException("Selecione o cliente que vai receber a notificação");
             }
@@ -57,10 +72,23 @@ public class NotificationService {
 
             if (!companies.isEmpty()) {
                 for (var company : companies) {
+                    var adminUser = company.getUsers()
+                            .stream()
+                            .filter(user_ -> user_.getRoles()
+                                    .stream()
+                                    .anyMatch(role -> role.getName().equals("ADMIN")))
+                            .findFirst()
+                            .orElseThrow(() -> new EntityNotFoundException(
+                                    "Usuário administrador não encontrado"));
+
                     notificationCustomer = mapper.toNotificationCustomer(request);
                     notificationCustomer.setCustomerCompany(company);
                     notificationCustomer.setNotificationAdmin(notificationAdmin);
                     notificationCustomerRepository.save(notificationCustomer);
+
+                    emailService.sendEmail(adminUser.getEmail(), "Nova Notificação", "notification",
+                            Map.of("fullname", adminUser.getFullname(), "companyName", company.getCompanyName()));
+
                 }
             } else {
                 throw new OperationNotPermittedException("Ainda não existem empresas clientes criadas");

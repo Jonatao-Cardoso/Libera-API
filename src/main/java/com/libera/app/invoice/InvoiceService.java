@@ -30,8 +30,11 @@ import com.libera.app.moviment.MovimentNature;
 import com.libera.app.services.B2Service;
 import com.libera.app.user.User;
 import com.libera.app.utils.Base64Converter;
+import com.libera.app.utils.RSA;
+import com.libera.app.utils.RSAKeyPairGenerator;
 import com.libera.app.utils.Util;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import net.sf.jasperreports.engine.JREmptyDataSource;
@@ -98,7 +101,7 @@ public class InvoiceService {
     }
 
     @Transactional
-    public String createInvoice(InvoiceRequest request, User user) {
+    public String createInvoice(InvoiceRequest request, User user) throws Exception {
         if (request.getInvoiceType() == InvoiceType.PROFORMA && request.getDueDate() == null) {
             throw new EntityNotFoundException("É necessário informar a data de vencimento");
         }
@@ -129,6 +132,13 @@ public class InvoiceService {
                 .equals(InvoiceType.FATURA_RECIBO)) {
             invoice.getMoviments().add(generateMoviment(invoice, MovimentNature.IN));
         }
+
+        // Calcula hash total
+        String totalHash = calculateTotalHash(invoice);
+
+        // Gera assinatura digital
+        String assinatura = generateSignature(invoice, totalHash, nextNumber, user.getCustomerCompany().getId());
+        invoice.setHashMsg(assinatura);
 
         repository.save(invoice);
 
@@ -216,8 +226,8 @@ public class InvoiceService {
         parameters.put("porcentoDesconto", invoice.getDiscountPercentage());
         parameters.put("totalImposto",
                 String.format("%,.2f", invoice.getTaxAmount()));
-        // parameters.put("totalRetencao", );
-        // parameters.put("porcentRetencao", invoice.getPercentage_retention());
+        parameters.put("totalRetencao", String.format("%,.2f", invoice.getRetentionAmount()));
+        parameters.put("porcentRetencao", invoice.getRetentionPercentage());
         parameters.put("totalFatura", String.format("%,.2f", invoice.getTotalAmount()));
 
         // Dados Bancarios da Fatura
@@ -242,7 +252,19 @@ public class InvoiceService {
 
         JasperReport subReport = JasperCompileManager.compileReport(reportStreamSubreport);
 
-        parameters.put("invoiceDatasetParameter", new JRBeanCollectionDataSource(invoice.getLines()));
+        if (invoice.getInvoiceType().equals(InvoiceType.RECIBO)) {
+            ListaRecibo listaRecibo = new ListaRecibo();
+            listaRecibo.setInvoiceNumber(invoice.getParentInvoice().getInvoiceNumber());
+            listaRecibo.setIssueDate(
+                    invoice.getParentInvoice().getInvoiceDate().format(DateTimeFormatter.ofPattern("dd-MM-yyyy")));
+            listaRecibo.setTotalTax(invoice.getTaxAmount());
+            listaRecibo.setTotalDocument(invoice.getParentInvoice().getTotalAmount());
+
+            parameters.put("invoiceDatasetParameter", new JRBeanCollectionDataSource(List.of(listaRecibo)));
+        } else {
+            parameters.put("invoiceDatasetParameter", new JRBeanCollectionDataSource(invoice.getLines()));
+        }
+
         parameters.put("reportParameter", subReport);
         parameters2.put("datasourceParameter", new JRBeanCollectionDataSource(invoice.getResumes()));
         parameters.put("resumeParameter", parameters2);
@@ -274,7 +296,7 @@ public class InvoiceService {
     }
 
     @Transactional
-    public String createReceipt(InvoiceReceiptRequest request, User user) {
+    public String createReceipt(InvoiceReceiptRequest request, User user) throws Exception {
         var parentInvoice = repository
                 .findByIdAndCustomerCompanyId(Base64Converter.base64ToNumber(request.getInvoiceId()),
                         user.getCustomerCompany().getId())
@@ -321,6 +343,13 @@ public class InvoiceService {
 
         receipt.getMoviments().add(generateMoviment(receipt, MovimentNature.IN));
 
+        // Calcula hash total
+        String totalHash = calculateTotalHash(receipt);
+
+        // Gera assinatura digital
+        String assinatura = generateSignature(receipt, totalHash, nextNumber, user.getCustomerCompany().getId());
+        receipt.setHashMsg(assinatura);
+
         repository.save(receipt);
         repository.save(parentInvoice);
 
@@ -331,7 +360,7 @@ public class InvoiceService {
     }
 
     @Transactional
-    public String createCreditNote(InvoiceRequest request, User user) {
+    public String createCreditNote(InvoiceRequest request, User user) throws Exception {
         if (request.getInvoiceType() == InvoiceType.NOTA_CREDITO
                 && request.getAnulationMotive().equals(InvoiceAnulationMotive.UNDEFINED)) {
             throw new EntityNotFoundException("É necessário selecionar um motivo");
@@ -371,6 +400,13 @@ public class InvoiceService {
             invoice.getMoviments().add(generateMoviment(invoice, MovimentNature.OUT));
         }
 
+        // Calcula hash total
+        String totalHash = calculateTotalHash(invoice);
+
+        // Gera assinatura digital
+        String assinatura = generateSignature(invoice, totalHash, nextNumber, user.getCustomerCompany().getId());
+        invoice.setHashMsg(assinatura);
+
         repository.save(invoice);
         repository.save(parentInvoice);
 
@@ -381,7 +417,7 @@ public class InvoiceService {
     }
 
     @Transactional
-    public String createFatura(InvoiceRequest request, User user) {
+    public String createFatura(InvoiceRequest request, User user) throws Exception {
         var parentInvoice = repository
                 .findByIdAndCustomerCompanyId(Base64Converter.base64ToNumber(request.getInvoiceId()),
                         user.getCustomerCompany().getId())
@@ -405,6 +441,13 @@ public class InvoiceService {
         invoice.setBank(parentInvoice.getBank());
         invoice.setInvoiceDate(LocalDateTime.now());
         invoice.setDueDate(request.getDueDate());
+
+        // Calcula hash total
+        String totalHash = calculateTotalHash(invoice);
+
+        // Gera assinatura digital
+        String assinatura = generateSignature(invoice, totalHash, nextNumber, user.getCustomerCompany().getId());
+        invoice.setHashMsg(assinatura);
 
         repository.save(invoice);
         repository.save(parentInvoice);
@@ -438,4 +481,48 @@ public class InvoiceService {
         return repository.getTotalTaxesToPay(user.getCustomerCompany().getId());
     }
 
+    /**
+     * Calcula o hash total para assinatura da fatura
+     */
+    private String calculateTotalHash(Invoice invoice) {
+        String totalHash;
+
+        if (invoice.getTaxAmount() != null && invoice.getTaxAmount().compareTo(BigDecimal.ZERO) == 1) {
+            totalHash = invoice.getTotal().add(invoice.getTaxAmount()).toString();
+        } else {
+            totalHash = invoice.getTotal().toString();
+        }
+
+        return totalHash;
+    }
+
+    /**
+     * Gera assinatura digital para a fatura
+     */
+    private String generateSignature(Invoice invoice, String totalHash, int control, Long companyId) throws Exception {
+        RSAKeyPairGenerator pair = new RSAKeyPairGenerator();
+        pair.loadKeysFromResources();
+
+        String invoiceNo = invoice.getInvoiceNumber();
+        String dadosAssinar;
+
+        if (control == 1) {
+            dadosAssinar = invoice.getInvoiceDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) + ";"
+                    + invoice.getInvoiceDate().toString() + ";" +
+                    invoiceNo + ";" + totalHash;
+        } else {
+            dadosAssinar = invoice.getInvoiceDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) + ";"
+                    + invoice.getInvoiceDate().toString() + ";" +
+                    invoiceNo + ";" + totalHash + ";" +
+                    repository.findLastInvoiceHashByTypeAndCompanyId(invoice.getInvoiceType(), companyId).get();
+        }
+
+        // Assina a mensagem
+        String signature = RSA.sign(dadosAssinar, pair.getPrivateKey());
+
+        // Verifica a assinatura (opcional, apenas para conferência)
+        boolean isCorrect = RSA.verify(dadosAssinar, signature, pair.getPublicKey());
+
+        return signature;
+    }
 }

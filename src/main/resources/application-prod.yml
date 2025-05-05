@@ -1,4 +1,6 @@
 application:
+  frontend:
+    url: https://libera.appteste.info/login
   security:
     jwt:
       expiration: 2678400000
@@ -13,3 +15,23 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
+  mail:
+    host: mail.select-email.co
+    username: mauro.mateus@selectservices.ao
+    password: Angola_2025@
+    properties:
+      mail:
+        transport:
+          protocol: smtp
+        mime:
+          charset: UTF-8
+        smtp:
+          auth: true
+          starttls:
+            required: true
+            enable: true
+          ssl:
+            enable: true
+        connection-timeout: 10000
+        timeout: 5000
+        write-timeout: 10000

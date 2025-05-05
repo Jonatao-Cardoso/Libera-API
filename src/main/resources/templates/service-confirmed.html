@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Serviço Confirmado</title>
+</head>
+<body style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 20px;">
+    <div style="max-width: 600px; margin: auto; background-color: #ffffff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+        <h2 style="color: #2b2b2b;">✅ Serviço Confirmado</h2>
+        
+        <p>Olá <strong th:text="${fullname}"></strong>,</p>
+        
+        <p>
+            O serviço que você solicitou foi <strong>confirmado</strong> e já está em andamento.
+        </p>
+
+        <p>
+            <strong>Serviço:</strong><br>
+            <span th:text="${serviceName}"></span>
+        </p>
+
+        <p>
+            Acompanhe o progresso e mais detalhes diretamente na plataforma:
+        </p>
+
+        <p style="margin: 20px 0;">
+            <a th:href="${serviceUrl}" style="background-color: #28a745; color: white; padding: 10px 20px; border-radius: 5px; text-decoration: none;">
+                Ver Detalhes
+            </a>
+        </p>
+
+        <p>
+            Estamos à disposição para qualquer dúvida!
+        </p>
+
+        <p style="margin-top: 40px; font-size: 0.9em; color: #888;">
+            — Equipe Libera
+        </p>
+    </div>
+</body>
+</html>

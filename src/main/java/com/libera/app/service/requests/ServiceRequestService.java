@@ -3,12 +3,15 @@ package com.libera.app.service.requests;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.backblaze.b2.client.exceptions.B2Exception;
 import com.libera.app.customer.company.CustomerCompany;
+import com.libera.app.email.EmailService;
 import com.libera.app.exceptions.EntityNotFoundException;
 import com.libera.app.exceptions.OperationNotPermittedException;
 import com.libera.app.service.ServiceMapper;
@@ -34,6 +37,10 @@ public class ServiceRequestService {
         private final CommentRepository commentRepository;
         private final CommentMapper commentMapper;
         private final B2Service b2Service;
+        private final EmailService emailService;
+
+        @Value("${application.frontend.url}")
+        private String servicesUrl;
 
         @Transactional
         public String createServiceRequest(ServiceRequestRequest request, User user) {
@@ -165,11 +172,34 @@ public class ServiceRequestService {
                 return b2Service.downloadFile(fileKey);
         }
 
+        @Transactional
         public void updateRequestServiceStatus(String requestId, ServiceRequestStatus status) {
                 var serviceRequest = repository.findById(Base64Converter.base64ToNumber(requestId))
                                 .orElseThrow(() -> new EntityNotFoundException("Pedido de serviço não encontrado"));
 
                 serviceRequest.setStatus(status);
+
+                var adminUser = serviceRequest.getCustomerCompany().getUsers()
+                                .stream()
+                                .filter(user -> user.getRoles()
+                                                .stream()
+                                                .anyMatch(role -> role.getName().equals("ADMIN")))
+                                .findFirst()
+                                .orElseThrow(() -> new EntityNotFoundException(
+                                                "Usuário administrador não encontrado"));
+
+                if (status == ServiceRequestStatus.CANCELLED) {
+                        emailService.sendEmail(adminUser.getEmail(), "Serviço Cancelado", "service-cancelled", Map.of(
+                                        "serviceName", serviceRequest.getService().getName(),
+                                        "fullname", adminUser.getFullname()));
+                }
+                if (status == ServiceRequestStatus.IN_PROGRESS) {
+                        emailService.sendEmail(adminUser.getEmail(), "Serviço Confirmado", "service-confirmed", Map.of(
+                                        "serviceName", serviceRequest.getService().getName(),
+                                        "fullname", adminUser.getFullname(),
+                                        "serviceUrl", servicesUrl + "/cliente/servicos/solicitacoes/" +
+                                                        Base64Converter.numberToBase64(serviceRequest.getId())));
+                }
 
                 repository.save(serviceRequest);
         }
@@ -240,7 +270,8 @@ public class ServiceRequestService {
                 return Base64Converter.numberToBase64(comment.getId());
         }
 
-        public void uploadCommentDocument(String requestId, MultipartFile file, String commentId) throws B2Exception, IOException {
+        public void uploadCommentDocument(String requestId, MultipartFile file, String commentId)
+                        throws B2Exception, IOException {
                 if (file != null && !file.isEmpty()) {
                         var serviceRequestToUpdated = repository.findById(Base64Converter.base64ToNumber(requestId))
                                         .orElseThrow(() -> new EntityNotFoundException(
@@ -253,11 +284,15 @@ public class ServiceRequestService {
                         String fileName = file.getOriginalFilename();
 
                         b2Service.createDirectory("libera/empresas/emp"
-                                        + (serviceRequestToUpdated.getCustomerCompany().getId() < 10 ? "0" + serviceRequestToUpdated.getCustomerCompany().getId() : serviceRequestToUpdated.getCustomerCompany().getId())
+                                        + (serviceRequestToUpdated.getCustomerCompany().getId() < 10
+                                                        ? "0" + serviceRequestToUpdated.getCustomerCompany().getId()
+                                                        : serviceRequestToUpdated.getCustomerCompany().getId())
                                         + "/servicos/pedidos/comentarios/");
 
                         String fileKey = "libera/empresas/emp"
-                                        + (serviceRequestToUpdated.getCustomerCompany().getId() < 10 ? "0" + serviceRequestToUpdated.getCustomerCompany().getId() : serviceRequestToUpdated.getCustomerCompany().getId())
+                                        + (serviceRequestToUpdated.getCustomerCompany().getId() < 10
+                                                        ? "0" + serviceRequestToUpdated.getCustomerCompany().getId()
+                                                        : serviceRequestToUpdated.getCustomerCompany().getId())
                                         + "/servicos/pedidos/comentarios/"
                                         + (comment.getId() < 10 ? "0" + comment.getId()
                                                         : comment.getId())

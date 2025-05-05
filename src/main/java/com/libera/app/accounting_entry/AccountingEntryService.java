@@ -685,8 +685,11 @@ public class AccountingEntryService {
         }
 
         public BigDecimal getTotalDespesa(User user) {
-                var totalExpense = repository.getTotalDespesa(user.getCustomerCompany().getId())
-                                .add(repository.sumPaidAndInstallmentByCompany(user.getCustomerCompany().getId()));
+                var totalDespesa = repository.getTotalDespesa(user.getCustomerCompany().getId());
+                var sumPaidAndInstallment = repository.sumPaidAndInstallmentByCompany(user.getCustomerCompany().getId());
+
+                var totalExpense = (totalDespesa != null ? totalDespesa : BigDecimal.ZERO)
+                                .add(sumPaidAndInstallment != null ? sumPaidAndInstallment : BigDecimal.ZERO);
                 return totalExpense;
         }
 

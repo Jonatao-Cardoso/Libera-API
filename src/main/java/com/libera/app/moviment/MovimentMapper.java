@@ -17,6 +17,17 @@ public class MovimentMapper {
                 .entrada(moviment.getEntrada())
                 .saida(moviment.getSaida())
                 .saldo(saldo)
+                .isInvoiceOrNot(moviment.getInvoice() != null)
+                .invoiceId(moviment.getInvoice() != null ? Base64Converter.numberToBase64(moviment.getInvoice().getId())
+                        : null)
+                .entryId(moviment.getAccountingEntry() != null
+                        ? Base64Converter.numberToBase64(moviment.getAccountingEntry().getId())
+                        : null)
+                .invoiceNumber(moviment.getInvoice() != null ? moviment.getInvoice().getInvoiceNumber()
+                        : null)
+                .entryFilename(moviment.getAccountingEntry() != null
+                        ? moviment.getAccountingEntry().getFileName()
+                        : null)
                 .documentType(moviment.getDocumentType())
                 .date(moviment.getDataCriacao()
                         .format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))

@@ -34,28 +34,27 @@ public class InvoiceController {
 
     @PostMapping
     public ResponseEntity<String> createInvoice(@RequestBody @Valid InvoiceRequest request,
-            @AuthenticationPrincipal User user) {
+            @AuthenticationPrincipal User user) throws Exception {
         return ResponseEntity.ok(service.createInvoice(request, user));
     }
 
     @PostMapping("/receipt")
     public ResponseEntity<String> createReceipt(@RequestBody @Valid InvoiceReceiptRequest request,
-            @AuthenticationPrincipal User user) {
+            @AuthenticationPrincipal User user) throws Exception {
         return ResponseEntity.ok(service.createReceipt(request, user));
     }
 
     @PostMapping("/fatura")
     public ResponseEntity<String> createFatura(@RequestBody @Valid InvoiceRequest request,
-            @AuthenticationPrincipal User user) {
+            @AuthenticationPrincipal User user) throws Exception {
         return ResponseEntity.ok(service.createFatura(request, user));
     }
 
     @PostMapping("/credit-note")
     public ResponseEntity<String> createCreditNote(@RequestBody @Valid InvoiceRequest request,
-            @AuthenticationPrincipal User user) {
+            @AuthenticationPrincipal User user) throws Exception {
         return ResponseEntity.ok(service.createCreditNote(request, user));
     }
-
 
     @GetMapping("/{invoiceId}")
     public ResponseEntity<InvoiceResponse> getInvoice(@PathVariable("invoiceId") String invoiceId,

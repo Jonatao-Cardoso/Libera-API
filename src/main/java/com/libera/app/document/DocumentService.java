@@ -2,13 +2,16 @@ package com.libera.app.document;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.backblaze.b2.client.exceptions.B2Exception;
 import com.libera.app.customer.company.CustomerCompanyRepository;
 import com.libera.app.document.type.DocumentTypeRepository;
+import com.libera.app.email.EmailService;
 import com.libera.app.exceptions.EntityNotFoundException;
 import com.libera.app.exceptions.OperationNotPermittedException;
 import com.libera.app.services.B2Service;
@@ -27,6 +30,10 @@ public class DocumentService {
         private final DocumentTypeRepository typeRepository;
         private final B2Service b2Service;
         private final DocumentMapper mapper;
+        private final EmailService emailService;
+
+        @Value("${application.frontend.url}")
+        private String frontendUrl;
 
         @Transactional
         public String saveDocument(DocumentRequest request, User user) {
@@ -53,6 +60,15 @@ public class DocumentService {
                                         .findById(Base64Converter.base64ToNumber(request.getCustomerCompanyId()))
                                         .orElseThrow(() -> new EntityNotFoundException("Empresa não encontrada"));
 
+                        var adminUser = company.getUsers()
+                                        .stream()
+                                        .filter(user -> user.getRoles()
+                                                        .stream()
+                                                        .anyMatch(role -> role.getName().equals("ADMIN")))
+                                        .findFirst()
+                                        .orElseThrow(() -> new EntityNotFoundException(
+                                                        "Usuário administrador não encontrado"));
+
                         var documentToUpdate = repository
                                         .findById(Base64Converter.base64ToNumber(request.getDocumentId()))
                                         .orElseThrow(() -> new EntityNotFoundException("Documento não encontrado"));
@@ -76,6 +92,22 @@ public class DocumentService {
                         documentToUpdate.setDocumentKey(documentKey);
 
                         repository.save(documentToUpdate);
+
+                        documentToUpdate.getCreatedBy().getRoles().stream()
+                                        .filter(role -> role.getName().equals("ROOT"))
+                                        .findFirst()
+                                        .ifPresent(role -> {
+                                                emailService.sendEmail(adminUser.getEmail(), "Novo Documento Recebido",
+                                                                "alert-document",
+                                                                Map.of("fullname", adminUser.getFullname(),
+                                                                                "documentName",
+                                                                                file.getOriginalFilename(),
+                                                                                "companyName",
+                                                                                company.getCompanyName(),
+                                                                                "documentsUrl",
+                                                                                frontendUrl
+                                                                                                + "/cliente/contabilidade/documentos?currentTab=contabilista"));
+                                        });
                 } else {
                         throw new OperationNotPermittedException("Não foi selecionado nenhum documento para upload");
                 }

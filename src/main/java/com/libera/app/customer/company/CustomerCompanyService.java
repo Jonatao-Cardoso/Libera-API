@@ -3,9 +3,11 @@ package com.libera.app.customer.company;
 import java.io.IOException;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -20,6 +22,7 @@ import com.libera.app.customer.LogoStatus;
 import com.libera.app.document.DocumentRepository;
 import com.libera.app.document.type.DocumentType;
 import com.libera.app.document.type.DocumentTypeRepository;
+import com.libera.app.email.EmailService;
 import com.libera.app.exceptions.EntityNotFoundException;
 import com.libera.app.exceptions.OperationNotPermittedException;
 import com.libera.app.notification.admin.NotificationAdminRepository;
@@ -54,6 +57,10 @@ public class CustomerCompanyService {
     private final NotificationCustomerRepository notificationCustomerRepository;
     private final UserJwtTokenRepository userJwtTokenRepository;
     private final BankRepository bankRepository;
+    private final EmailService emailService;
+
+    @Value("${application.frontend.url}")
+    private String frontendUrl;
 
     @Transactional
     public String createCustomerCompany(CustomerCompanyRequest request) throws B2Exception, IOException {
@@ -88,6 +95,12 @@ public class CustomerCompanyService {
                 .build();
 
         bankRepository.save(cash);
+
+        emailService.sendEmail(user.getEmail(), "Bem-vindo ao Libera",
+                "welcome",
+                Map.of("fullname", user.getFullname(), "companyName", customerCompany.getCompanyName(), "username",
+                        user.getEmail(), "password", request.getUser().getUserPassword(), "loginUrl",
+                        frontendUrl + "/login"));
 
         return Base64Converter.numberToBase64(customerCompany.getId());
     }

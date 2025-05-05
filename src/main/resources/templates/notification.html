@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nova Notificação</title>
+</head>
+<body style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 20px;">
+    <div style="max-width: 600px; margin: auto; background-color: #ffffff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+        <h2 style="color: #2b2b2b;">🔔 Nova Notificação Recebida</h2>
+        
+        <p>Olá <strong th:text="${fullname}"></strong>,</p>
+        
+        <p>
+            Há uma nova notificação disponível para a sua empresa 
+            <strong th:text="${companyName}"></strong> na plataforma <strong>Libera</strong>.
+        </p>
+
+        <p>
+            Para ver os detalhes da notificação, aceda à plataforma.
+        </p>
+
+        <p style="margin-top: 40px; font-size: 0.9em; color: #888;">
+            — Equipe Libera
+        </p>
+    </div>
+</body>
+</html>
