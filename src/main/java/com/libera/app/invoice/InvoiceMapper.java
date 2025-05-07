@@ -49,6 +49,7 @@ public class InvoiceMapper {
                                                 ? request.getFaturaTransformedToNota()
                                                 : false)
                                 .moviments(new ArrayList<>())
+                                .invoiceStatus(InvoiceStatus.NORMAL)
                                 .build();
 
                 invoice.setInvoiceLines(

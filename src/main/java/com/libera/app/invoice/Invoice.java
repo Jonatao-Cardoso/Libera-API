@@ -67,6 +67,8 @@ public class Invoice extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     private InvoiceType invoiceType;
+    @Enumerated(EnumType.STRING)
+    private InvoiceStatus invoiceStatus;
 
     @Enumerated(EnumType.STRING)
     private InvoiceAnulationMotive anulationMotive;

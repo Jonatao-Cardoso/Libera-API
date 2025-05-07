@@ -210,6 +210,17 @@ public class InvoiceService {
                     .format(DateTimeFormatter.ofPattern("dd-MM-yyyy")));
         }
 
+        if (invoice.getInvoiceType() == InvoiceType.NOTA_CREDITO) {
+            parameters.put("origin", invoice.getParentInvoice().getInvoiceNumber());
+            parameters.put("motive",
+                    invoice.getAnulationMotive().equals(InvoiceAnulationMotive.ADJUST) ? "Alteração" : "Anulação");
+            parameters.put("motiveText",
+                    !invoice.getAnulationMotiveDescription().isEmpty()
+                            && invoice.getParentInvoice().getAnulationMotiveDescription() != null
+                                    ? invoice.getAnulationMotiveDescription()
+                                    : "");
+        }
+
         parameters.put("customerName", invoice.getCustomer().getName());
         parameters.put("customerNif", invoice.getCustomer().getNif());
         parameters.put("customerAddress", invoice.getCustomer().getAddress());
@@ -399,6 +410,10 @@ public class InvoiceService {
             parentInvoice.setFaturaReciboTransformedToNota(true);
             invoice.getMoviments().add(generateMoviment(invoice, MovimentNature.OUT));
         }
+
+        parentInvoice.setInvoiceStatus(
+                invoice.getAnulationMotive().equals(InvoiceAnulationMotive.ANULL) ? InvoiceStatus.ANULLED
+                        : InvoiceStatus.NORMAL);
 
         // Calcula hash total
         String totalHash = calculateTotalHash(invoice);
