@@ -108,7 +108,7 @@ public class ServiceRequestService {
 
         public ServiceStatusResponse getStatus() {
                 return ServiceStatusResponse.builder()
-                                .totalCompleted(repository.countTotalCompleted())
+                                .totalCompleted(repository.countTotalCompleted())       
                                 .totalCancelled(repository.countTotalCancelled())
                                 .totalInProgress(repository.countTotalInProgress())
                                 .totalOverdue(repository.countTotalOverdue())

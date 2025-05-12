@@ -22,8 +22,8 @@ public class ServiceRequestResponse {
     private String fileName;
     private String createdAt;
     private String comments;
+    private String customerName;
     private ServiceRequestStatus status;
     private ServiceResponse service;
     private List<CommentResponse> commentList;
-
 }

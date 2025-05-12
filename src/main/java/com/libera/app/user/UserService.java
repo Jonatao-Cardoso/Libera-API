@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import com.libera.app.customer.company.CustomerCompany;
 import com.libera.app.exceptions.EntityNotFoundException;
+import com.libera.app.exceptions.OperationNotPermittedException;
 import com.libera.app.services.B2Service;
 import com.libera.app.user.roles.UserRoleRepository;
 
@@ -37,6 +38,9 @@ public class UserService {
 
     @Transactional
     public void createUser(AdminUserRequest request, CustomerCompany company) {
+        if(request.getRole() == null || request.getRole().isBlank()) {
+            throw new OperationNotPermittedException("Informe o papel do usuário");
+        }
         var role = userRoleRepository.findByName(request.getRole())
                 .orElseThrow(() -> new EntityNotFoundException("Role não encontrada"));
         User user = mapper.toEntity(request, role, passwordEncoder, company);

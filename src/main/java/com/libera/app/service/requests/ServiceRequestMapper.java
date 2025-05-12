@@ -29,6 +29,7 @@ public class ServiceRequestMapper {
             CommentMapper commentMapper, B2Service b2Service) {
         return ServiceRequestResponse.builder()
                 .idLong(serviceRequest.getId())
+                .customerName(serviceRequest.getCustomerCompany().getCompanyName())
                 .requestId(Base64Converter.numberToBase64(serviceRequest.getId()))
                 .comments(serviceRequest.getComments())
                 .fileName(serviceRequest.getFileName())
