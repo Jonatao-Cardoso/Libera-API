@@ -54,9 +54,28 @@ public class ArticleService {
             contaRequest.setCodigo("1.2");
             contaRequest.setNome(article.getName());
             conta.salvarConta(contaRequest, user);
+
         }
 
         return Base64Converter.numberToBase64(repository.save(article).getId());
+    }
+
+    @Transactional
+    public void updateArticle (String articleId, ArticleRequest request, User user) {
+
+        var article = repository.findById(Base64Converter.base64ToNumber(articleId))
+                .orElseThrow(() -> new EntityNotFoundException("Artigo não encontrado"));
+
+        var tax = taxRepository.findById(Base64Converter.base64ToNumber(request.getTaxId()))
+                .orElseThrow(() -> new EntityNotFoundException("Imposto não encontrado"));
+
+        var category = categoryRepository.findById(Base64Converter.base64ToNumber(request.getCategoryId()))
+                .orElseThrow(() -> new EntityNotFoundException("Categoria não encontrada"));
+
+        mapper.updateEntity(article, request, tax, category);
+      
+        repository.save(article);
+        
     }
 
     @Transactional

@@ -39,6 +39,9 @@ public class Article extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private LogoStatus logoStatus;
 
+    private Boolean retention;
+    private Double retentionPercentage;
+
     private String logoFileName;
     private String logoExtension;
 

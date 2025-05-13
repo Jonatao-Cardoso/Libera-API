@@ -22,6 +22,7 @@ public class ArticleResponse {
     private String ref;
     private String categoryName;
     private String categoryId;
+    private ArticleType type;
     private TaxResponse tax;
     private BigDecimal price;
     private String description;
@@ -29,4 +30,6 @@ public class ArticleResponse {
     private LogoStatus logoStatus;
     private String logoUrl;
     private String logoExtension;
+    private Boolean retention;
+    private Double retentionPercentage;
 }

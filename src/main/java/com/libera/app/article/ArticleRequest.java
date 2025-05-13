@@ -2,8 +2,6 @@ package com.libera.app.article;
 
 import java.math.BigDecimal;
 
-import com.libera.app.tax.Tax;
-
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -29,6 +27,8 @@ public class ArticleRequest {
 
     @NotNull(message = "Selecione o tipo de artigo")
     private ArticleType type;
+
+    private Boolean retention;
 
     @NotNull(message = "Selecione o imposto aplicável")
     @NotBlank(message = "Selecione o imposto aplicável")
