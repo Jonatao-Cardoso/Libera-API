@@ -34,7 +34,7 @@ public class Moviment extends BaseEntity {
     private BigDecimal entrada;
     private BigDecimal saida;
     @Enumerated(EnumType.STRING)
-    private MovimentNature nature;
+    private MovimentNature nature; // IN or OUT
 
     @Enumerated(EnumType.STRING)
     private DocumentType documentType;

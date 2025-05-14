@@ -476,7 +476,7 @@
 									<font fontName="SansSerif" size="8" isBold="false"/>
 									<paragraph rightIndent="5"/>
 								</textElement>
-								<textFieldExpression><![CDATA[ new java.text.DecimalFormat("#,##0.00").format($F{total})]]></textFieldExpression>
+								<textFieldExpression><![CDATA[new java.text.DecimalFormat("#,##0.00").format($F{total})]]></textFieldExpression>
 							</textField>
 						</jr:detailCell>
 					</jr:column>
@@ -585,7 +585,6 @@
 			<textField>
 				<reportElement x="320" y="85" width="110" height="15" uuid="d8c1749d-f36a-4465-a175-efed9806da11">
 					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
-					<printWhenExpression><![CDATA[1 == 0]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Middle">
 					<font fontName="SansSerif" size="7" isBold="true"/>
@@ -596,7 +595,6 @@
 			<textField>
 				<reportElement x="430" y="85" width="105" height="15" uuid="fb2b8ffd-d8d9-4a96-9c1e-857997af1173">
 					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
-					<printWhenExpression><![CDATA[1 == 0]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="SansSerif" size="7.5" isBold="false"/>

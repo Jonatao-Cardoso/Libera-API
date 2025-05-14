@@ -34,7 +34,6 @@ import com.libera.app.utils.RSA;
 import com.libera.app.utils.RSAKeyPairGenerator;
 import com.libera.app.utils.Util;
 
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import net.sf.jasperreports.engine.JREmptyDataSource;
@@ -328,7 +327,8 @@ public class InvoiceService {
         receipt.setInvoiceType(InvoiceType.RECIBO);
         receipt.setInvoiceNumber(invoiceNumber);
         receipt.setPaymentDate(request.getPaymentDate());
-        receipt.setRetention(request.getRetention());
+        receipt.setRetention(parentInvoice.getRetentionAmount() != null
+                && parentInvoice.getRetentionAmount().compareTo(BigDecimal.ZERO) == 1);
         receipt.setRetentionPercentage(6.5);
         receipt.setCreatedBy(user);
         receipt.setInvoiceDate(LocalDateTime.now());
@@ -337,20 +337,13 @@ public class InvoiceService {
         receipt.setTotalAmount(parentInvoice.getTotalAmount());
         receipt.setDiscountAmount(parentInvoice.getDiscountAmount());
         receipt.setDiscountPercentage(parentInvoice.getDiscountPercentage());
+        receipt.setRetentionAmount(parentInvoice.getRetentionAmount());
+        receipt.setRetentionPercentage(parentInvoice.getRetentionPercentage());
         receipt.setCustomerCompany(user.getCustomerCompany());
         receipt.setCustomer(parentInvoice.getCustomer());
         receipt.setBank(parentInvoice.getBank());
         receipt.setObservation(parentInvoice.getObservation());
         receipt.setMoviments(new ArrayList<>());
-
-        if (receipt.getRetention() != null && receipt.getRetention()) {
-            receipt.setRetentionAmount(
-                    receipt.getTotalAmount().multiply(BigDecimal.valueOf(receipt.getRetentionPercentage() / 100)));
-            receipt.setTotalAmount(receipt.getTotalAmount()
-                    .subtract(receipt.getRetentionAmount()));
-        } else {
-            receipt.setRetentionAmount(BigDecimal.ZERO);
-        }
 
         receipt.getMoviments().add(generateMoviment(receipt, MovimentNature.IN));
 

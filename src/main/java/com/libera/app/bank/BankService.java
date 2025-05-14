@@ -1,10 +1,15 @@
 package com.libera.app.bank;
 
+import java.math.BigDecimal;
+import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 
 import com.libera.app.exceptions.EntityNotFoundException;
+import com.libera.app.moviment.Moviment;
+import com.libera.app.moviment.MovimentNature;
+import com.libera.app.moviment.MovimentRepository;
 import com.libera.app.user.User;
 import com.libera.app.utils.Base64Converter;
 
@@ -17,11 +22,30 @@ public class BankService {
 
     private final BankRepository bankRepository;
     private final BankMapper bankMapper;
+    private final MovimentRepository movimentRepository;
 
     @Transactional
     public String createAccount(BankRequest request, User user) {
         Bank bank = bankMapper.toEntity(request, user.getCustomerCompany());
-        return Base64Converter.numberToBase64(bankRepository.save(bank).getId());
+        bankRepository.save(bank);
+
+        Moviment moviment = new Moviment();
+        moviment.setDescription("Saldo Inicial");
+        moviment.setDocumentType(getDocumentType("SALDO_INICIAL"));
+        moviment.setCustomerCompany(user.getCustomerCompany());
+        moviment.setSaida(BigDecimal.ZERO);
+        moviment.setEntrada(request.getOpeningBalance());
+        moviment.setNature(MovimentNature.IN);
+        moviment.setBank(bank);
+
+        movimentRepository.save(moviment);
+       
+        bankRepository.save(bank);
+        return Base64Converter.numberToBase64(bank.getId());
+    }
+
+    private com.libera.app.moviment.DocumentType getDocumentType(String movimentType) {
+        return com.libera.app.moviment.DocumentType.valueOf(movimentType);
     }
 
     public List<BankResponse> getAccounts(User user) {

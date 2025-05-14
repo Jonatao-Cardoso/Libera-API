@@ -15,7 +15,6 @@ import lombok.Setter;
 @Setter
 @Getter
 public class InvoiceReceiptRequest {
-    private Boolean retention;
     @NotNull(message = "Informe a data de pagamento")
     private LocalDate paymentDate;
     @NotNull(message = "Não foi informado o identificador da FATURA")

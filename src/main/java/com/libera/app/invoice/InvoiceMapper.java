@@ -32,6 +32,8 @@ public class InvoiceMapper {
                                 .discountPercentage(request.getDiscountPercentage())
                                 .total(request.getTotal())
                                 .totalAmount(request.getTotalAmount())
+                                .retentionAmount(request.getRetentionAmount())
+                                .retentionPercentage(request.getRetentionPercentage())
                                 .taxAmount(request.getTaxAmount())
                                 .anulationMotive(request.getAnulationMotive() != null
                                                 ? request.getAnulationMotive()

@@ -79,7 +79,7 @@ public class AccountingEntryService {
         private final AccountPayableHistoryMapper historyMapper;
         private final BankMapper bankMapper;
 
-        @Transactional
+        @Transactional(rollbackOn = Exception.class)
         public String createAccountingEntry(AccountingEntryRequest request, User user) {
                 var company = companyRepository.findById(user.getCustomerCompany().getId())
                                 .orElseThrow(() -> new EntityNotFoundException("Empresa não encontrada"));
@@ -115,19 +115,35 @@ public class AccountingEntryService {
                         throw new OperationNotPermittedException("Banco de origem e destino não podem ser iguais");
                 }
 
-                BigDecimal currentBalanceOriginBank = originBank.getCurrentBalance();
-                BigDecimal currentBalanceDestinationBank = destinationBank.getCurrentBalance();
+                BigDecimal currentBalanceOriginBank = originBank.calculateBalance();
 
                 if (currentBalanceOriginBank.compareTo(request.getTransference().getValue()) < 0) {
                         throw new OperationNotPermittedException("Saldo insuficiente no banco de origem");
                 }
 
-                originBank.setCurrentBalance(currentBalanceOriginBank.subtract(request.getTransference().getValue()));
-                destinationBank.setCurrentBalance(
-                                currentBalanceDestinationBank.add(request.getTransference().getValue()));
+                Moviment movimentBancoDestino = new Moviment();
+                movimentBancoDestino.setDescription("Transferência - ENTRADA");
+                movimentBancoDestino.setDocumentType(getDocumentType("TRANSFERENCE"));
+                movimentBancoDestino.setCustomerCompany(entry.getCustomerCompany());
+                movimentBancoDestino.setSaida(BigDecimal.ZERO);
+                movimentBancoDestino.setEntrada(request.getTransference().getValue());
+                movimentBancoDestino.setNature(MovimentNature.IN);
+                movimentBancoDestino.setBank(destinationBank);
+                movimentBancoDestino.setAccountingEntry(entry);
+                entry.getMoviments().add(movimentBancoDestino);
 
-                bankRepository.save(originBank);
-                bankRepository.save(destinationBank);
+                Moviment movimentBancoSaida = new Moviment();
+                movimentBancoSaida.setDescription("Transferência - SAÍDA");
+                movimentBancoSaida.setDocumentType(getDocumentType("TRANSFERENCE"));
+                movimentBancoSaida.setCustomerCompany(entry.getCustomerCompany());
+                movimentBancoSaida.setSaida(request.getTransference().getValue());
+                movimentBancoSaida.setEntrada(BigDecimal.ZERO);
+                movimentBancoSaida.setNature(MovimentNature.OUT);
+                movimentBancoSaida.setBank(originBank);
+                movimentBancoSaida.setAccountingEntry(entry);
+                entry.getMoviments().add(movimentBancoSaida);
+
+                repository.save(entry);
 
                 var transference = transferenceMapper.toEntity(request.getTransference(), originBank, destinationBank);
                 transference.setAccountingEntry(entry);
@@ -213,15 +229,11 @@ public class AccountingEntryService {
                 entry.setValue(request.getExpense().getValue());
 
                 if (!bank.getBankAcronym().equals("CASH")) {
-                        BigDecimal currentBalance = bank.getCurrentBalance();
+                        BigDecimal currentBalance = bank.calculateBalance();
 
                         if (currentBalance.compareTo(request.getExpense().getValue()) < 0) {
                                 throw new OperationNotPermittedException("Saldo insuficiente no banco");
                         }
-
-                        bank.setCurrentBalance(currentBalance.subtract(request.getExpense().getValue()));
-
-                        bankRepository.save(bank);
                 }
 
                 Moviment moviment = new Moviment();
@@ -264,11 +276,6 @@ public class AccountingEntryService {
 
                 entry.setValue(request.getRevenue().getValue());
 
-                if (!bank.getBankAcronym().equals("CASH")) {
-                        bank.setCurrentBalance(bank.getCurrentBalance().add(request.getRevenue().getValue()));
-                        bankRepository.save(bank);
-                }
-
                 Moviment moviment = new Moviment();
                 moviment.setDescription(entry.getDescription());
                 moviment.setDocumentType(getDocumentType(request.getType().name()));
@@ -280,8 +287,8 @@ public class AccountingEntryService {
                 moviment.setAccountingEntry(entry);
 
                 entry.getMoviments().add(moviment);
-
                 repository.save(entry);
+;
         }
 
         @Transactional
@@ -686,7 +693,8 @@ public class AccountingEntryService {
 
         public BigDecimal getTotalDespesa(User user) {
                 var totalDespesa = repository.getTotalDespesa(user.getCustomerCompany().getId());
-                var sumPaidAndInstallment = repository.sumPaidAndInstallmentByCompany(user.getCustomerCompany().getId());
+                var sumPaidAndInstallment = repository
+                                .sumPaidAndInstallmentByCompany(user.getCustomerCompany().getId());
 
                 var totalExpense = (totalDespesa != null ? totalDespesa : BigDecimal.ZERO)
                                 .add(sumPaidAndInstallment != null ? sumPaidAndInstallment : BigDecimal.ZERO);

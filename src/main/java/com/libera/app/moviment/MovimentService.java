@@ -31,7 +31,9 @@ public class MovimentService {
                                 .findAllByCustomerCompanyId(user.getCustomerCompany().getId());
 
                 for (Moviment moviment : moviments) {
-                        saldoLinha = saldoLinha.add(moviment.getEntrada()).subtract(moviment.getSaida());
+                        saldoLinha = saldoLinha
+                                        .add(moviment.getEntrada() != null ? moviment.getEntrada() : BigDecimal.ZERO)
+                                        .subtract(moviment.getSaida() != null ? moviment.getSaida() : BigDecimal.ZERO);
                         movimentResponses.add(mapper.toResponse(moviment, saldoLinha));
                 }
 
@@ -55,7 +57,9 @@ public class MovimentService {
                                                 user.getCustomerCompany().getId());
 
                 for (Moviment moviment : moviments) {
-                        saldoLinha = saldoLinha.add(moviment.getEntrada()).subtract(moviment.getSaida());
+                       saldoLinha = saldoLinha
+                                        .add(moviment.getEntrada() != null ? moviment.getEntrada() : BigDecimal.ZERO)
+                                        .subtract(moviment.getSaida() != null ? moviment.getSaida() : BigDecimal.ZERO);
                         movimentResponses.add(mapper.toResponse(moviment, saldoLinha));
                 }
 
@@ -79,7 +83,9 @@ public class MovimentService {
                                                 user.getCustomerCompany().getId());
 
                 for (Moviment moviment : moviments) {
-                        saldoLinha = saldoLinha.add(moviment.getEntrada()).subtract(moviment.getSaida());
+                       saldoLinha = saldoLinha
+                                        .add(moviment.getEntrada() != null ? moviment.getEntrada() : BigDecimal.ZERO)
+                                        .subtract(moviment.getSaida() != null ? moviment.getSaida() : BigDecimal.ZERO);
                         movimentResponses.add(mapper.toResponse(moviment, saldoLinha));
                 }
 
@@ -107,7 +113,9 @@ public class MovimentService {
                                                 user.getCustomerCompany().getId());
 
                 for (Moviment moviment : moviments) {
-                        saldoLinha = saldoLinha.add(moviment.getEntrada()).subtract(moviment.getSaida());
+                       saldoLinha = saldoLinha
+                                        .add(moviment.getEntrada() != null ? moviment.getEntrada() : BigDecimal.ZERO)
+                                        .subtract(moviment.getSaida() != null ? moviment.getSaida() : BigDecimal.ZERO);
                         movimentResponses.add(mapper.toResponse(moviment, saldoLinha));
                 }
 
@@ -129,7 +137,9 @@ public class MovimentService {
                                 .findAllByCustomerCompanyId(Base64Converter.base64ToNumber(companyId));
 
                 for (Moviment moviment : moviments) {
-                        saldoLinha = saldoLinha.add(moviment.getEntrada()).subtract(moviment.getSaida());
+                       saldoLinha = saldoLinha
+                                        .add(moviment.getEntrada() != null ? moviment.getEntrada() : BigDecimal.ZERO)
+                                        .subtract(moviment.getSaida() != null ? moviment.getSaida() : BigDecimal.ZERO);
                         movimentResponses.add(mapper.toResponse(moviment, saldoLinha));
                 }
 
@@ -153,7 +163,9 @@ public class MovimentService {
                                                 Base64Converter.base64ToNumber(companyId));
 
                 for (Moviment moviment : moviments) {
-                        saldoLinha = saldoLinha.add(moviment.getEntrada()).subtract(moviment.getSaida());
+                       saldoLinha = saldoLinha
+                                        .add(moviment.getEntrada() != null ? moviment.getEntrada() : BigDecimal.ZERO)
+                                        .subtract(moviment.getSaida() != null ? moviment.getSaida() : BigDecimal.ZERO);
                         movimentResponses.add(mapper.toResponse(moviment, saldoLinha));
                 }
 
@@ -181,7 +193,9 @@ public class MovimentService {
                                                 Base64Converter.base64ToNumber(companyId));
 
                 for (Moviment moviment : moviments) {
-                        saldoLinha = saldoLinha.add(moviment.getEntrada()).subtract(moviment.getSaida());
+                       saldoLinha = saldoLinha
+                                        .add(moviment.getEntrada() != null ? moviment.getEntrada() : BigDecimal.ZERO)
+                                        .subtract(moviment.getSaida() != null ? moviment.getSaida() : BigDecimal.ZERO);
                         movimentResponses.add(mapper.toResponse(moviment, saldoLinha));
                 }
 
@@ -205,7 +219,9 @@ public class MovimentService {
                                                 Base64Converter.base64ToNumber(companyId));
 
                 for (Moviment moviment : moviments) {
-                        saldoLinha = saldoLinha.add(moviment.getEntrada()).subtract(moviment.getSaida());
+                       saldoLinha = saldoLinha
+                                        .add(moviment.getEntrada() != null ? moviment.getEntrada() : BigDecimal.ZERO)
+                                        .subtract(moviment.getSaida() != null ? moviment.getSaida() : BigDecimal.ZERO);
                         movimentResponses.add(mapper.toResponse(moviment, saldoLinha));
                 }
 

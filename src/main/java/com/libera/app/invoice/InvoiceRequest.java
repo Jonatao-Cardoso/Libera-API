@@ -40,6 +40,8 @@ public class InvoiceRequest {
     private BigDecimal total;
     private BigDecimal totalAmount;
     private BigDecimal taxAmount;
+    private BigDecimal retentionAmount;
+    private Double retentionPercentage;
     private String externalInvoiceNumber;
     private Boolean isExternal;
 
