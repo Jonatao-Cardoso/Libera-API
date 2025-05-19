@@ -1,5 +1,6 @@
 package com.libera.app.vendor;
 
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -17,6 +18,10 @@ public class VendorRequest {
     @NotNull(message = "Informe o nome do fornecedor")
     @NotEmpty(message = "Informe o nome do fornecedor")
     private String name;
+    @NotBlank(message = "Informe o email do fornecedor")
+    @NotNull(message = "Informe o email do fornecedor")
+    @NotEmpty(message = "Informe o email do fornecedor")
+    @Email(message = "Email do fornecedor mal formatado")
     private String email;
     private String phone;
     private String address;

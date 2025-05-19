@@ -40,6 +40,7 @@ public class InvoiceLine extends BaseEntity {
     private Boolean ivaIncluded;
     private Boolean retention;
     private Double retention_percentage;
+    private Double discount_percentage;    
 
     @ManyToOne
     @JoinColumn(name = "invoice_id", nullable = false)

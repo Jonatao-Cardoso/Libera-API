@@ -91,4 +91,8 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
         PaymentsTotals getPaymentsTotalCreditByCompanyIdAndPeriod(@Param("companyId") Long companyId,
                         @Param("startDate") LocalDate startDate,
                         @Param("endDate") LocalDate endDate);
+
+        @Query("SELECT i FROM Invoice i WHERE i.invoiceType = :invoiceType AND i.customerCompany.id = :companyId AND DATE(i.invoiceDate) BETWEEN :startDate AND :endDate")
+        List<Invoice> findAllByInvoiceTypeAndCustomerCompanyIdAndDateInterval(@Param("invoiceType") InvoiceType invoiceType,
+                @Param("companyId") Long companyId, @Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate);
 }

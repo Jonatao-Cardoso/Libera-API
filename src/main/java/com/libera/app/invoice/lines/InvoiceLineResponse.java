@@ -25,6 +25,7 @@ public class InvoiceLineResponse {
     private Boolean retention;
     private Boolean iva;
     private Double retentionPercentage;
+    private Double discountPercentage;
     private String categoryRef;
     private String motiveExclusion;
     private ArticleResponse article;

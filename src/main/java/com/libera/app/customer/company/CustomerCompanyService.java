@@ -27,6 +27,7 @@ import com.libera.app.exceptions.EntityNotFoundException;
 import com.libera.app.exceptions.OperationNotPermittedException;
 import com.libera.app.notification.admin.NotificationAdminRepository;
 import com.libera.app.notification.customer.NotificationCustomerRepository;
+import com.libera.app.service.requests.ServiceRequestRepository;
 import com.libera.app.services.B2Service;
 import com.libera.app.user.User;
 import com.libera.app.user.UserMapper;
@@ -58,6 +59,7 @@ public class CustomerCompanyService {
     private final UserJwtTokenRepository userJwtTokenRepository;
     private final BankRepository bankRepository;
     private final EmailService emailService;
+    private final ServiceRequestRepository serviceRequestRepository;
 
     @Value("${application.frontend.url}")
     private String frontendUrl;
@@ -155,6 +157,7 @@ public class CustomerCompanyService {
     public List<CustomerCompanyResponse> getCustomerCompany() {
         return repository.findAll().stream().map(customer -> mapper.toResponse(customer, b2Service)).toList();
     }
+    
 
     public List<CustomerCompanyResponse> getCustomerCompanyByName(String name) {
         return repository.findByCompanyName("%" + name + "%").stream()
@@ -172,6 +175,11 @@ public class CustomerCompanyService {
         response.setUser(UserResponse.builder().userEmail(user.getEmail()).userFullname(user.getFullname())
                 .userId(Base64Converter.numberToBase64(user.getId())).userPhone(user.getPhone()).build());
         return response;
+    }
+
+     public CustomerCompany getCustomerCompanyByIdEntity(String customerId) {
+        return repository.findById(Base64Converter.base64ToNumber(customerId))
+                .orElseThrow(() -> new EntityNotFoundException("Empresa cliente não encontrada"));
     }
 
     public Optional<User> getAdminUserFromCompany(CustomerCompany company) {
@@ -255,6 +263,7 @@ public class CustomerCompanyService {
         documentRepository.deleteAll(customerCompany.getDocuments());
         notificationAdminRepository.deleteAll(customerCompany.getNotificationsAdmin());
         notificationCustomerRepository.deleteAll(customerCompany.getNotificationsCustomer());
+        serviceRequestRepository.deleteAll(customerCompany.getServiceRequests());
         repository.delete(customerCompany);
 
     }

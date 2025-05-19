@@ -125,6 +125,7 @@ public class AccountingEntryService {
                 movimentBancoDestino.setDescription("Transferência - ENTRADA");
                 movimentBancoDestino.setDocumentType(getDocumentType("TRANSFERENCE"));
                 movimentBancoDestino.setCustomerCompany(entry.getCustomerCompany());
+                movimentBancoDestino.setMovimentDate(request.getTransference().getTransferDate());
                 movimentBancoDestino.setSaida(BigDecimal.ZERO);
                 movimentBancoDestino.setEntrada(request.getTransference().getValue());
                 movimentBancoDestino.setNature(MovimentNature.IN);
@@ -136,6 +137,7 @@ public class AccountingEntryService {
                 movimentBancoSaida.setDescription("Transferência - SAÍDA");
                 movimentBancoSaida.setDocumentType(getDocumentType("TRANSFERENCE"));
                 movimentBancoSaida.setCustomerCompany(entry.getCustomerCompany());
+                movimentBancoSaida.setMovimentDate(request.getTransference().getTransferDate());
                 movimentBancoSaida.setSaida(request.getTransference().getValue());
                 movimentBancoSaida.setEntrada(BigDecimal.ZERO);
                 movimentBancoSaida.setNature(MovimentNature.OUT);
@@ -240,6 +242,7 @@ public class AccountingEntryService {
                 moviment.setDescription(entry.getDescription());
                 moviment.setDocumentType(getDocumentType(request.getType().name()));
                 moviment.setCustomerCompany(entry.getCustomerCompany());
+                moviment.setMovimentDate(entry.getExpense().getDate());
                 moviment.setSaida(entry.getValue());
                 moviment.setEntrada(BigDecimal.ZERO);
                 moviment.setNature(MovimentNature.OUT);
@@ -280,6 +283,7 @@ public class AccountingEntryService {
                 moviment.setDescription(entry.getDescription());
                 moviment.setDocumentType(getDocumentType(request.getType().name()));
                 moviment.setCustomerCompany(entry.getCustomerCompany());
+                moviment.setMovimentDate(entry.getRevenue().getDate());
                 moviment.setSaida(BigDecimal.ZERO);
                 moviment.setEntrada(entry.getValue());
                 moviment.setNature(MovimentNature.IN);
@@ -288,7 +292,6 @@ public class AccountingEntryService {
 
                 entry.getMoviments().add(moviment);
                 repository.save(entry);
-;
         }
 
         @Transactional
@@ -637,6 +640,7 @@ public class AccountingEntryService {
                         Moviment moviment = new Moviment();
                         moviment.setDescription(accountingEntry.getDescription());
                         moviment.setDocumentType(DocumentType.EXPENSE);
+                        moviment.setMovimentDate(request.getIssueDate());
                         moviment.setCustomerCompany(accountingEntry.getCustomerCompany());
                         moviment.setSaida(history.getValue());
                         moviment.setEntrada(BigDecimal.ZERO);
@@ -657,6 +661,7 @@ public class AccountingEntryService {
                                 Moviment moviment = new Moviment();
                                 moviment.setDescription(accountingEntry.getDescription());
                                 moviment.setDocumentType(DocumentType.EXPENSE);
+                                moviment.setMovimentDate(accountingEntry.getExpense().getDate());
                                 moviment.setCustomerCompany(accountingEntry.getCustomerCompany());
                                 moviment.setSaida(history.getValue());
                                 moviment.setEntrada(BigDecimal.ZERO);
@@ -699,6 +704,16 @@ public class AccountingEntryService {
                 var totalExpense = (totalDespesa != null ? totalDespesa : BigDecimal.ZERO)
                                 .add(sumPaidAndInstallment != null ? sumPaidAndInstallment : BigDecimal.ZERO);
                 return totalExpense;
+        }
+
+        public AccountingEntryResponse getOneEntryAdmin(String companyId, String entryId) {
+                return repository
+                                .findByIdAndCustomerCompanyId(Base64Converter.base64ToNumber(entryId),
+                                                Base64Converter.base64ToNumber(companyId))
+                                .map(entry -> mapper.toResponse(entry,
+                                                accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper,
+                                                historyMapper, bankMapper))
+                                .orElseThrow(() -> new EntityNotFoundException("Lançamento não encontrado"));
         }
 
 }

@@ -533,4 +533,57 @@ public class InvoiceService {
 
         return signature;
     }
+
+    public List<InvoiceResponse> getCompanyInvoicesByType(InvoiceType invoiceType, String companyId) {
+        return repository
+                .findAllByInvoiceTypeAndCustomerCompanyId(invoiceType, Base64Converter.base64ToNumber(companyId))
+                .stream()
+                .map(invoice -> mapper.toResponse(invoice, b2Service, articleMapper, customerMapper, bankMapper,
+                        lineMapper, invoiceResumeMapper))
+                .toList();
+    }
+
+    public List<InvoiceResponse> getCompanyInvoicesByTypeAndSearch(InvoiceType invoiceType, String search,
+            String companyId) {
+
+        return repository
+                .findAllByInvoiceTypeAndCustomerCompanyIdAndSearching(invoiceType,
+                        Base64Converter.base64ToNumber(companyId),
+                        "%" + search + "%")
+                .stream()
+                .map(invoice -> mapper.toResponse(invoice, b2Service, articleMapper, customerMapper, bankMapper,
+                        lineMapper, invoiceResumeMapper))
+                .toList();
+    }
+
+    public List<InvoiceResponse> getInvoicesByTypeAndDateInterval(InvoiceType invoiceType, LocalDate startDate, LocalDate endDate,
+            User user) {
+        return repository
+                .findAllByInvoiceTypeAndCustomerCompanyIdAndDateInterval(invoiceType, user.getCustomerCompany().getId(),
+                        startDate, endDate)
+                .stream()
+                .map(invoice -> mapper.toResponse(invoice, b2Service, articleMapper, customerMapper, bankMapper,
+                        lineMapper, invoiceResumeMapper))
+                .toList();
+    }
+
+    public List<InvoiceResponse> getCompanyInvoicesByTypeAndDateInterval(InvoiceType invoiceType, LocalDate startDate,
+            LocalDate endDate, String companyId) {
+        return repository
+                .findAllByInvoiceTypeAndCustomerCompanyIdAndDateInterval(invoiceType,
+                        Base64Converter.base64ToNumber(companyId), startDate, endDate)
+                .stream()
+                .map(invoice -> mapper.toResponse(invoice, b2Service, articleMapper, customerMapper, bankMapper,
+                        lineMapper, invoiceResumeMapper))
+                .toList();
+    }
+
+     public InvoiceResponse getInvoiceAdmin(String invoiceId, String companyId) {
+        return repository
+                .findByIdAndCustomerCompanyId(Base64Converter.base64ToNumber(invoiceId),
+                        Base64Converter.base64ToNumber(companyId))
+                .map(invoice -> mapper.toResponse(invoice, b2Service, articleMapper, customerMapper, bankMapper,
+                        lineMapper, invoiceResumeMapper))
+                .orElseThrow(() -> new EntityNotFoundException("Documento não encontrada"));
+    }
 }

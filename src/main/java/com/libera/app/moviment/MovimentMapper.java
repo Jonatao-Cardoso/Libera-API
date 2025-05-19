@@ -29,7 +29,7 @@ public class MovimentMapper {
                         ? moviment.getAccountingEntry().getFileName()
                         : null)
                 .documentType(moviment.getDocumentType())
-                .date(moviment.getDataCriacao()
+                .date(moviment.getMovimentDate() != null ? moviment.getMovimentDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) : moviment.getDataCriacao()
                         .format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
                 .build();
     }

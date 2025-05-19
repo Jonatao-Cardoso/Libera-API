@@ -35,5 +35,6 @@ public class InvoiceLineRequest {
     private Boolean retention;
     private Double retentionPercentage;
     private String motiveExclusion;
+    private Double discountPercentage;
 
 }

@@ -79,6 +79,12 @@ public class AccountingEntryController {
         return ResponseEntity.ok(service.getOneEntry(user, entryId));
     }
 
+    @GetMapping("/admin/{entryId}")
+    public ResponseEntity<AccountingEntryResponse> getOneEntryAdmin (@RequestParam("companyId") String companyId,
+            @PathVariable("entryId") String entryId) {
+        return ResponseEntity.ok(service.getOneEntryAdmin(companyId, entryId));
+    }
+
     @GetMapping("/type")
     public ResponseEntity<?> getAccountingEntriesByType(@AuthenticationPrincipal User user,
             @RequestParam("type") MovimentType type,

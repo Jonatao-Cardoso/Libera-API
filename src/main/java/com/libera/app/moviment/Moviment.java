@@ -1,6 +1,7 @@
 package com.libera.app.moviment;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.libera.app.accounting_entry.AccountingEntry;
@@ -35,6 +36,8 @@ public class Moviment extends BaseEntity {
     private BigDecimal saida;
     @Enumerated(EnumType.STRING)
     private MovimentNature nature; // IN or OUT
+
+    private LocalDate movimentDate;
 
     @Enumerated(EnumType.STRING)
     private DocumentType documentType;

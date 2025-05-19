@@ -21,7 +21,7 @@ public class AdminUserRequest {
     @NotNull(message = "Informe o email do administrador")
     @NotEmpty(message = "Informe o email do administrador")
     @NotBlank(message = "Informe o email do administrador")
-    @Email(message = "Informe o email do administrador")
+    @Email(message = "Email do utilizador mal formatado")
 	private String userEmail;
 	@NotNull(message = "Informe o telemóvel")
     @NotEmpty(message = "Informe o telemóvel")

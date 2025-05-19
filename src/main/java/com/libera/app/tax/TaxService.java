@@ -32,7 +32,7 @@ public class TaxService {
                                                         .mencao("Transmissão de bens e serviço não sujeita").free(true)
                                                         .rate(null)
                                                         .norma(null).build(),
-                                        Tax.builder().codigo("M04").descricao(null).mencao("Regime de Exclusão")
+                                        Tax.builder().codigo("M04").descricao(null).mencao("Regime de Exclusão").free(true)
                                                         .norma(null).build(),
                                         Tax.builder().codigo("M11").descricao(
                                                         "As transmissões de medicamentos destinados exclusivamente a fins terapêuticos e profilácticos.")
