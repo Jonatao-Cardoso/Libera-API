@@ -6,7 +6,6 @@ import java.util.List;
 
 import com.libera.app.accounting_entry.AccountingEntry;
 import com.libera.app.accounting_entry.accountpayable.history.AccountPayableHistory;
-import com.libera.app.classe.Classe;
 import com.libera.app.conta.Conta;
 import com.libera.app.subclasse.Subclasse;
 import com.libera.app.tax.Tax;

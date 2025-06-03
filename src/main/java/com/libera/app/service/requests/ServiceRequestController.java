@@ -19,9 +19,9 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.backblaze.b2.client.exceptions.B2Exception;
 import com.libera.app.service.requests.comment.CommentRequest;
 import com.libera.app.user.User;
+import com.resend.core.exception.ResendException;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -51,7 +51,7 @@ public class ServiceRequestController {
     @ResponseStatus(value = HttpStatus.OK)
     public void uploadCommentDocument(@RequestParam("documento") MultipartFile file,
             @RequestParam("commentId") String commentId, @PathVariable("requestId") String requestId)
-            throws B2Exception, IOException {
+            throws IOException {
         service.uploadCommentDocument(requestId, file, commentId);
     }
 
@@ -59,7 +59,7 @@ public class ServiceRequestController {
     @ResponseStatus(value = HttpStatus.OK)
     public void uploadPaymentProve(@RequestParam("comprovativo") MultipartFile proveFile,
             @RequestParam("solicitacaoId") String solicitacaoId, @AuthenticationPrincipal User user)
-            throws B2Exception, IOException {
+            throws IOException {
         service.uploadPaymentProve(proveFile, solicitacaoId, user.getCustomerCompany());
     }
 
@@ -75,7 +75,7 @@ public class ServiceRequestController {
 
     @GetMapping("/download/payment-prove/{requestId}")
     public ResponseEntity<byte[]> downloadPaymentProve(@PathVariable("requestId") String requestId)
-            throws IOException, B2Exception {
+            throws IOException {
         var serviceRequest = service.getServiceRequestEntity(requestId);
         byte[] paymentProve = service.downloadPaymentProve(serviceRequest.getAttachmentFileKey());
 
@@ -89,7 +89,7 @@ public class ServiceRequestController {
     @PatchMapping("/update/status/{requestId}")
     @ResponseStatus(value = HttpStatus.ACCEPTED)
     public void updateRequestServiceStatus(@PathVariable("requestId") String requestId,
-            @RequestParam("status") ServiceRequestStatus status) {
+            @RequestParam("status") ServiceRequestStatus status) throws ResendException {
         service.updateRequestServiceStatus(requestId, status);
     }
 

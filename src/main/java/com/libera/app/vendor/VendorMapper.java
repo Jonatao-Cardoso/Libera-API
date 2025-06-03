@@ -1,20 +1,19 @@
 package com.libera.app.vendor;
 
-import java.net.MalformedURLException;
 import java.time.format.DateTimeFormatter;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.backblaze.b2.client.exceptions.B2Exception;
 import com.libera.app.customer.LogoStatus;
 import com.libera.app.customer.company.CustomerCompany;
-import com.libera.app.customer.customer.Customer;
-import com.libera.app.customer.customer.CustomerRequest;
-import com.libera.app.services.B2Service;
 import com.libera.app.utils.Base64Converter;
 
 @Service
 public class VendorMapper {
+    @Value("${application.backend.url}")
+    private String backendUrl;
+
     public Vendor toVendor(VendorRequest request, CustomerCompany customerCompany) {
         return Vendor.builder()
                 .name(request.getName())
@@ -27,17 +26,11 @@ public class VendorMapper {
                 .build();
     }
 
-    public VendorResponse toVendorResponse(Vendor vendor, B2Service b2Service) {
-        String logoUrl = "";
-        try {
-            logoUrl = vendor.getLogoStatus().equals(LogoStatus.CUSTOM) ? b2Service
-                    .generatePresignedUrl(vendor.getLogoFileName()).toString()
-                    : b2Service
-                            .generatePresignedUrl("libera/default-logo.png").toString();
-        } catch (MalformedURLException | B2Exception e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
-        }
+    public VendorResponse toVendorResponse(Vendor vendor) {
+        String logoUrl = vendor.getLogoStatus() == LogoStatus.DEFAULT
+                ? backendUrl + "/public/files/download?file=./uploads/default-article.jpg"
+                : backendUrl + "/public/files/download?file="
+                        + vendor.getLogoFileName();
 
         return VendorResponse.builder()
                 .id(Base64Converter.numberToBase64(vendor.getId()))

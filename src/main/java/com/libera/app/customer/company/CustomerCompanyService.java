@@ -1,6 +1,9 @@
 package com.libera.app.customer.company;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -12,7 +15,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.backblaze.b2.client.exceptions.B2Exception;
 import com.libera.app.bank.AccountNature;
 import com.libera.app.bank.AccountType;
 import com.libera.app.bank.Bank;
@@ -28,7 +30,6 @@ import com.libera.app.exceptions.OperationNotPermittedException;
 import com.libera.app.notification.admin.NotificationAdminRepository;
 import com.libera.app.notification.customer.NotificationCustomerRepository;
 import com.libera.app.service.requests.ServiceRequestRepository;
-import com.libera.app.services.B2Service;
 import com.libera.app.user.User;
 import com.libera.app.user.UserMapper;
 import com.libera.app.user.UserRepository;
@@ -37,6 +38,8 @@ import com.libera.app.user.roles.UserRole;
 import com.libera.app.user.roles.UserRoleRepository;
 import com.libera.app.user.tokens.UserJwtTokenRepository;
 import com.libera.app.utils.Base64Converter;
+import com.libera.app.utils.FileUtils;
+import com.resend.core.exception.ResendException;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -52,7 +55,6 @@ public class CustomerCompanyService {
     private final DocumentTypeRepository documentTypeRepository;
     private final DocumentRepository documentRepository;
     private final PasswordEncoder passwordEncoder;
-    private final B2Service b2Service;
     private final UserRoleRepository roleRepository;
     private final NotificationAdminRepository notificationAdminRepository;
     private final NotificationCustomerRepository notificationCustomerRepository;
@@ -63,9 +65,11 @@ public class CustomerCompanyService {
 
     @Value("${application.frontend.url}")
     private String frontendUrl;
+    @Value("${application.data-storage}")
+    private String storagePath;
 
     @Transactional
-    public String createCustomerCompany(CustomerCompanyRequest request) throws B2Exception, IOException {
+    public String createCustomerCompany(CustomerCompanyRequest request) throws IOException, ResendException {
         validations(request);
 
         CustomerCompany customerCompany = mapper.toEntity(request);
@@ -84,9 +88,8 @@ public class CustomerCompanyService {
 
         repository.save(customerCompany);
 
-        b2Service.createDirectory("libera/empresas/");
-        b2Service.createDirectory("libera/empresas/emp"
-                + (customerCompany.getId() < 10 ? "0" + customerCompany.getId() : customerCompany.getId()) + "/");
+        Files.createDirectories(Paths.get(storagePath + "/empresas/emp"
+                + (customerCompany.getId() < 10 ? "0" + customerCompany.getId() : customerCompany.getId())));
 
         Bank cash = Bank.builder()
                 .bankAcronym("CASH")
@@ -98,7 +101,7 @@ public class CustomerCompanyService {
 
         bankRepository.save(cash);
 
-        emailService.sendEmail(user.getEmail(), "Bem-vindo ao Libera",
+        emailService.sendEmail(Arrays.asList(user.getEmail()), "Bem-vindo ao Libera",
                 "welcome",
                 Map.of("fullname", user.getFullname(), "companyName", customerCompany.getCompanyName(), "username",
                         user.getEmail(), "password", request.getUser().getUserPassword(), "loginUrl",
@@ -155,13 +158,12 @@ public class CustomerCompanyService {
     }
 
     public List<CustomerCompanyResponse> getCustomerCompany() {
-        return repository.findAll().stream().map(customer -> mapper.toResponse(customer, b2Service)).toList();
+        return repository.findAll().stream().map(customer -> mapper.toResponse(customer)).toList();
     }
-    
 
     public List<CustomerCompanyResponse> getCustomerCompanyByName(String name) {
         return repository.findByCompanyName("%" + name + "%").stream()
-                .map(customer -> mapper.toResponse(customer, b2Service)).toList();
+                .map(customer -> mapper.toResponse(customer)).toList();
     }
 
     public CustomerCompanyResponse getCustomerCompanyById(String customerId) {
@@ -170,14 +172,14 @@ public class CustomerCompanyService {
 
         User user = getAdminUserFromCompany(company).get();
 
-        CustomerCompanyResponse response = mapper.toResponse(company, b2Service);
+        CustomerCompanyResponse response = mapper.toResponse(company);
 
         response.setUser(UserResponse.builder().userEmail(user.getEmail()).userFullname(user.getFullname())
                 .userId(Base64Converter.numberToBase64(user.getId())).userPhone(user.getPhone()).build());
         return response;
     }
 
-     public CustomerCompany getCustomerCompanyByIdEntity(String customerId) {
+    public CustomerCompany getCustomerCompanyByIdEntity(String customerId) {
         return repository.findById(Base64Converter.base64ToNumber(customerId))
                 .orElseThrow(() -> new EntityNotFoundException("Empresa cliente não encontrada"));
     }
@@ -200,8 +202,9 @@ public class CustomerCompanyService {
         }
 
         String extension = file.getOriginalFilename().substring(file.getOriginalFilename().lastIndexOf('.'));
-        String fileKey = "libera/empresas/emp"
-                + (customerCompany.getId() < 10 ? "0" + customerCompany.getId() : customerCompany.getId()) + "/logo"
+        String fileKey = storagePath + "/empresas/emp"
+                + (customerCompany.getId() < 10 ? "0" + customerCompany.getId() : customerCompany.getId())
+                + "/logo"
                 + extension;
 
         if (!extension.equals(".png") && !extension.equals(".jpg") && !extension.equals(".jpeg")) {
@@ -211,16 +214,16 @@ public class CustomerCompanyService {
 
         try {
             if (customerCompany.getLogoStatus().equals(LogoStatus.CUSTOM)) {
-                b2Service.deleteFile(customerCompany.getLogoFileName());
+                Files.delete(Paths.get(customerCompany.getLogoFileName()));
             }
 
-            b2Service.uploadFile(fileKey, file.getBytes(), file.getContentType());
+            Files.write(Paths.get(fileKey), file.getBytes());
 
             customerCompany.setLogoStatus(LogoStatus.CUSTOM);
             customerCompany.setLogoFileName(fileKey);
             customerCompany.setLogoExtension(extension);
 
-        } catch (B2Exception | IOException e) {
+        } catch (IOException e) {
             e.printStackTrace();
             throw new OperationNotPermittedException("Erro ao atualizar a identidade visual da empresa");
         }
@@ -238,8 +241,8 @@ public class CustomerCompanyService {
         }
 
         try {
-            b2Service.deleteFile(customerCompany.getLogoFileName());
-        } catch (B2Exception e) {
+            Files.delete(Paths.get(customerCompany.getLogoFileName()));
+        } catch (IOException e) {
             throw new OperationNotPermittedException("Erro ao remover a identidade visual da empresa");
         }
 
@@ -264,8 +267,16 @@ public class CustomerCompanyService {
         notificationAdminRepository.deleteAll(customerCompany.getNotificationsAdmin());
         notificationCustomerRepository.deleteAll(customerCompany.getNotificationsCustomer());
         serviceRequestRepository.deleteAll(customerCompany.getServiceRequests());
+        bankRepository.deleteAllByCustomerCompanyId(customerCompany.getId());
+
         repository.delete(customerCompany);
 
+        try {
+            FileUtils.deleteFolderContents(Paths.get(storagePath + "/empresas/emp"
+                    + (customerCompany.getId() < 10 ? "0" + customerCompany.getId() : customerCompany.getId())));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     public Long countAllCustomerCompany() {

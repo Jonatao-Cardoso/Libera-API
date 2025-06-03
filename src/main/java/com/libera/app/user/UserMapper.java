@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 
 import com.libera.app.customer.LogoStatus;
 import com.libera.app.customer.company.CustomerCompany;
-import com.libera.app.services.B2Service;
 import com.libera.app.user.roles.UserRole;
 import com.libera.app.utils.Base64Converter;
 
@@ -46,7 +45,7 @@ public class UserMapper {
         }
     }
 
-    public UserListResponse toUserListResponse(User user, B2Service b2Service) {
+    public UserListResponse toUserListResponse(User user) {
         return UserListResponse.builder()
                 .userId(Base64Converter.numberToBase64(user.getId()))
                 .userFullname(user.getFullname())

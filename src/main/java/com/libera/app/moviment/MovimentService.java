@@ -1,9 +1,13 @@
 package com.libera.app.moviment;
 
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 
@@ -11,6 +15,17 @@ import com.libera.app.user.User;
 import com.libera.app.utils.Base64Converter;
 
 import lombok.RequiredArgsConstructor;
+import net.sf.jasperreports.engine.JREmptyDataSource;
+import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.JasperCompileManager;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.JasperReport;
+import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
+import net.sf.jasperreports.engine.export.ooxml.JRXlsxExporter;
+import net.sf.jasperreports.export.SimpleExporterInput;
+import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput;
+import net.sf.jasperreports.export.SimpleXlsxReportConfiguration;
 
 @Service
 @RequiredArgsConstructor
@@ -57,7 +72,7 @@ public class MovimentService {
                                                 user.getCustomerCompany().getId());
 
                 for (Moviment moviment : moviments) {
-                       saldoLinha = saldoLinha
+                        saldoLinha = saldoLinha
                                         .add(moviment.getEntrada() != null ? moviment.getEntrada() : BigDecimal.ZERO)
                                         .subtract(moviment.getSaida() != null ? moviment.getSaida() : BigDecimal.ZERO);
                         movimentResponses.add(mapper.toResponse(moviment, saldoLinha));
@@ -83,7 +98,7 @@ public class MovimentService {
                                                 user.getCustomerCompany().getId());
 
                 for (Moviment moviment : moviments) {
-                       saldoLinha = saldoLinha
+                        saldoLinha = saldoLinha
                                         .add(moviment.getEntrada() != null ? moviment.getEntrada() : BigDecimal.ZERO)
                                         .subtract(moviment.getSaida() != null ? moviment.getSaida() : BigDecimal.ZERO);
                         movimentResponses.add(mapper.toResponse(moviment, saldoLinha));
@@ -113,7 +128,7 @@ public class MovimentService {
                                                 user.getCustomerCompany().getId());
 
                 for (Moviment moviment : moviments) {
-                       saldoLinha = saldoLinha
+                        saldoLinha = saldoLinha
                                         .add(moviment.getEntrada() != null ? moviment.getEntrada() : BigDecimal.ZERO)
                                         .subtract(moviment.getSaida() != null ? moviment.getSaida() : BigDecimal.ZERO);
                         movimentResponses.add(mapper.toResponse(moviment, saldoLinha));
@@ -137,7 +152,7 @@ public class MovimentService {
                                 .findAllByCustomerCompanyId(Base64Converter.base64ToNumber(companyId));
 
                 for (Moviment moviment : moviments) {
-                       saldoLinha = saldoLinha
+                        saldoLinha = saldoLinha
                                         .add(moviment.getEntrada() != null ? moviment.getEntrada() : BigDecimal.ZERO)
                                         .subtract(moviment.getSaida() != null ? moviment.getSaida() : BigDecimal.ZERO);
                         movimentResponses.add(mapper.toResponse(moviment, saldoLinha));
@@ -163,7 +178,7 @@ public class MovimentService {
                                                 Base64Converter.base64ToNumber(companyId));
 
                 for (Moviment moviment : moviments) {
-                       saldoLinha = saldoLinha
+                        saldoLinha = saldoLinha
                                         .add(moviment.getEntrada() != null ? moviment.getEntrada() : BigDecimal.ZERO)
                                         .subtract(moviment.getSaida() != null ? moviment.getSaida() : BigDecimal.ZERO);
                         movimentResponses.add(mapper.toResponse(moviment, saldoLinha));
@@ -193,7 +208,7 @@ public class MovimentService {
                                                 Base64Converter.base64ToNumber(companyId));
 
                 for (Moviment moviment : moviments) {
-                       saldoLinha = saldoLinha
+                        saldoLinha = saldoLinha
                                         .add(moviment.getEntrada() != null ? moviment.getEntrada() : BigDecimal.ZERO)
                                         .subtract(moviment.getSaida() != null ? moviment.getSaida() : BigDecimal.ZERO);
                         movimentResponses.add(mapper.toResponse(moviment, saldoLinha));
@@ -219,7 +234,7 @@ public class MovimentService {
                                                 Base64Converter.base64ToNumber(companyId));
 
                 for (Moviment moviment : moviments) {
-                       saldoLinha = saldoLinha
+                        saldoLinha = saldoLinha
                                         .add(moviment.getEntrada() != null ? moviment.getEntrada() : BigDecimal.ZERO)
                                         .subtract(moviment.getSaida() != null ? moviment.getSaida() : BigDecimal.ZERO);
                         movimentResponses.add(mapper.toResponse(moviment, saldoLinha));
@@ -232,6 +247,37 @@ public class MovimentService {
 
         public List<MonthlyMovimentSummary> getMonthlyMovimentSummary(User user) {
                 return movimentRepository.findMonthlyTotalsByCompany(user.getCustomerCompany().getId());
+        }
+
+        public byte[] exportMoviments(MovimentDTO movimentsResponse) throws JRException {
+                JRBeanCollectionDataSource dataSource = new JRBeanCollectionDataSource(movimentsResponse.getMoviments());
+
+                Map<String, Object> parameters = new HashMap<>();
+                parameters.put("listData", dataSource);
+
+                InputStream reportStream = getClass().getResourceAsStream("/jrxml/moviments.jrxml");
+
+                JasperReport report = JasperCompileManager.compileReport(reportStream);
+                JasperPrint jasperPrint = JasperFillManager.fillReport(
+                                report, parameters, new JREmptyDataSource());
+
+                // Exportar para Excel
+                ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+                JRXlsxExporter exporter = new JRXlsxExporter();
+                exporter.setExporterInput(new SimpleExporterInput(jasperPrint));
+                exporter.setExporterOutput(new SimpleOutputStreamExporterOutput(outputStream));
+
+                // Configuração para o Excel
+                SimpleXlsxReportConfiguration reportConfig = new SimpleXlsxReportConfiguration();
+                reportConfig.setOnePagePerSheet(false);
+                reportConfig.setDetectCellType(true);
+                reportConfig.setCollapseRowSpan(false);
+                exporter.setConfiguration(reportConfig);
+
+                exporter.exportReport();
+
+                return outputStream.toByteArray();
+
         }
 
 }

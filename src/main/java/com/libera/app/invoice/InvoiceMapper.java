@@ -10,7 +10,6 @@ import com.libera.app.bank.BankMapper;
 import com.libera.app.customer.customer.CustomerMapper;
 import com.libera.app.invoice.lines.InvoiceLineMapper;
 import com.libera.app.invoice.resume.InvoiceResumeMapper;
-import com.libera.app.services.B2Service;
 import com.libera.app.utils.Base64Converter;
 
 @Service
@@ -67,7 +66,7 @@ public class InvoiceMapper {
                 return invoice;
         }
 
-        public InvoiceResponse toResponse(Invoice invoice, B2Service b2Service, ArticleMapper articleMapper,
+        public InvoiceResponse toResponse(Invoice invoice, ArticleMapper articleMapper,
                         CustomerMapper customerMapper,
                         BankMapper bankMapper, InvoiceLineMapper invoiceLineMapper,
                         InvoiceResumeMapper invoiceResumeMapper) {
@@ -97,17 +96,16 @@ public class InvoiceMapper {
                                 .taxAmount(invoice.getTaxAmount())
                                 .discountAmount(invoice.getDiscountAmount())
                                 .discountPercentage(invoice.getDiscountPercentage())
-                                .customer(customerMapper.toCustomerResponse(invoice.getCustomer(), b2Service))
+                                .customer(customerMapper.toCustomerResponse(invoice.getCustomer()))
                                 .bank(bankMapper.toResponse(invoice.getBank()))
                                 .lines(invoice.getInvoiceLines().stream()
-                                                .map(line -> invoiceLineMapper.toResponse(line, articleMapper,
-                                                                b2Service))
+                                                .map(line -> invoiceLineMapper.toResponse(line, articleMapper))
                                                 .toList())
                                 .resumes(invoice.getInvoiceResumes().stream()
                                                 .map(resume -> invoiceResumeMapper.toResponse(resume)).toList())
                                 .parentInvoice(
                                                 invoice.getInvoiceParent() != null
-                                                                ? toResponse(invoice.getInvoiceParent(), b2Service,
+                                                                ? toResponse(invoice.getInvoiceParent(),
                                                                                 articleMapper, customerMapper,
                                                                                 bankMapper, invoiceLineMapper,
                                                                                 invoiceResumeMapper)

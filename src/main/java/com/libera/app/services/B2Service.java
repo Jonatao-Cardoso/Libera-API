@@ -1,33 +1,10 @@
 package com.libera.app.services;
 
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.net.MalformedURLException;
-import java.net.URL;
-import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.StreamSupport;
-
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
-
-import com.backblaze.b2.client.B2StorageClient;
-import com.backblaze.b2.client.contentHandlers.B2ContentMemoryWriter;
-import com.backblaze.b2.client.contentSources.B2ByteArrayContentSource;
-import com.backblaze.b2.client.exceptions.B2Exception;
-import com.backblaze.b2.client.structures.B2FileVersion;
-import com.backblaze.b2.client.structures.B2GetUploadUrlRequest;
-import com.backblaze.b2.client.structures.B2UploadFileRequest;
-
-import lombok.RequiredArgsConstructor;
-
-@Service
-@RequiredArgsConstructor
 public class B2Service {
 
-    private final B2StorageClient b2Client;
+    //private final B2StorageClient b2Client;
 
-    @Value("${b2.bucket-id}")
+    /*@Value("${b2.bucket-id}")
     private String bucketId;
     @Value("${b2.bucket-name}")
     private String bucketName;
@@ -108,5 +85,5 @@ public class B2Service {
         return StreamSupport.stream(b2Client.fileVersions(bucketId).spliterator(), false)
                 .map(B2FileVersion::getFileName)
                 .anyMatch(fileName -> fileName.startsWith(finalDirectoryKey));
-    }
+    }*/
 }

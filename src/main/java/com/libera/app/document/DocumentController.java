@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.backblaze.b2.client.exceptions.B2Exception;
 import com.libera.app.user.User;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -42,13 +41,13 @@ public class DocumentController {
     @PostMapping("/upload")
     @ResponseStatus(HttpStatus.CREATED)
     public void uploadDocument(@RequestParam("document") MultipartFile document,
-            @ModelAttribute UploadDocumentRequest request) throws B2Exception, IOException {
+            @ModelAttribute UploadDocumentRequest request) throws IOException {
         service.uploadDocument(document, request);
     }
 
     @GetMapping("/download")
     public ResponseEntity<byte[]> downloadDocument(@RequestParam("documentId") String documentId)
-            throws B2Exception, IOException {
+            throws IOException {
         Document document = service.getDocument(documentId);
         String fileName = document.getName()
                 + document.getDocumentKey().substring(document.getDocumentKey().lastIndexOf("."));
@@ -94,10 +93,10 @@ public class DocumentController {
 
     @GetMapping("/customer/{companyId}/search")
     public ResponseEntity<List<DocumentResponse>> getAllDocumentsUploadedByUserByName(
-        @PathVariable("companyId") String companyId,
-        @RequestParam(defaultValue = "%%", name = "name", required = true) String name) {
-    return ResponseEntity.ok(service.getAllDocumentsUploadedByUserByName(companyId, name));
-}
+            @PathVariable("companyId") String companyId,
+            @RequestParam(defaultValue = "%%", name = "name", required = true) String name) {
+        return ResponseEntity.ok(service.getAllDocumentsUploadedByUserByName(companyId, name));
+    }
 
     @GetMapping("/customer/{companyId}/type")
     public ResponseEntity<List<DocumentResponse>> getAllDocumentsUploadedByUserByType(
@@ -112,7 +111,6 @@ public class DocumentController {
             @RequestParam("documentCategoryId") String documentCategoryId) {
         return ResponseEntity.ok(service.getAllDocumentsUploadedByUserByCategory(companyId, documentCategoryId));
     }
-
 
     @GetMapping("/years")
     public ResponseEntity<List<Integer>> getAllYears() {

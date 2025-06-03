@@ -1,6 +1,9 @@
 package com.libera.app.document;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -8,15 +11,15 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.backblaze.b2.client.exceptions.B2Exception;
 import com.libera.app.customer.company.CustomerCompanyRepository;
 import com.libera.app.document.type.DocumentTypeRepository;
 import com.libera.app.email.EmailService;
 import com.libera.app.exceptions.EntityNotFoundException;
 import com.libera.app.exceptions.OperationNotPermittedException;
-import com.libera.app.services.B2Service;
 import com.libera.app.user.User;
 import com.libera.app.utils.Base64Converter;
+import com.libera.app.utils.FileUtils;
+import com.resend.core.exception.ResendException;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -28,12 +31,13 @@ public class DocumentService {
         private final DocumentRepository repository;
         private final CustomerCompanyRepository companyRepository;
         private final DocumentTypeRepository typeRepository;
-        private final B2Service b2Service;
         private final DocumentMapper mapper;
         private final EmailService emailService;
 
         @Value("${application.frontend.url}")
         private String frontendUrl;
+        @Value("${application.data-storage}")
+        private String storagePath;
 
         @Transactional
         public String saveDocument(DocumentRequest request, User user) {
@@ -54,7 +58,7 @@ public class DocumentService {
         }
 
         @Transactional
-        public void uploadDocument(MultipartFile file, UploadDocumentRequest request) throws B2Exception, IOException {
+        public void uploadDocument(MultipartFile file, UploadDocumentRequest request) throws IOException {
                 if (file != null && !file.isEmpty()) {
                         var company = companyRepository
                                         .findById(Base64Converter.base64ToNumber(request.getCustomerCompanyId()))
@@ -76,18 +80,18 @@ public class DocumentService {
                         String extension = file.getOriginalFilename()
                                         .substring(file.getOriginalFilename().lastIndexOf("."));
 
-                        b2Service.createDirectory("libera/empresas/emp"
+                        Files.createDirectories(Paths.get(storagePath + "/empresas/emp"
                                         + (company.getId() < 10 ? "0" + company.getId() : company.getId())
-                                        + "/documentos/");
+                                        + "/documentos"));
 
-                        String documentKey = "libera/empresas/emp"
+                        String documentKey = storagePath + "/empresas/emp"
                                         + (company.getId() < 10 ? "0" + company.getId() : company.getId())
                                         + "/documentos/"
                                         + (documentToUpdate.getId() < 10 ? "0" + documentToUpdate.getId()
                                                         : documentToUpdate.getId())
                                         + documentToUpdate.getName().replaceAll("/", "_") + extension;
 
-                        b2Service.uploadFile(documentKey, file.getBytes(), file.getContentType());
+                        Files.write(Paths.get(documentKey), file.getBytes());
 
                         documentToUpdate.setDocumentKey(documentKey);
 
@@ -97,30 +101,35 @@ public class DocumentService {
                                         .filter(role -> role.getName().equals("ROOT"))
                                         .findFirst()
                                         .ifPresent(role -> {
-                                                emailService.sendEmail(adminUser.getEmail(), "Novo Documento Recebido",
-                                                                "alert-document",
-                                                                Map.of("fullname", adminUser.getFullname(),
-                                                                                "documentName",
-                                                                                file.getOriginalFilename(),
-                                                                                "companyName",
-                                                                                company.getCompanyName(),
-                                                                                "documentsUrl",
-                                                                                frontendUrl
-                                                                                                + "/cliente/contabilidade/documentos?currentTab=contabilista"));
+                                                try {
+                                                        emailService.sendEmail(Arrays.asList(adminUser.getEmail()),
+                                                                        "Novo Documento Recebido",
+                                                                        "alert-document",
+                                                                        Map.of("fullname", adminUser.getFullname(),
+                                                                                        "documentName",
+                                                                                        file.getOriginalFilename(),
+                                                                                        "companyName",
+                                                                                        company.getCompanyName(),
+                                                                                        "documentsUrl",
+                                                                                        frontendUrl
+                                                                                                        + "/cliente/contabilidade/documentos?currentTab=contabilista"));
+                                                } catch (ResendException e) {
+                                                        // TODO Auto-generated catch block
+                                                        e.printStackTrace();
+                                                }
                                         });
                 } else {
                         throw new OperationNotPermittedException("Não foi selecionado nenhum documento para upload");
                 }
         }
 
-        public Document getDocument(String documentId) throws B2Exception, IOException {
+        public Document getDocument(String documentId) throws IOException {
                 return repository.findById(Base64Converter.base64ToNumber(documentId))
                                 .orElseThrow(() -> new EntityNotFoundException("Documento não encontrado"));
         }
 
-        public byte[] downloadDocument(Document document) throws B2Exception, IOException {
-                return b2Service.downloadFile(document.getDocumentKey());
-                // return b2Service.generatePresignedUrl(documentId).toString();
+        public byte[] downloadDocument(Document document) throws IOException {
+                return FileUtils.readFileFromLocation(document.getDocumentKey());
         }
 
         public List<DocumentResponse> getAllDocumentsUploadedByRoot(String companyId) {

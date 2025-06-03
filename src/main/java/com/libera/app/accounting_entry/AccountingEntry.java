@@ -41,7 +41,7 @@ public class AccountingEntry extends BaseEntity {
     private BigDecimal value;
 
     @Enumerated(EnumType.STRING)
-    private MovimentType type;
+    private MovimentType type; // TRANSFERENCE, EXPENSE, REVENUE, ACCOUNT_PAYABLE
 
     private String fileName;
     private String attachmentFileKey;

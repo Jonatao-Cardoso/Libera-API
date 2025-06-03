@@ -1,17 +1,17 @@
 package com.libera.app.customer.customer;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.backblaze.b2.client.exceptions.B2Exception;
 import com.libera.app.customer.LogoStatus;
-import com.libera.app.customer.company.CustomerCompany;
 import com.libera.app.exceptions.EntityNotFoundException;
 import com.libera.app.exceptions.OperationNotPermittedException;
-import com.libera.app.services.B2Service;
 import com.libera.app.user.User;
 import com.libera.app.utils.Base64Converter;
 
@@ -24,7 +24,9 @@ public class CustomerService {
 
     private final CustomerRepository repository;
     private final CustomerMapper mapper;
-    private final B2Service b2Service;
+
+    @Value("${application.data-storage}")
+    private String storagePath;
 
     @Transactional
     public String saveCustomer(CustomerRequest request, User user) {
@@ -54,24 +56,24 @@ public class CustomerService {
 
     public List<CustomerResponse> findAllCustomersByCompany(User user) {
         return repository.findAllCustomersByCompany(user.getCustomerCompany().getId()).stream()
-                .map(cliente -> mapper.toCustomerResponse(cliente, b2Service)).toList();
+                .map(cliente -> mapper.toCustomerResponse(cliente)).toList();
     }
 
     public List<CustomerResponse> findAllCustomersBySearching(String search, User user) {
         return repository.findAllCustomersBySearching("%" + search + "%", user.getCustomerCompany().getId()).stream()
-                .map(cliente -> mapper.toCustomerResponse(cliente, b2Service)).toList();
+                .map(cliente -> mapper.toCustomerResponse(cliente)).toList();
     }
 
     public CustomerResponse findCustomerById(String customerId) {
         Customer customer = repository.findById(Base64Converter.base64ToNumber(customerId))
                 .orElseThrow(() -> new EntityNotFoundException("Cliente não encontrado"));
 
-        return mapper.toCustomerResponse(customer, b2Service);
+        return mapper.toCustomerResponse(customer);
     }
 
     @Transactional
     public void updateCustomerPicture(MultipartFile file, String customerId, User user)
-            throws B2Exception, IOException {
+            throws IOException {
         Customer customer = repository.findById(Base64Converter.base64ToNumber(customerId))
                 .orElseThrow(() -> new EntityNotFoundException("Cliente não encontrado"));
 
@@ -82,13 +84,14 @@ public class CustomerService {
 
         String extension = file.getOriginalFilename().substring(file.getOriginalFilename().lastIndexOf('.'));
 
-        b2Service.createDirectory("libera/empresas/emp"
-                + (user.getCustomerCompany().getId() < 10 ? "0" + user.getCustomerCompany().getId()
-                        : user.getCustomerCompany().getId())
-                + "/clientes/cliente"
-                + (customer.getId() < 10 ? "0" + customer.getId() : customer.getId()) + "/");
+        Files.createDirectories(
+                Paths.get(storagePath + "/empresas/emp"
+                        + (user.getCustomerCompany().getId() < 10 ? "0" + user.getCustomerCompany().getId()
+                                : user.getCustomerCompany().getId())
+                        + "/clientes/cliente"
+                        + (customer.getId() < 10 ? "0" + customer.getId() : customer.getId())));
 
-        String fileKey = "libera/empresas/emp"
+        String fileKey = storagePath + "/empresas/emp"
                 + (user.getCustomerCompany().getId() < 10 ? "0" + user.getCustomerCompany().getId()
                         : user.getCustomerCompany().getId())
                 + "/clientes/cliente"
@@ -101,16 +104,16 @@ public class CustomerService {
 
         try {
             if (customer.getLogoStatus().equals(LogoStatus.CUSTOM)) {
-                b2Service.deleteFile(customer.getLogoFileName());
+                Files.deleteIfExists(Paths.get(customer.getLogoFileName()));
             }
 
-            b2Service.uploadFile(fileKey, file.getBytes(), file.getContentType());
+            Files.write(Paths.get(fileKey), file.getBytes());
 
             customer.setLogoStatus(LogoStatus.CUSTOM);
             customer.setLogoFileName(fileKey);
             customer.setLogoExtension(extension);
 
-        } catch (B2Exception | IOException e) {
+        } catch (IOException e) {
             e.printStackTrace();
             throw new OperationNotPermittedException("Erro ao atualizar a identidade visual do cliente");
         }

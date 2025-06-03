@@ -1,7 +1,10 @@
 package com.libera.app.service.requests;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -9,7 +12,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.backblaze.b2.client.exceptions.B2Exception;
 import com.libera.app.customer.company.CustomerCompany;
 import com.libera.app.email.EmailService;
 import com.libera.app.exceptions.EntityNotFoundException;
@@ -19,9 +21,10 @@ import com.libera.app.service.ServiceRepository;
 import com.libera.app.service.requests.comment.CommentMapper;
 import com.libera.app.service.requests.comment.CommentRepository;
 import com.libera.app.service.requests.comment.CommentRequest;
-import com.libera.app.services.B2Service;
 import com.libera.app.user.User;
 import com.libera.app.utils.Base64Converter;
+import com.libera.app.utils.FileUtils;
+import com.resend.core.exception.ResendException;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -36,11 +39,13 @@ public class ServiceRequestService {
         private final ServiceMapper serviceMapper;
         private final CommentRepository commentRepository;
         private final CommentMapper commentMapper;
-        private final B2Service b2Service;
         private final EmailService emailService;
 
         @Value("${application.frontend.url}")
         private String servicesUrl;
+
+        @Value("${application.data-storage}")
+        private String storagePath;
 
         @Transactional
         public String createServiceRequest(ServiceRequestRequest request, User user) {
@@ -54,7 +59,7 @@ public class ServiceRequestService {
 
         @Transactional
         public void uploadPaymentProve(MultipartFile file, String solicitacaoId, CustomerCompany company)
-                        throws B2Exception, IOException {
+                        throws IOException {
                 if (file != null && !file.isEmpty()) {
                         var serviceRequestToUpdated = repository.findById(Base64Converter.base64ToNumber(solicitacaoId))
                                         .orElseThrow(() -> new EntityNotFoundException(
@@ -62,18 +67,20 @@ public class ServiceRequestService {
 
                         String fileName = file.getOriginalFilename();
 
-                        b2Service.createDirectory("libera/empresas/emp"
-                                        + (company.getId() < 10 ? "0" + company.getId() : company.getId())
-                                        + "/servicos/pedidos/");
+                        Files.createDirectories(
+                                        Paths.get(storagePath + "/empresas/emp"
+                                                        + (company.getId() < 10 ? "0" + company.getId()
+                                                                        : company.getId())
+                                                        + "/servicos/pedidos"));
 
-                        String fileKey = "libera/empresas/emp"
+                        String fileKey = storagePath + "/empresas/emp"
                                         + (company.getId() < 10 ? "0" + company.getId() : company.getId())
                                         + "/servicos/pedidos/"
                                         + (serviceRequestToUpdated.getId() < 10 ? "0" + serviceRequestToUpdated.getId()
                                                         : serviceRequestToUpdated.getId())
                                         + fileName.replaceAll("/", "_");
 
-                        b2Service.uploadFile(fileKey, file.getBytes(), file.getContentType());
+                        Files.write(Paths.get(fileKey), file.getBytes());
 
                         serviceRequestToUpdated.setAttachmentFileKey(fileKey);
                         serviceRequestToUpdated.setFileName(fileName);
@@ -86,29 +93,29 @@ public class ServiceRequestService {
 
         public List<ServiceRequestResponse> getServiceRequests() {
                 return repository.findAll().stream()
-                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper, b2Service)).toList();
+                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper)).toList();
         }
 
         public List<ServiceRequestResponse> getServiceRequestsByStatus(ServiceRequestStatus status) {
                 return repository.findByStatusOrderByDataCriacaoDesc(status).stream()
-                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper, b2Service)).toList();
+                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper)).toList();
         }
 
         public List<ServiceRequestResponse> getServiceRequestsByDateInterval(LocalDate start, LocalDate end) {
                 return repository.findAllByDateInterval(start, end).stream()
-                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper, b2Service)).toList();
+                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper)).toList();
         }
 
         public List<ServiceRequestResponse> getServiceRequestsByStatusAndDateInterval(ServiceRequestStatus status,
                         LocalDate start,
                         LocalDate end) {
                 return repository.findAllByStatusAndDateInterval(status, start, end).stream()
-                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper, b2Service)).toList();
+                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper)).toList();
         }
 
         public ServiceStatusResponse getStatus() {
                 return ServiceStatusResponse.builder()
-                                .totalCompleted(repository.countTotalCompleted())       
+                                .totalCompleted(repository.countTotalCompleted())
                                 .totalCancelled(repository.countTotalCancelled())
                                 .totalInProgress(repository.countTotalInProgress())
                                 .totalOverdue(repository.countTotalOverdue())
@@ -128,7 +135,7 @@ public class ServiceRequestService {
 
         public List<ServiceRequestResponse> getServiceRequestsByCompany(CustomerCompany customerCompany) {
                 return repository.findAllByCustomerCompanyIdOrderByDataCriacaoDesc(customerCompany.getId()).stream()
-                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper, b2Service)).toList();
+                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper)).toList();
         }
 
         public List<ServiceRequestResponse> getServiceRequestsCompanyByStatus(ServiceRequestStatus status,
@@ -137,13 +144,13 @@ public class ServiceRequestService {
                                 .findAllByCustomerCompanyIdAndStatusOrderByDataCriacaoDesc(customerCompany.getId(),
                                                 status)
                                 .stream()
-                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper, b2Service)).toList();
+                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper)).toList();
         }
 
         public List<ServiceRequestResponse> getServiceRequestsCompanyByDateInterval(LocalDate start, LocalDate end,
                         CustomerCompany customerCompany) {
                 return repository.findAllByCustomerCompanyAndDateInterval(customerCompany.getId(), start, end).stream()
-                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper, b2Service)).toList();
+                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper)).toList();
         }
 
         public List<ServiceRequestResponse> getServiceRequestsCompanyByStatusAndDateInterval(
@@ -154,12 +161,12 @@ public class ServiceRequestService {
                                 .findAllByCustomerCompanyAndStatusAndDateInterval(customerCompany.getId(), start, end,
                                                 status)
                                 .stream()
-                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper, b2Service)).toList();
+                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper)).toList();
         }
 
         public ServiceRequestResponse getServiceRequest(String requestId) {
                 return repository.findById(Base64Converter.base64ToNumber(requestId))
-                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper, b2Service))
+                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper))
                                 .orElseThrow(() -> new EntityNotFoundException("Pedido de serviço não encontrado"));
         }
 
@@ -168,12 +175,12 @@ public class ServiceRequestService {
                                 .orElseThrow(() -> new EntityNotFoundException("Pedido de serviço não encontrado"));
         }
 
-        public byte[] downloadPaymentProve(String fileKey) throws IOException, B2Exception {
-                return b2Service.downloadFile(fileKey);
+        public byte[] downloadPaymentProve(String fileKey) throws IOException {
+                return FileUtils.readFileFromLocation(fileKey);
         }
 
         @Transactional
-        public void updateRequestServiceStatus(String requestId, ServiceRequestStatus status) {
+        public void updateRequestServiceStatus(String requestId, ServiceRequestStatus status) throws ResendException {
                 var serviceRequest = repository.findById(Base64Converter.base64ToNumber(requestId))
                                 .orElseThrow(() -> new EntityNotFoundException("Pedido de serviço não encontrado"));
 
@@ -189,16 +196,19 @@ public class ServiceRequestService {
                                                 "Usuário administrador não encontrado"));
 
                 if (status == ServiceRequestStatus.CANCELLED) {
-                        emailService.sendEmail(adminUser.getEmail(), "Serviço Cancelado", "service-cancelled", Map.of(
-                                        "serviceName", serviceRequest.getService().getName(),
-                                        "fullname", adminUser.getFullname()));
+                        emailService.sendEmail(Arrays.asList(adminUser.getEmail()), "Serviço Cancelado",
+                                        "service-cancelled", Map.of(
+                                                        "serviceName", serviceRequest.getService().getName(),
+                                                        "fullname", adminUser.getFullname()));
                 }
                 if (status == ServiceRequestStatus.IN_PROGRESS) {
-                        emailService.sendEmail(adminUser.getEmail(), "Serviço Confirmado", "service-confirmed", Map.of(
-                                        "serviceName", serviceRequest.getService().getName(),
-                                        "fullname", adminUser.getFullname(),
-                                        "serviceUrl", servicesUrl + "/cliente/servicos/solicitacoes/" +
-                                                        Base64Converter.numberToBase64(serviceRequest.getId())));
+                        emailService.sendEmail(Arrays.asList(adminUser.getEmail()), "Serviço Confirmado",
+                                        "service-confirmed", Map.of(
+                                                        "serviceName", serviceRequest.getService().getName(),
+                                                        "fullname", adminUser.getFullname(),
+                                                        "serviceUrl", servicesUrl + "/cliente/servicos/solicitacoes/" +
+                                                                        Base64Converter.numberToBase64(
+                                                                                        serviceRequest.getId())));
                 }
 
                 repository.save(serviceRequest);
@@ -209,7 +219,7 @@ public class ServiceRequestService {
                                 .findAllByCustomerCompanyIdOrderByDataCriacaoDesc(
                                                 Base64Converter.base64ToNumber(companyId))
                                 .stream()
-                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper, b2Service)).toList();
+                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper)).toList();
         }
 
         public ServiceStatusResponse getStatusCompanyId(String companyId) {
@@ -234,7 +244,7 @@ public class ServiceRequestService {
                                                 Base64Converter.base64ToNumber(companyId),
                                                 status)
                                 .stream()
-                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper, b2Service)).toList();
+                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper)).toList();
         }
 
         public List<ServiceRequestResponse> getServiceRequestsCompanyIdByDateInterval(LocalDate start, LocalDate end,
@@ -243,7 +253,7 @@ public class ServiceRequestService {
                                 .findAllByCustomerCompanyAndDateInterval(Base64Converter.base64ToNumber(companyId),
                                                 start, end)
                                 .stream()
-                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper, b2Service)).toList();
+                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper)).toList();
         }
 
         public List<ServiceRequestResponse> getServiceRequestsCompanyIdByStatusAndDateInterval(
@@ -254,7 +264,7 @@ public class ServiceRequestService {
                                                 Base64Converter.base64ToNumber(companyId), start, end,
                                                 status)
                                 .stream()
-                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper, b2Service)).toList();
+                                .map(item -> mapper.toResponse(item, serviceMapper, commentMapper)).toList();
         }
 
         public String createRequestComment(CommentRequest request, String requestId) {
@@ -271,7 +281,7 @@ public class ServiceRequestService {
         }
 
         public void uploadCommentDocument(String requestId, MultipartFile file, String commentId)
-                        throws B2Exception, IOException {
+                        throws IOException {
                 if (file != null && !file.isEmpty()) {
                         var serviceRequestToUpdated = repository.findById(Base64Converter.base64ToNumber(requestId))
                                         .orElseThrow(() -> new EntityNotFoundException(
@@ -283,13 +293,17 @@ public class ServiceRequestService {
 
                         String fileName = file.getOriginalFilename();
 
-                        b2Service.createDirectory("libera/empresas/emp"
-                                        + (serviceRequestToUpdated.getCustomerCompany().getId() < 10
-                                                        ? "0" + serviceRequestToUpdated.getCustomerCompany().getId()
-                                                        : serviceRequestToUpdated.getCustomerCompany().getId())
-                                        + "/servicos/pedidos/comentarios/");
+                        Files.createDirectories(
+                                        Paths.get(storagePath + "/empresas/emp"
+                                                        + (serviceRequestToUpdated.getCustomerCompany().getId() < 10
+                                                                        ? "0" + serviceRequestToUpdated
+                                                                                        .getCustomerCompany()
+                                                                                        .getId()
+                                                                        : serviceRequestToUpdated.getCustomerCompany()
+                                                                                        .getId())
+                                                        + "/servicos/pedidos/comentarios"));
 
-                        String fileKey = "libera/empresas/emp"
+                        String fileKey = storagePath + "/empresas/emp"
                                         + (serviceRequestToUpdated.getCustomerCompany().getId() < 10
                                                         ? "0" + serviceRequestToUpdated.getCustomerCompany().getId()
                                                         : serviceRequestToUpdated.getCustomerCompany().getId())
@@ -298,7 +312,7 @@ public class ServiceRequestService {
                                                         : comment.getId())
                                         + fileName.replaceAll("/", "_");
 
-                        b2Service.uploadFile(fileKey, file.getBytes(), file.getContentType());
+                        Files.write(Paths.get(fileKey), file.getBytes());
 
                         comment.setDocumentKey(fileKey);
                         comment.setDocumentName(fileName);

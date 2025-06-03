@@ -3,7 +3,11 @@ package com.libera.app.saft;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.List;
@@ -13,9 +17,9 @@ import javax.xml.stream.XMLOutputFactory;
 import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamWriter;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.backblaze.b2.client.exceptions.B2Exception;
 import com.libera.app.article.Article;
 import com.libera.app.article.ArticleRepository;
 import com.libera.app.customer.company.CustomerCompany;
@@ -23,10 +27,9 @@ import com.libera.app.customer.customer.Customer;
 import com.libera.app.customer.customer.CustomerRepository;
 import com.libera.app.invoice.Invoice;
 import com.libera.app.invoice.InvoiceRepository;
-import com.libera.app.invoice.InvoiceType;
 import com.libera.app.invoice.InvoiceStatus;
+import com.libera.app.invoice.InvoiceType;
 import com.libera.app.invoice.lines.InvoiceLine;
-import com.libera.app.services.B2Service;
 import com.libera.app.user.User;
 
 import lombok.RequiredArgsConstructor;
@@ -40,9 +43,11 @@ public class SaftFileService {
         private final InvoiceRepository invoiceRepository;
         private final CustomerRepository customerRepository;
         private final ArticleRepository articleRepository;
-        private final B2Service b2Service;
 
-        public String EscreverXml(SaftRequest request, User user) throws IOException, XMLStreamException, B2Exception {
+        @Value("${application.data-storage}")
+        private String storagePath;
+
+        public String EscreverXml(SaftRequest request, User user) throws IOException, XMLStreamException {
 
                 CustomerCompany company = user.getCustomerCompany();
                 String fileName = company.getCompanyNif();
@@ -100,12 +105,12 @@ public class SaftFileService {
                 writeElement(writer, "CurrencyCode", "AOA");
                 writeElement(writer, "DateCreated", LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
                 writeElement(writer, "TaxEntity", "GLOBAL");
-                writeElement(writer, "ProductCompanyTaxID", company.getCompanyNif());
+                writeElement(writer, "ProductCompanyTaxID", "5000562475");
                 writeElement(writer, "SoftwareValidationNumber", "371/AGT/2022");
-                writeElement(writer, "ProductID", "Libera/Data Cloud");
+                writeElement(writer, "ProductID", "Libera/DATA CLOUD - CONTABILIDADE DIGITAL,LDA");
                 writeElement(writer, "ProductVersion", "1.0.0");
-                writeElement(writer, "Telephone", "999000000");
-                writeElement(writer, "Email", "exemplo@mail.com");
+                writeElement(writer, "Telephone", "925338553");
+                writeElement(writer, "Email", "edmar.lopes@datacloud.ao");
                 writer.writeEndElement(); // Header
 
                 // MasterFiles
@@ -136,7 +141,7 @@ public class SaftFileService {
                 // Products
                 for (Article article : articleRepository.findAllByCustomerCompanyId(company.getId())) {
                         writer.writeStartElement("Product");
-                        writeElement(writer, "ProductType", "P"); // Perguntar ao Heitor Sobre Essa Linha
+                        writeElement(writer, "ProductType", "P");
                         writeElement(writer, "ProductCode", article.getId().toString());
                         writeElement(writer, "ProductGroup", "SERVIÇOS");
                         writeElement(writer, "ProductDescription", limitar(article.getName()));
@@ -218,8 +223,13 @@ public class SaftFileService {
                                 writer.writeStartElement("DocumentStatus");
                                 writeElement(writer, "InvoiceStatus",
                                                 invoice.getInvoiceStatus().equals(InvoiceStatus.ANULLED) ? "A" : "N");
-                                writeElement(writer, "InvoiceStatusDate", invoice.getInvoiceDate().toString());
-                                writeElement(writer, "SourceID", null); // Perguntar ao Heitor Sobre Essa Linha
+                                writeElement(writer, "InvoiceStatusDate", invoice.getInvoiceDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")).replace(" ", "T"));
+                                writeElement(writer, "SourceID", invoice.getCustomerCompany().getUsers().stream()
+                                                .filter(u -> u.getRoles() != null && u.getRoles().stream()
+                                                                .anyMatch(r -> r.getName().equalsIgnoreCase("ADMIN")))
+                                                .findFirst()
+                                                .map(User::getUsername)
+                                                .orElse("Desconhecido"));
                                 writeElement(writer, "SourceBilling", "P");
                                 writer.writeEndElement(); // DocumentStatus
 
@@ -237,10 +247,21 @@ public class SaftFileService {
                                 writeElement(writer, "ThirdPartiesBillingIndicator", "0");
                                 writer.writeEndElement(); // SpecialRegimes
 
-                                writeElement(writer, "SourceID", null); // Perguntar ao Heitor Sobre Essa Linha
+                                writeElement(writer, "SourceID",
+                                                invoice.getCustomerCompany().getUsers().stream()
+                                                                .filter(u -> u.getRoles() != null && u.getRoles()
+                                                                                .stream()
+                                                                                .anyMatch(r -> r.getName()
+                                                                                                .equalsIgnoreCase(
+                                                                                                                "ADMIN")))
+                                                                .findFirst()
+                                                                .map(User::getUsername)
+                                                                .orElse("Desconhecido"));
                                 writeElement(writer, "SystemEntryDate",
                                                 invoice.getInvoiceDate()
-                                                                .format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+                                                                .format(DateTimeFormatter
+                                                                                .ofPattern("yyyy-MM-dd HH:mm:ss"))
+                                                                .replace(" ", "T"));
                                 writeElement(writer, "CustomerID", invoice.getCustomer().getId().toString());
 
                                 Integer index = 1;
@@ -252,10 +273,10 @@ public class SaftFileService {
 
                                         writeElement(writer, "ProductCode", line.getArticle().getId().toString());
                                         writeElement(writer, "ProductDescription",
-                                                        limitar(line.getArticle().getDescription()));
+                                                        limitar(line.getArticle().getName()));
                                         writeElement(writer, "Quantity", line.getQuantity().toString());
                                         writeElement(writer, "UnitOfMeasure", "UN");
-                                        writeElement(writer, "UnitPrice", line.getArticle().getPrice().toString());
+                                        writeElement(writer, "UnitPrice", line.getValue_total().divide(BigDecimal.valueOf(line.getQuantity()), 2, RoundingMode.HALF_UP).toString());
                                         writeElement(writer, "TaxPointDate",
                                                         invoice.getInvoiceDate().format(
                                                                         DateTimeFormatter.ofPattern("yyyy-MM-dd")));
@@ -268,26 +289,21 @@ public class SaftFileService {
                                         }
 
                                         writeElement(writer, "Description",
-                                                        limitar(line.getArticle().getDescription()));
+                                                        limitar(line.getArticle().getName()));
                                         if (invoice.getInvoiceType().equals(InvoiceType.NOTA_CREDITO)) {
                                                 writeElement(writer, "DebitAmount",
-                                                                line.getArticle().getPrice()
-                                                                                .multiply(BigDecimal.valueOf(
-                                                                                                line.getQuantity()))
-                                                                                .toString());
+                                                                line.getValue_total().setScale(2, RoundingMode.HALF_UP).toPlainString());
                                         } else {
                                                 writeElement(writer, "CreditAmount",
-                                                                line.getArticle().getPrice()
-                                                                                .multiply(BigDecimal.valueOf(
-                                                                                                line.getQuantity()))
-                                                                                .toString());
+                                                                line.getValue_total().setScale(2, RoundingMode.HALF_UP).toPlainString());
                                         }
 
                                         if (line.getIvaIncluded()) {
                                                 writer.writeStartElement("Tax");
                                                 writeElement(writer, "TaxType", "IVA");
                                                 writeElement(writer, "TaxCountryRegion", "AO");
-                                                writeElement(writer, "TaxCode", "NOR");
+                                                writeElement(writer, "TaxCode",
+                                                                "NOR");
                                                 writeElement(writer, "TaxPercentage",
                                                                 line.getIva_percentage().toString());
                                                 writer.writeEndElement(); // Tax
@@ -309,14 +325,12 @@ public class SaftFileService {
                                         index++;
                                 }
 
-                                BigDecimal total = invoice.getTotal().subtract(
-                                                invoice.getDiscountPercentage() != null ? invoice.getDiscountAmount()
-                                                                : BigDecimal.ZERO);
-
                                 writer.writeStartElement("DocumentTotals");
                                 writeElement(writer, "TaxPayable", invoice.getTaxAmount().toString());
-                                writeElement(writer, "NetTotal", total.toString());
-                                writeElement(writer, "GrossTotal", total.add(invoice.getTaxAmount()).toString());
+                                writeElement(writer, "NetTotal",
+                                                invoice.getTotal().toString());
+                                writeElement(writer, "GrossTotal",
+                                                invoice.getTotal().add(invoice.getTaxAmount()).toString());
                                 writer.writeEndElement(); // DocumentTotals
 
                                 writer.writeEndElement(); // Invoice
@@ -351,8 +365,14 @@ public class SaftFileService {
                         writer.writeStartElement("DocumentStatus");
                         writeElement(writer, "WorkStatus",
                                         invoice.getInvoiceStatus().equals(InvoiceStatus.ANULLED) ? "A" : "N");
-                        writeElement(writer, "WorkStatusDate", invoice.getInvoiceDate().toString());
-                        writeElement(writer, "SourceID", null); // Perguntar ao Heitor Sobre Essa Linha
+                        writeElement(writer, "WorkStatusDate", invoice.getInvoiceDate()
+                                        .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")).replace(" ", "T"));
+                        writeElement(writer, "SourceID", invoice.getCustomerCompany().getUsers().stream()
+                                        .filter(u -> u.getRoles() != null && u.getRoles().stream()
+                                                        .anyMatch(r -> r.getName().equalsIgnoreCase("ADMIN")))
+                                        .findFirst()
+                                        .map(User::getUsername)
+                                        .orElse("Desconhecido"));
                         writeElement(writer, "SourceBilling", "P");
                         writer.writeEndElement(); // DocumentStatus
 
@@ -363,9 +383,16 @@ public class SaftFileService {
                                         invoice.getInvoiceDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
                         writeElement(writer, "WorkType", getInvoiceNumber(invoice.getInvoiceType()));
 
-                        writeElement(writer, "SourceID", null); // Perguntar ao Heitor Sobre Essa Linha
+                        writeElement(writer, "SourceID", invoice.getCustomerCompany().getUsers().stream()
+                                        .filter(u -> u.getRoles() != null && u.getRoles().stream()
+                                                        .anyMatch(r -> r.getName().equalsIgnoreCase("ADMIN")))
+                                        .findFirst()
+                                        .map(User::getUsername)
+                                        .orElse("Desconhecido"));
                         writeElement(writer, "SystemEntryDate",
-                                        invoice.getInvoiceDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+                                        invoice.getInvoiceDate()
+                                                        .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                                                        .replace(" ", "T"));
                         writeElement(writer, "CustomerID", invoice.getCustomer().getId().toString());
 
                         Integer index = 1;
@@ -376,25 +403,25 @@ public class SaftFileService {
                                 writeElement(writer, "LineNumber", index.toString());
 
                                 writeElement(writer, "ProductCode", line.getArticle().getId().toString());
-                                writeElement(writer, "ProductDescription", limitar(line.getArticle().getDescription()));
+                                writeElement(writer, "ProductDescription", limitar(line.getArticle().getName()));
                                 writeElement(writer, "Quantity", line.getQuantity().toString());
                                 writeElement(writer, "UnitOfMeasure", "UN");
-                                writeElement(writer, "UnitPrice", line.getArticle().getPrice().toString());
+                                writeElement(writer, "UnitPrice", line.getValue_total().divide(BigDecimal.valueOf(line.getQuantity()), 2, RoundingMode.HALF_UP).toString());
                                 writeElement(writer, "TaxPointDate",
                                                 invoice.getInvoiceDate()
                                                                 .format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
 
-                                writeElement(writer, "Description", limitar(line.getArticle().getDescription()));
+                                writeElement(writer, "Description", limitar(line.getArticle().getName()));
                                 writeElement(writer, "CreditAmount",
-                                                line.getArticle().getPrice()
-                                                                .multiply(BigDecimal.valueOf(line.getQuantity()))
-                                                                .toString());
+                                                line.getValue_total()
+                                                                .setScale(2, RoundingMode.HALF_UP).toPlainString());
 
                                 if (line.getIvaIncluded()) {
                                         writer.writeStartElement("Tax");
                                         writeElement(writer, "TaxType", "IVA");
                                         writeElement(writer, "TaxCountryRegion", "AO");
-                                        writeElement(writer, "TaxCode", "NOR");
+                                        writeElement(writer, "TaxCode",
+                                                        "NOR");
                                         writeElement(writer, "TaxPercentage", line.getIva_percentage().toString());
                                         writer.writeEndElement(); // Tax
                                         writeElement(writer, "SettlementAmount", "0");
@@ -415,14 +442,11 @@ public class SaftFileService {
                                 index++;
                         }
 
-                        BigDecimal total = invoice.getTotal().subtract(
-                                        invoice.getDiscountPercentage() != null ? invoice.getDiscountAmount()
-                                                        : BigDecimal.ZERO);
-
                         writer.writeStartElement("DocumentTotals");
                         writeElement(writer, "TaxPayable", invoice.getTaxAmount().toString());
-                        writeElement(writer, "NetTotal", total.toString());
-                        writeElement(writer, "GrossTotal", total.add(invoice.getTaxAmount()).toString());
+                        writeElement(writer, "NetTotal",
+                                        invoice.getTotal().toString());
+                        writeElement(writer, "GrossTotal", invoice.getTotal().add(invoice.getTaxAmount()).toString());
                         writer.writeEndElement(); // DocumentTotals
 
                         writer.writeEndElement(); // WorkDocument
@@ -452,23 +476,42 @@ public class SaftFileService {
                         writeElement(writer, "TransactionDate",
                                         recibo.getPaymentDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
                         writeElement(writer, "PaymentType", "RC");
-                        writeElement(writer, "SystemID", null); // Perguntar ao Heitor sobre essa linha
+                        writeElement(writer, "SystemID", recibo.getCustomerCompany().getUsers().stream()
+                                        .filter(u -> u.getRoles() != null && u.getRoles().stream()
+                                                        .anyMatch(r -> r.getName().equalsIgnoreCase("ADMIN")))
+                                        .findFirst()
+                                        .map(User::getUsername)
+                                        .orElse("Desconhecido"));
 
                         writer.writeStartElement("DocumentStatus");
                         writeElement(writer, "PaymentStatus", "N");
-                        writeElement(writer, "PaymentStatusDate", recibo.getPaymentDate().toString());
-                        writeElement(writer, "SourceID", null); // Perguntar ao Heitor sobre essa linha
+                        writeElement(writer, "PaymentStatusDate", recibo.getPaymentDate().atTime(LocalTime.now())
+                                        .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")).replace(" ", "T"));
+                        writeElement(writer, "SourceID", recibo.getCustomerCompany().getUsers().stream()
+                                        .filter(u -> u.getRoles() != null && u.getRoles().stream()
+                                                        .anyMatch(r -> r.getName().equalsIgnoreCase("ADMIN")))
+                                        .findFirst()
+                                        .map(User::getUsername)
+                                        .orElse("Desconhecido"));
                         writeElement(writer, "SourcePayment", "P");
                         writer.writeEndElement(); // DocumentStatus
 
                         writer.writeStartElement("PaymentMethod");
-                        writeElement(writer, "PaymentAmount", recibo.getTotalAmount().toString());
+                        writeElement(writer, "PaymentAmount", recibo.getInvoiceParent().getTotal()
+                                        .add(recibo.getInvoiceParent().getTaxAmount())
+                                        .subtract(recibo.getInvoiceParent().getRetentionAmount()).toString());
                         writeElement(writer, "PaymentDate",
                                         recibo.getPaymentDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
                         writer.writeEndElement(); // PaymentMethod
 
-                        writeElement(writer, "SourceID", null); // Perguntar ao Heitor sobre essa linha
-                        writeElement(writer, "SystemEntryDate", recibo.getInvoiceDate().toString());
+                        writeElement(writer, "SourceID", recibo.getCustomerCompany().getUsers().stream()
+                                        .filter(u -> u.getRoles() != null && u.getRoles().stream()
+                                                        .anyMatch(r -> r.getName().equalsIgnoreCase("ADMIN")))
+                                        .findFirst()
+                                        .map(User::getUsername)
+                                        .orElse("Desconhecido"));
+                        writeElement(writer, "SystemEntryDate", recibo.getInvoiceDate()
+                                        .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")).replace(" ", "T"));
                         writeElement(writer, "CustomerID", recibo.getCustomer().getId().toString());
 
                         writer.writeStartElement("Line");
@@ -482,17 +525,19 @@ public class SaftFileService {
                         writer.writeEndElement(); // SourceDocumentID
 
                         writeElement(writer, "SettlementAmount", "0");
-                        writeElement(writer, "CreditAmount", recibo.getInvoiceParent().getTotalAmount().toString());
+                        writeElement(writer, "CreditAmount",recibo.getInvoiceParent().getTotal()
+                                        .add(recibo.getInvoiceParent().getTaxAmount())
+                                        .subtract(recibo.getInvoiceParent().getRetentionAmount()).toString());
                         writer.writeEndElement(); // Line
 
-                        BigDecimal total = recibo.getTotal().subtract(
-                                        recibo.getDiscountPercentage() != null ? recibo.getDiscountAmount()
-                                                        : BigDecimal.ZERO);
-
                         writer.writeStartElement("DocumentTotals");
-                        writeElement(writer, "TaxPayable", recibo.getTaxAmount().toString());
-                        writeElement(writer, "NetTotal", total.toString());
-                        writeElement(writer, "GrossTotal", total.add(recibo.getTaxAmount()).toString());
+                        writeElement(writer, "TaxPayable", "0.00");
+                        writeElement(writer, "NetTotal", recibo.getInvoiceParent().getTotal()
+                                        .add(recibo.getInvoiceParent().getTaxAmount())
+                                        .subtract(recibo.getInvoiceParent().getRetentionAmount()).toString());
+                        writeElement(writer, "GrossTotal", recibo.getInvoiceParent().getTotal()
+                                        .add(recibo.getInvoiceParent().getTaxAmount())
+                                        .subtract(recibo.getInvoiceParent().getRetentionAmount()).toString());
 
                         writer.writeEndElement(); // DocumentTotals
 
@@ -511,15 +556,15 @@ public class SaftFileService {
                 // Obter o XML como array de bytes
                 byte[] xmlBytes = byteArrayOutputStream.toByteArray();
 
-                b2Service.createDirectory("libera/empresas/emp"
+                Files.createDirectories(Paths.get(storagePath + "/empresas/emp"
                                 + (company.getId() < 10 ? "0" + company.getId() : company.getId())
-                                + "/saft/");
+                                + "/saft"));
 
-                String fileKey = "libera/empresas/emp"
+                String fileKey = storagePath + "/empresas/emp"
                                 + (company.getId() < 10 ? "0" + company.getId() : company.getId())
                                 + "/saft/" + fileName;
 
-                b2Service.uploadFile(fileKey, xmlBytes, "application/xml");
+                Files.write(Paths.get(fileKey), xmlBytes);
 
                 // Retornar o caminho do arquivo no bucket
                 return fileKey;

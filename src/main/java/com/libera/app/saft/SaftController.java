@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.backblaze.b2.client.exceptions.B2Exception;
 import com.libera.app.user.User;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -31,7 +30,8 @@ public class SaftController {
 
     @ResponseStatus(value = HttpStatus.CREATED)
     @PostMapping
-    public void createSaft(@RequestBody @Valid SaftRequest request, @AuthenticationPrincipal User user) throws IOException {
+    public void createSaft(@RequestBody @Valid SaftRequest request, @AuthenticationPrincipal User user)
+            throws IOException {
         service.createSaft(request, user);
     }
 
@@ -41,7 +41,8 @@ public class SaftController {
     }
 
     @GetMapping("/download/{saftId}")
-    public ResponseEntity<byte[]> downloadSaft(@AuthenticationPrincipal User user, @PathVariable("saftId") String saftId) throws IOException, B2Exception {
+    public ResponseEntity<byte[]> downloadSaft(@AuthenticationPrincipal User user,
+            @PathVariable("saftId") String saftId) throws IOException {
         byte[] saftFile = service.downloadSaft(user, saftId);
 
         return ResponseEntity.ok()

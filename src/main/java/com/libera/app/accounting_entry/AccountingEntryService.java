@@ -4,15 +4,17 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.backblaze.b2.client.exceptions.B2Exception;
 import com.libera.app.accounting_entry.accountpayable.AccountPayableMapper;
 import com.libera.app.accounting_entry.accountpayable.AccountPayableRepository;
 import com.libera.app.accounting_entry.accountpayable.AccountPayableStatus;
@@ -34,11 +36,11 @@ import com.libera.app.exceptions.OperationNotPermittedException;
 import com.libera.app.moviment.DocumentType;
 import com.libera.app.moviment.Moviment;
 import com.libera.app.moviment.MovimentNature;
-import com.libera.app.services.B2Service;
 import com.libera.app.subclasse.SubclasseRepository;
 import com.libera.app.tax.TaxRepository;
 import com.libera.app.user.User;
 import com.libera.app.utils.Base64Converter;
+import com.libera.app.utils.FileUtils;
 import com.libera.app.vendor.VendorRepository;
 
 import jakarta.transaction.Transactional;
@@ -70,7 +72,6 @@ public class AccountingEntryService {
         private final TaxRepository taxRepository;
         private final ExpenseRepository expenseRepository;
         private final RevenueMapper revenueMapper;
-        private final B2Service b2Service;
         private final ExpenseMapper expenseMapper;
         private final RevenueRepository revenueRepository;
         private final SubclasseRepository subclasseRepository;
@@ -78,6 +79,9 @@ public class AccountingEntryService {
         private final AccountingEntryMapper mapper;
         private final AccountPayableHistoryMapper historyMapper;
         private final BankMapper bankMapper;
+
+        @Value("${application.data-storage}")
+        private String storagePath;
 
         @Transactional(rollbackOn = Exception.class)
         public String createAccountingEntry(AccountingEntryRequest request, User user) {
@@ -295,7 +299,7 @@ public class AccountingEntryService {
         }
 
         @Transactional
-        public void uploadDocument(MultipartFile file, String entryId, User user) throws B2Exception, IOException {
+        public void uploadDocument(MultipartFile file, String entryId, User user) throws IOException {
                 if (file != null && !file.isEmpty()) {
                         var company = user.getCustomerCompany();
 
@@ -304,18 +308,18 @@ public class AccountingEntryService {
 
                         String fileName = file.getOriginalFilename();
 
-                        b2Service.createDirectory("libera/empresas/emp"
+                        Files.createDirectories(Paths.get(storagePath + "/empresas/emp"
                                         + (company.getId() < 10 ? "0" + company.getId() : company.getId())
-                                        + "/lancamentos/");
+                                        + "/lancamentos"));
 
-                        String documentKey = "libera/empresas/emp"
+                        String documentKey = storagePath + "/empresas/emp"
                                         + (company.getId() < 10 ? "0" + company.getId() : company.getId())
                                         + "/lancamentos/"
                                         + (entryToBeUpdated.getId() < 10 ? "0" + entryToBeUpdated.getId()
                                                         : entryToBeUpdated.getId())
                                         + fileName.replaceAll("/", "_");
 
-                        b2Service.uploadFile(documentKey, file.getBytes(), file.getContentType());
+                        Files.write(Paths.get(documentKey), file.getBytes());
 
                         entryToBeUpdated.setAttachmentFileKey(documentKey);
                         entryToBeUpdated.setFileName(fileName);
@@ -355,8 +359,19 @@ public class AccountingEntryService {
         public List<AccountingEntryResponse> getAccountingEntriesByTypeAndDateInterval(LocalDate start, LocalDate end,
                         MovimentType type,
                         User user) {
-                return repository.findAllByTypeAndDateInterval(type, start, end, user.getCustomerCompany().getId())
-                                .stream()
+
+                var list = switch (type) {
+                        case TRANSFERENCE -> repository.findAllByTransferAndDateInterval(type, start, end,
+                                        user.getCustomerCompany().getId());
+                        case EXPENSE -> repository.findAllByExpenseAndDateInterval(type, start, end,
+                                        user.getCustomerCompany().getId());
+                        case REVENUE -> repository.findAllByRevenueAndDateInterval(type, start, end,
+                                        user.getCustomerCompany().getId());
+                        case ACCOUNT_PAYABLE -> repository.findAllByPayableAndDateInterval(type, start, end,
+                                        user.getCustomerCompany().getId());
+                };
+
+                return list.stream()
                                 .map(entry -> mapper.toResponse(entry,
                                                 accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper,
                                                 historyMapper, bankMapper))
@@ -378,8 +393,8 @@ public class AccountingEntryService {
                                 .orElseThrow(() -> new EntityNotFoundException("Lançamento não encontrado"));
         }
 
-        public byte[] downloadAttachment(String attachmentFileKey) throws IOException, B2Exception {
-                return b2Service.downloadFile(attachmentFileKey);
+        public byte[] downloadAttachment(String attachmentFileKey) throws IOException {
+                return FileUtils.readFileFromLocation(attachmentFileKey);
         }
 
         public byte[] exportAccountingEntries(List<AccountingEntryResponse> entriesResponse, MovimentType type)
@@ -538,8 +553,8 @@ public class AccountingEntryService {
 
                 if (accountingEntry.getHasDocumentAttached()) {
                         try {
-                                b2Service.deleteFile(accountingEntry.getAttachmentFileKey());
-                        } catch (B2Exception e) {
+                                Files.deleteIfExists(Paths.get(accountingEntry.getAttachmentFileKey()));
+                        } catch (IOException e) {
                                 throw new OperationNotPermittedException("Erro ao deletar documento anexado");
                         }
                 }
@@ -580,8 +595,18 @@ public class AccountingEntryService {
         public List<AccountingEntryResponse> getAccountingEntriesByCompanyIdByTypeAndDateInterval(LocalDate start,
                         LocalDate end,
                         MovimentType type, String companyId) {
-                return repository.findAllByTypeAndDateInterval(type, start, end,
-                                Base64Converter.base64ToNumber(companyId)).stream()
+                var list = switch (type) {
+                        case TRANSFERENCE -> repository.findAllByTransferAndDateInterval(type, start, end,
+                                        Base64Converter.base64ToNumber(companyId));
+                        case EXPENSE -> repository.findAllByExpenseAndDateInterval(type, start, end,
+                                        Base64Converter.base64ToNumber(companyId));
+                        case REVENUE -> repository.findAllByRevenueAndDateInterval(type, start, end,
+                                        Base64Converter.base64ToNumber(companyId));
+                        case ACCOUNT_PAYABLE -> repository.findAllByPayableAndDateInterval(type, start, end,
+                                        Base64Converter.base64ToNumber(companyId));
+                };
+
+                return list.stream()
                                 .map(entry -> mapper.toResponse(entry,
                                                 accountPayableMapper, expenseMapper, revenueMapper, transferenceMapper,
                                                 historyMapper, bankMapper))
@@ -594,10 +619,10 @@ public class AccountingEntryService {
                 var accountingEntry = repository.findById(Base64Converter.base64ToNumber(entryId))
                                 .orElseThrow(() -> new EntityNotFoundException("Lançamento não encontrado"));
                 var bank = bankRepository
-                                .findById(Base64Converter.base64ToNumber(request.getBankId())).orElse(null);
+                                .findById( request.getBankId() != null ? Base64Converter.base64ToNumber(request.getBankId()) : 0L).orElse(null);
 
-                if (!request.getStatus().equals(AccountPayableStatus.PARCELADO)
-                                && !request.getStatus().equals(AccountPayableStatus.PAGO)) {
+                if (request.getStatus().equals(AccountPayableStatus.PARCELADO)
+                                || request.getStatus().equals(AccountPayableStatus.PAGO)) {
                         if (request.getBankId() == null || request.getBankId().isEmpty()) {
                                 throw new OperationNotPermittedException("Selecione a saída do dinheiro");
                         }

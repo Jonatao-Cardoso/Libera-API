@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.libera.app.notification.admin.NotificationAdminResponse;
 import com.libera.app.notification.customer.NotificationCustomerResponse;
 import com.libera.app.user.User;
+import com.resend.core.exception.ResendException;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -35,7 +36,7 @@ public class NotificationController {
 
     @PostMapping
     public ResponseEntity<String> createNotification(@RequestBody @Valid NotificationRequest request,
-            @AuthenticationPrincipal User user) {
+            @AuthenticationPrincipal User user) throws ResendException {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.createNotification(request, user));
     }
 

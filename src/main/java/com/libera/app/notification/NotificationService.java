@@ -1,6 +1,7 @@
 package com.libera.app.notification;
 
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -19,6 +20,7 @@ import com.libera.app.notification.customer.NotificationCustomerRepository;
 import com.libera.app.notification.customer.NotificationCustomerResponse;
 import com.libera.app.user.User;
 import com.libera.app.utils.Base64Converter;
+import com.resend.core.exception.ResendException;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -33,7 +35,7 @@ public class NotificationService {
     private final EmailService emailService;
 
     @Transactional
-    public String createNotification(NotificationRequest request, User user) {
+    public String createNotification(NotificationRequest request, User user) throws ResendException {
         NotificationAdmin notificationAdmin = mapper.toNotificationAdmin(request, user);
         NotificationCustomer notificationCustomer = null;
 
@@ -60,7 +62,7 @@ public class NotificationService {
                 notificationCustomer.setNotificationAdmin(notificationAdmin);
                 notificationCustomerRepository.save(notificationCustomer);
 
-                emailService.sendEmail(adminUser.getEmail(), "Nova Notificação", "notification",
+                emailService.sendEmail(Arrays.asList(adminUser.getEmail()), "Nova Notificação", "notification",
                         Map.of("fullname", adminUser.getFullname(), "companyName", company.getCompanyName()));
             } else {
                 throw new OperationNotPermittedException("Selecione o cliente que vai receber a notificação");
@@ -86,7 +88,7 @@ public class NotificationService {
                     notificationCustomer.setNotificationAdmin(notificationAdmin);
                     notificationCustomerRepository.save(notificationCustomer);
 
-                    emailService.sendEmail(adminUser.getEmail(), "Nova Notificação", "notification",
+                    emailService.sendEmail(Arrays.asList(adminUser.getEmail()), "Nova Notificação", "notification",
                             Map.of("fullname", adminUser.getFullname(), "companyName", company.getCompanyName()));
 
                 }

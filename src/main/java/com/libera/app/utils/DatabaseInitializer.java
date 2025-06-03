@@ -112,27 +112,27 @@ public class DatabaseInitializer {
                                                         .build(),
                                         DocumentType.builder().name("Ficheiro Saft")
                                                         .documentCategory(documentCategoryRepository
-                                                                        .findByName("Fecho de Contas").get())
+                                                                        .findByName("Cobrança de Documentos").get())
                                                         .build(),
                                         DocumentType.builder().name("Extratos Bancarios")
                                                         .documentCategory(documentCategoryRepository
-                                                                        .findByName("Fecho de Contas").get())
+                                                                        .findByName("Cobrança de Documentos").get())
                                                         .build(),
                                         DocumentType.builder().name("Folha de Caixa")
                                                         .documentCategory(documentCategoryRepository
-                                                                        .findByName("Fecho de Contas").get())
+                                                                        .findByName("Cobrança de Documentos").get())
                                                         .build(),
                                         DocumentType.builder().name("Factura Genérica")
                                                         .documentCategory(documentCategoryRepository
-                                                                        .findByName("Fecho de Contas").get())
+                                                                        .findByName("Cobrança de Documentos").get())
                                                         .build(),
                                         DocumentType.builder().name("Outros Documentos")
                                                         .documentCategory(documentCategoryRepository
-                                                                        .findByName("Fecho de Contas").get())
+                                                                        .findByName("Cobrança de Documentos").get())
                                                         .build(),
                                         DocumentType.builder().name("Mapa/Resumo de Vendas")
                                                         .documentCategory(documentCategoryRepository
-                                                                        .findByName("Fecho de Contas").get())
+                                                                        .findByName("Cobrança de Documentos").get())
                                                         .build()));
                 }
         }

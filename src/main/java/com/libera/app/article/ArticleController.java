@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.backblaze.b2.client.exceptions.B2Exception;
 import com.libera.app.user.User;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -49,7 +48,7 @@ public class ArticleController {
     @ResponseStatus(HttpStatus.ACCEPTED)
     public void updateArticlePicture(@RequestParam("picture") MultipartFile file,
             @PathVariable("articleId") String articleId, @AuthenticationPrincipal User user)
-            throws B2Exception, IOException {
+            throws IOException {
         service.updateArticlePicture(file, articleId, user.getCustomerCompany());
     }
 

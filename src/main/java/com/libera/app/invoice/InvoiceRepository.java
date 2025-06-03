@@ -68,8 +68,8 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
 
         @Query("""
                         SELECT new com.libera.app.saft.SalesInvoiceTotals(
-                        SUM(CASE WHEN i.invoiceType IN ('FATURA', 'FATURA_RECIBO') THEN i.totalAmount ELSE 0 END) AS totalCredit,
-                        SUM(CASE WHEN i.invoiceType = 'NOTA_CREDITO' THEN i.totalAmount ELSE 0 END) AS totalDebit)
+                        SUM(CASE WHEN i.invoiceType IN ('FATURA', 'FATURA_RECIBO') THEN i.total ELSE 0 END) AS totalCredit,
+                        SUM(CASE WHEN i.invoiceType = 'NOTA_CREDITO' THEN i.total ELSE 0 END) AS totalDebit)
                         FROM Invoice i WHERE i.customerCompany.id = :companyId AND DATE(i.invoiceDate) BETWEEN :startDate AND :endDate
                                 """)
         SalesInvoiceTotals getSalesInvoicesTotalDebitAndCreditByCompanyIdAndPeriod(@Param("companyId") Long companyId,
@@ -77,7 +77,7 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
                         @Param("endDate") LocalDate endDate);
 
         @Query("""
-                        SELECT new com.libera.app.saft.WorkingDocsTotals( SUM(CASE WHEN i.invoiceType = 'PROFORMA' THEN i.totalAmount ELSE 0 END) AS totalCredit)
+                        SELECT new com.libera.app.saft.WorkingDocsTotals(SUM(CASE WHEN i.invoiceType = 'PROFORMA' THEN i.total ELSE 0 END) AS totalCredit)
                         FROM Invoice i WHERE i.customerCompany.id = :companyId AND DATE(i.invoiceDate) BETWEEN :startDate AND :endDate
                                 """)
         WorkingDocsTotals getWorkingDocsTotalCreditByCompanyIdAndPeriod(@Param("companyId") Long companyId,

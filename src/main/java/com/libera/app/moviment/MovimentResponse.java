@@ -23,10 +23,12 @@ public class MovimentResponse {
     private BigDecimal saida;
     private BigDecimal saldo;
     private DocumentType documentType;
+    private String documentTypeName;
     private Boolean isInvoiceOrNot;
     private String invoiceId;
     private String invoiceNumber;
     private String entryId; 
     private String entryFilename;
     private String date;
+    private String bankNameAndNumber;
 }

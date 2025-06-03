@@ -50,6 +50,9 @@ public class FileUtils {
                 return FileVisitResult.CONTINUE;
             }
         });
+
+        // Deleta a pasta principal
+        Files.deleteIfExists(folderPath);
     }
 
 }

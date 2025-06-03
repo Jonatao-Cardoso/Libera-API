@@ -26,9 +26,33 @@ public interface AccountingEntryRepository extends JpaRepository<AccountingEntry
 
         @Query("""
                         SELECT ae FROM AccountingEntry ae
-                        WHERE DATE(ae.dataCriacao) BETWEEN :start AND :end AND ae.type = :type AND ae.customerCompany.id = :customerCompanyId
+                        WHERE ae.transference.transferDate BETWEEN :start AND :end AND ae.type = :type AND ae.customerCompany.id = :customerCompanyId
                         """)
-        List<AccountingEntry> findAllByTypeAndDateInterval(@Param("type") MovimentType type,
+        List<AccountingEntry> findAllByTransferAndDateInterval(@Param("type") MovimentType type,
+                        @Param("start") LocalDate start, @Param("end") LocalDate end,
+                        @Param("customerCompanyId") Long customerCompanyId);
+
+        @Query("""
+                        SELECT ae FROM AccountingEntry ae
+                        WHERE ae.expense.date BETWEEN :start AND :end AND ae.type = :type AND ae.customerCompany.id = :customerCompanyId
+                        """)
+        List<AccountingEntry> findAllByExpenseAndDateInterval(@Param("type") MovimentType type,
+                        @Param("start") LocalDate start, @Param("end") LocalDate end,
+                        @Param("customerCompanyId") Long customerCompanyId);
+        
+        @Query("""
+                        SELECT ae FROM AccountingEntry ae
+                        WHERE ae.revenue.date BETWEEN :start AND :end AND ae.type = :type AND ae.customerCompany.id = :customerCompanyId
+                        """)
+        List<AccountingEntry> findAllByRevenueAndDateInterval(@Param("type") MovimentType type,
+                        @Param("start") LocalDate start, @Param("end") LocalDate end,
+                        @Param("customerCompanyId") Long customerCompanyId);
+
+         @Query("""
+                        SELECT ae FROM AccountingEntry ae
+                        WHERE ae.accountPayable.issueDate BETWEEN :start AND :end AND ae.type = :type AND ae.customerCompany.id = :customerCompanyId
+                        """)
+        List<AccountingEntry> findAllByPayableAndDateInterval(@Param("type") MovimentType type,
                         @Param("start") LocalDate start, @Param("end") LocalDate end,
                         @Param("customerCompanyId") Long customerCompanyId);
 

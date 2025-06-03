@@ -36,6 +36,7 @@ public class Security {
 						"/",
 						"/index.html",
 						"/images/**",
+						"/public/**",
 						"/assets/**",
 						"/css/**",
 						"/fonts/**",

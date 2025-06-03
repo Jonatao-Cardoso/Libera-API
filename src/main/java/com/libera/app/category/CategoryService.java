@@ -8,7 +8,6 @@ import com.libera.app.article.ArticleMapper;
 import com.libera.app.customer.company.CustomerCompany;
 import com.libera.app.exceptions.EntityNotFoundException;
 import com.libera.app.exceptions.OperationNotPermittedException;
-import com.libera.app.services.B2Service;
 import com.libera.app.utils.Base64Converter;
 
 import jakarta.transaction.Transactional;
@@ -21,7 +20,6 @@ public class CategoryService {
     private final CategoryRepository categoryRepository;
     private final CategoryMapper categoryMapper;
     private final ArticleMapper articleMapper;
-    private final B2Service b2Service;
 
     @Transactional
     public void createCategory(CategoryRequest categoryRequest, CustomerCompany customerCompany) {
@@ -54,12 +52,12 @@ public class CategoryService {
         var category = categoryRepository.findById(Base64Converter.base64ToNumber(categoryId))
                 .orElseThrow(() -> new EntityNotFoundException("Categória não encontrada"));
 
-        return categoryMapper.toResponse(category, articleMapper, b2Service);
+        return categoryMapper.toResponse(category, articleMapper);
     }
 
     public List<CategoryResponse> getAllCategories(CustomerCompany customerCompany) {
         return categoryRepository.findAllByCustomerCompanyId(customerCompany.getId()).stream()
-                .map(category -> categoryMapper.toResponse(category, articleMapper, b2Service))
+                .map(category -> categoryMapper.toResponse(category, articleMapper))
                 .toList();
     }
 

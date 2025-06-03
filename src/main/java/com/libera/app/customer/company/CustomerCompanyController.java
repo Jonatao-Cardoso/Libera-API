@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.backblaze.b2.client.exceptions.B2Exception;
+import com.resend.core.exception.ResendException;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -34,7 +34,7 @@ public class CustomerCompanyController {
 
     @PostMapping
     public ResponseEntity<String> createCustomerCompany(@RequestBody @Valid CustomerCompanyRequest request)
-            throws B2Exception, IOException {
+            throws IOException, ResendException {
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(service.createCustomerCompany(request));
     }
 

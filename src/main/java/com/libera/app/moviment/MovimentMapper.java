@@ -6,6 +6,7 @@ import java.time.format.DateTimeFormatter;
 import org.springframework.stereotype.Service;
 
 import com.libera.app.utils.Base64Converter;
+import com.libera.app.utils.Util;
 
 @Service
 public class MovimentMapper {
@@ -28,7 +29,10 @@ public class MovimentMapper {
                 .entryFilename(moviment.getAccountingEntry() != null
                         ? moviment.getAccountingEntry().getFileName()
                         : null)
+                .bankNameAndNumber(moviment.getBank().getBankAcronym().equals("CASH") ? Util.getBancoNome("CASH")
+                        : Util.getBancoNome(moviment.getBank().getBankAcronym()) + " - " + moviment.getBank().getNumber())
                 .documentType(moviment.getDocumentType())
+                .documentTypeName(moviment.getDocumentType().equals(DocumentType.ACCOUNT_PAYABLE) ? "Conta a pagar" : moviment.getDocumentType().equals(DocumentType.EXPENSE) ? "Despesa" : moviment.getDocumentType().equals(DocumentType.FATURA_RECIBO) ? "Factura Recibo" : moviment.getDocumentType().equals(DocumentType.NOTA_CREDITO) ? "Nota de Crédito" : moviment.getDocumentType().equals(DocumentType.RECIBO) ? "Recibo" : moviment.getDocumentType().equals(DocumentType.REVENUE) ? "Receita" : moviment.getDocumentType().equals(DocumentType.SALDO_INICIAL) ? "Saldo Inicial" : "Transferência")
                 .date(moviment.getMovimentDate() != null ? moviment.getMovimentDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) : moviment.getDataCriacao()
                         .format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
                 .build();

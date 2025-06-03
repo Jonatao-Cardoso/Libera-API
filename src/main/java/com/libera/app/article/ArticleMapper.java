@@ -1,20 +1,20 @@
 package com.libera.app.article;
 
-import java.net.MalformedURLException;
-
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.backblaze.b2.client.exceptions.B2Exception;
 import com.libera.app.category.Category;
 import com.libera.app.customer.LogoStatus;
 import com.libera.app.customer.company.CustomerCompany;
-import com.libera.app.services.B2Service;
 import com.libera.app.tax.Tax;
 import com.libera.app.tax.TaxResponse;
 import com.libera.app.utils.Base64Converter;
 
 @Service
 public class ArticleMapper {
+
+    @Value("${application.backend.url}")
+    private String backendUrl;
 
     public Article mapToEntity(ArticleRequest request, Tax tax, CustomerCompany customerCompany, Category category) {
         return Article.builder()
@@ -46,17 +46,11 @@ public class ArticleMapper {
         article.setCategory(category);
     }    
 
-    public ArticleResponse mapToResponse(Article article, B2Service b2Service) {
-        String logoUrl = "";
-        try {
-            logoUrl = article.getLogoStatus().equals(LogoStatus.CUSTOM) ? b2Service
-                    .generatePresignedUrl(article.getLogoFileName()).toString()
-                    : b2Service
-                            .generatePresignedUrl("libera/default-article.jpg").toString();
-        } catch (MalformedURLException | B2Exception e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
-        }
+    public ArticleResponse mapToResponse(Article article) {
+       String logoUrl = article.getLogoStatus() == LogoStatus.DEFAULT
+                ? backendUrl + "/public/files/download?file=./uploads/default-article.jpg"
+                : backendUrl + "/public/files/download?file="
+                        + article.getLogoFileName();
 
         return ArticleResponse.builder()
                 .id(Base64Converter.numberToBase64(article.getId()))

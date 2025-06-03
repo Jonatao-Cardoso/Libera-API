@@ -21,7 +21,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.backblaze.b2.client.exceptions.B2Exception;
 import com.libera.app.accounting_entry.accountpayable.AccountPayableStatus;
 import com.libera.app.accounting_entry.accountpayable.history.AccountPayableHistoryRequest;
 import com.libera.app.user.User;
@@ -64,7 +63,7 @@ public class AccountingEntryController {
     @ResponseStatus(HttpStatus.CREATED)
     public void uploadDocument(@RequestParam("document") MultipartFile document,
             @RequestParam("entryId") String entryId, @AuthenticationPrincipal User user)
-            throws B2Exception, IOException {
+            throws IOException {
         service.uploadDocument(document, entryId, user);
     }
 
@@ -83,7 +82,7 @@ public class AccountingEntryController {
     public ResponseEntity<AccountingEntryResponse> getOneEntryAdmin (@RequestParam("companyId") String companyId,
             @PathVariable("entryId") String entryId) {
         return ResponseEntity.ok(service.getOneEntryAdmin(companyId, entryId));
-    }
+    } 
 
     @GetMapping("/type")
     public ResponseEntity<?> getAccountingEntriesByType(@AuthenticationPrincipal User user,
@@ -230,7 +229,7 @@ public class AccountingEntryController {
 
     @GetMapping("/download/attachment/{entryId}")
     public ResponseEntity<byte[]> downloadPaymentProve(@PathVariable("entryId") String entryId)
-            throws IOException, B2Exception {
+            throws IOException{
         var entry = service.getAccountingEntryEntity(entryId);
         byte[] attachment = service.downloadAttachment(entry.getAttachmentFileKey());
 

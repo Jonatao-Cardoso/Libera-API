@@ -12,4 +12,6 @@ public interface BankRepository extends JpaRepository<Bank, Long> {
 
     List<Bank> findAllByCustomerCompanyIdAndType(Long id, BankType type);
 
+    void deleteAllByCustomerCompanyId(Long id);
+
 }

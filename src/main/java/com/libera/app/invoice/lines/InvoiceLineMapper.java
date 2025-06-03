@@ -5,7 +5,6 @@ import org.springframework.stereotype.Service;
 import com.libera.app.article.ArticleMapper;
 import com.libera.app.article.ArticleRepository;
 import com.libera.app.invoice.Invoice;
-import com.libera.app.services.B2Service;
 import com.libera.app.utils.Base64Converter;
 
 import lombok.RequiredArgsConstructor;
@@ -36,7 +35,7 @@ public class InvoiceLineMapper {
                 .build();
     }
 
-    public InvoiceLineResponse toResponse(InvoiceLine entity, ArticleMapper mapper, B2Service b2Service) {
+    public InvoiceLineResponse toResponse(InvoiceLine entity, ArticleMapper mapper) {
         return InvoiceLineResponse.builder()
                 .id(Base64Converter.numberToBase64(entity.getId()))
                 .description(entity.getDescription())
@@ -50,7 +49,7 @@ public class InvoiceLineMapper {
                 .retentionPercentage(entity.getRetention_percentage())
                 .discountPercentage(entity.getDiscount_percentage())
                 .motiveExclusion(entity.getMotive_exclusion())
-                .article(mapper.mapToResponse(entity.getArticle(), b2Service))
+                .article(mapper.mapToResponse(entity.getArticle()))
                 .build();
     }
 
