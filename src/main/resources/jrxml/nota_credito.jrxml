@@ -73,6 +73,7 @@
 	<parameter name="invoiceDueDate" class="java.lang.String"/>
 	<parameter name="companyAddress" class="java.lang.String"/>
 	<parameter name="bankAdress" class="java.lang.String"/>
+	<parameter name="hash" class="java.lang.String"/>
 	<queryString>
 		<![CDATA[]]>
 	</queryString>
@@ -919,6 +920,16 @@
 					<pen lineWidth="1.0"/>
 				</graphicElement>
 			</line>
+			<textField>
+				<reportElement x="67" y="7" width="400" height="15" uuid="7aa2c8c8-29f9-4e03-b139-c2e86ca74dad">
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9.5" isBold="true"/>
+					<paragraph leftIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{hash} + " - Processado Por Programa Validado nº 371/AGT/2022 DEXA CONTAS"]]></textFieldExpression>
+			</textField>
 		</band>
 	</pageFooter>
 </jasperReport>

@@ -68,7 +68,7 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
 
         @Query("""
                         SELECT new com.libera.app.saft.SalesInvoiceTotals(
-                        SUM(CASE WHEN i.invoiceType IN ('FATURA', 'FATURA_RECIBO') THEN i.total ELSE 0 END) AS totalCredit,
+                        SUM(CASE WHEN i.invoiceType IN ('FATURA', 'FATURA_RECIBO') AND i.invoiceStatus != 'ANULLED' THEN i.total ELSE 0 END) AS totalCredit,
                         SUM(CASE WHEN i.invoiceType = 'NOTA_CREDITO' THEN i.total ELSE 0 END) AS totalDebit)
                         FROM Invoice i WHERE i.customerCompany.id = :companyId AND DATE(i.invoiceDate) BETWEEN :startDate AND :endDate
                                 """)

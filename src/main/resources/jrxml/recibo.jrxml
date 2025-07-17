@@ -69,6 +69,7 @@
 	<parameter name="bankAdress" class="java.lang.String"/>
 	<parameter name="isExternal" class="java.lang.Boolean"/>
 	<parameter name="externalInvoiceNumber" class="java.lang.String"/>
+	<parameter name="hash" class="java.lang.String"/>
 	<queryString>
 		<![CDATA[]]>
 	</queryString>
@@ -606,6 +607,16 @@
 					<pen lineWidth="1.0"/>
 				</graphicElement>
 			</line>
+			<textField>
+				<reportElement x="67" y="7" width="400" height="15" uuid="3ea20aa1-2852-4153-9989-816332ca6088">
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9.5" isBold="true"/>
+					<paragraph leftIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{hash} + " - Processado Por Programa Validado nº 371/AGT/2022 DEXA CONTAS"]]></textFieldExpression>
+			</textField>
 		</band>
 	</pageFooter>
 </jasperReport>

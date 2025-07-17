@@ -107,7 +107,7 @@ public class SaftFileService {
                 writeElement(writer, "TaxEntity", "GLOBAL");
                 writeElement(writer, "ProductCompanyTaxID", "5000562475");
                 writeElement(writer, "SoftwareValidationNumber", "371/AGT/2022");
-                writeElement(writer, "ProductID", "Libera/DATA CLOUD - CONTABILIDADE DIGITAL,LDA");
+                writeElement(writer, "ProductID", "DexaContas/SELECTE MIDIA -SERVICESLDA");
                 writeElement(writer, "ProductVersion", "1.0.0");
                 writeElement(writer, "Telephone", "925338553");
                 writeElement(writer, "Email", "edmar.lopes@datacloud.ao");

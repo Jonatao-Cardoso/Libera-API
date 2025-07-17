@@ -230,6 +230,7 @@ public class InvoiceService {
                 parameters.put("obs", invoice.getObservation());
                 parameters.put("externalInvoiceNumber", invoice.getExternalInvoiceNumber());
                 parameters.put("isExternal", invoice.getIsExternal());
+                parameters.put("hash", extrairCaracteres(invoice.getHashMsg()));
 
                 // Sumário da Fatura
                 parameters.put("totalMercadoria", String.format("%,.2f", invoice.getTotal()));
@@ -305,6 +306,20 @@ public class InvoiceService {
                 } else {
                         return "nota_credito.jrxml";
                 }
+        }
+
+        private String extrairCaracteres(String entrada) {
+                if (entrada.length() >= 31) {
+                        StringBuilder str = new StringBuilder();
+                        str.append(entrada.charAt(0));
+                        str.append(entrada.charAt(10));
+                        str.append(entrada.charAt(20));
+                        str.append(entrada.charAt(30));
+
+                        return str.toString();
+                }
+
+                return null;
         }
 
         @Transactional
